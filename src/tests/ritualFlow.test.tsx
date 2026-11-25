@@ -260,7 +260,7 @@ describe('committing', () => {
 
 describe('app wiring', () => {
   it('locks input while the ritual runs, mounts the overlay and no longer mounts a panel', () => {
-    expect(APP).toMatch(/inputLocked = useReadingPhase\(\) !== 'closed' \|\| ritualPhase !== 'idle'/);
+    expect(APP).toMatch(/busy = useReadingPhase\(\) !== 'closed' \|\| ritualPhase !== 'idle'/);
     expect(APP).toMatch(/<RitualOverlay \/>/);
     expect(APP).toMatch(/attachRitualSession\(\)/);
     expect(APP).not.toMatch(/Grimoire/);

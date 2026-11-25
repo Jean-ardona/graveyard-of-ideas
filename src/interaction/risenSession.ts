@@ -2,7 +2,12 @@ import { useSyncExternalStore } from 'react';
 import { createRisenCover, coverAngle, pagesAllowed, tickRisenCover } from '../cinematics/risenCover';
 import type { RisenCoverState } from '../cinematics/risenCover';
 import { currentUiMode, wantsInstantSequence } from '../cinematics/resurrectionSession';
+import { honorProject, restProjectData } from '../grimoire/risenData';
+import type { RisenActionResult } from '../grimoire/risenData';
+import { appStore } from '../store/appStore';
+import type { GraveyardStore } from '../store/graveyardStore';
 import { allowsMovement, getPointerMode, releasePointer, requestPointer, subscribePointerMode } from './pointerLock';
+import { clearRevealPending, markRevealPending } from './revealPending';
 import { risenMachine } from './risenMachine';
 import type { RisenMachine, RisenPhase } from './risenMachine';
 import { ritualMachine } from './ritualMachine';
@@ -79,6 +84,17 @@ export function visibleCoverFraction(machine: RisenMachine = risenMachine, cover
 }
 
 /**
+ * Hands a project that rested again to the burial driver, in the step the cover closes, so input is never
+ * unlocked in between. When the reveal is refused or the project no longer rests, its tomb book is shown again.
+ */
+function handOffReveal(machine: RisenMachine, store: GraveyardStore): void {
+  const id = machine.takeReveal();
+  if (id === null) return;
+  const resting = store.getState().data.projects.some((project) => project.id === id && project.status === 'resting');
+  if (resting) ritualMachine.send({ type: 'REVEAL', projectId: id });
+  if (!resting || ritualMachine.state.projectId !== id) clearRevealPending(id);
+}
+/**
  * Wires the machine to the cover and the pointer: keeps the cover state in line with the phase
  * (so a skip or a reload lands on the right end), closes the cover at once in instant mode, and
  * closes the book when the pointer lock is lost while the cover opens. Returns a function that detaches it.
@@ -86,6 +102,7 @@ export function visibleCoverFraction(machine: RisenMachine = risenMachine, cover
 export function attachRisenSession(
   machine: RisenMachine = risenMachine,
   cover: RisenCoverState = risenCover,
+  store: GraveyardStore = appStore,
 ): () => void {
   let previous = machine.phase();
   const detachMachine = machine.subscribe(() => {
@@ -94,7 +111,10 @@ export function attachRisenSession(
     previous = now;
     if (was === now) return;
     if (now === 'open') tickRisenCover(cover, 'open', 0, true);
-    if (now === 'closed') tickRisenCover(cover, 'close', 0, true);
+    if (now === 'closed') {
+      tickRisenCover(cover, 'close', 0, true);
+      handOffReveal(machine, store);
+    }
     if (now === 'covering' && was !== 'opening') tickRisenCover(cover, 'open', 0, true);
     if (now === 'covering' && wantsInstantSequence()) {
       tickRisenCover(cover, 'close', 0, true);
@@ -108,4 +128,30 @@ export function attachRisenSession(
     detachMachine();
     detachPointer();
   };
+}
+/**
+ * Moves a resurrected project back to a free tomb. Order: the data part (guard, optional new reason,
+ * `restAgain`, reason), then hide the tomb's book until the reveal, then REST_SAVED.
+ */
+export function letProjectRest(
+  id: string,
+  reason: string,
+  machine: RisenMachine = risenMachine,
+  store: GraveyardStore = appStore,
+): RisenActionResult {
+  const outcome = restProjectData(id, reason, store);
+  if (!outcome.ok) return outcome;
+  markRevealPending(id);
+  if (machine.send({ type: 'REST_SAVED', id }).kind === 'ignored') clearRevealPending(id);
+  return outcome;
+}
+
+export { honorProject };
+export type { RisenActionResult };
+/** Removes the selected project after the confirmation page, and reports the outcome to the machine. */
+export function deleteSelected(machine: RisenMachine = risenMachine, store: GraveyardStore = appStore): void {
+  const effect = machine.send({ type: 'CONFIRM_DELETE' });
+  if (effect.kind !== 'delete') return;
+  const result = store.getState().remove(effect.id);
+  machine.send(result.ok ? { type: 'DELETE_OK' } : { type: 'DELETE_FAILED', error: result.error });
 }

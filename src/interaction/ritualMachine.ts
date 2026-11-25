@@ -21,7 +21,7 @@ export type RitualAction =
   | { type: 'START'; guard: RitualGuardInput }
   | { type: 'EDIT'; text: string }
   | { type: 'NEXT' | 'BACK' | 'SKIP_STEP' | 'SEAL' | 'CANCEL' | 'SKIP_CINEMATIC' | 'DONE' }
-  | { type: 'COMMIT_OK'; projectId: string }
+  | { type: 'COMMIT_OK' | 'REVEAL'; projectId: string }
   | { type: 'COMMIT_FAILED'; error: RitualError };
 
 /**
@@ -140,6 +140,13 @@ export function createRitualMachine(): RitualMachine {
         return 'none';
       case 'COMMIT_OK':
         if (state.phase !== 'cinematic' || state.committed) return 'none';
+        state.committed = true;
+        state.projectId = action.projectId;
+        return 'none';
+      case 'REVEAL':
+        // A project that rested again from the book of the risen: the burial reveal, with nothing to commit.
+        if (state.phase !== 'idle' || typeof action.projectId !== 'string' || action.projectId === '') return 'none';
+        state.phase = 'cinematic';
         state.committed = true;
         state.projectId = action.projectId;
         return 'none';

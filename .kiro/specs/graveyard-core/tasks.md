@@ -304,7 +304,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
         - Playbook entry P110 for Property 101 is added. Existing tests pass; `tsc` strict has no errors. Manual look at Low (cover motion, glow without warm tint, frame rate with the book open) is recorded in `docs/KIRO_LOG.md` or marked pending the user.
       - _Requirements: 3.3, 6.1, 8.3, 9.1, 9.2, 10.1, 10.3, 13.2, 1.2.2_
 
-    - [ ] 8.1c Detail page, actions, confirmation and rest again (needs 13.6, 8.1b)
+    - [x] 8.1c Detail page, actions, confirmation and rest again (needs 13.6, 8.1b)
       - Scope:
         - Detail page: extend `src/grimoire/ProjectDetail.tsx` (kept) with the editable fields through the existing `FieldEditor` of `src/book` (idea, next action, smaller version, goal, epitaph, notes; autosave through `editProject`; inline error through `errorMessage`; an emptied description keeps the last saved value; the title and status line stay read-only; the final result and link are shown when present). `src/grimoire/RisenActions.tsx` holds the three actions. SELECT opens the detail with the short swap, BACK returns with the short swap.
         - Honor: optional final result and link fields, `honor(id, input)` through the store; on success the project is Accomplished, the detail page stays with the new status and no world object is created. An unsafe link shows the inline error from the domain code.
@@ -329,10 +329,10 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - _Requirements: 6.1, 6.2, 6.3, 6.4, 3.3, 4.4, 8.3, 9.1, 9.2, 10.1, 10.3, 13.2_
 
 - [ ] 9. Comfort and fallback
-  - [ ] 9.1 Menu, controls help, reduced animations, export/import UI. _Requirements: 7, 8.3_
+  - [x] 9.1 Menu, controls help, reduced animations, export/import UI. _Requirements: 7, 8.3_
     Note: the menu omits the entry "grimoire" (open item R1 is decided: projects live in the book of the risen, task 8.1); the plain mode of 9.2 covers access without 3D. Runs after 8.1c.
     Note: the start screen that was part of this task is superseded by the entrance sequence (task 11.4, design "Haunted experience layer", section C). 9.1 keeps the menu, controls help, reduced animations and export/import UI. Runs after 11.1, 11.2 and 11.3, so the menu is built only with kit components and copy strings (the skin and copy tests apply from its first commit). The menu renders the "Calm mode" `Toggle` (kit, copy string) bound to the store setter added by 11.3, next to "reduced animations", and gets one render test for it. The menu gains "Hear the guide again" in 11.4.
-  - [ ] 9.2 Plain mode (no 3D), lean (runs after 9.1, before 11.4)
+  - [x] 9.2 Plain mode (no 3D), lean (runs after 9.1, before 11.4)
     - Scope: built only from the kit (`src/ui/kit`) and the store, with all functions and no 3D imports. Keep it small: reuse the components and pure modules of 8.1 (`ProjectDetail`, `risenGroups`, `risenGuards`) and the 9.1 export/import UI; do not build a second implementation of rules.
       - List by status (resting, resurrected, accomplished).
       - Create a project with the same pure validators as the ritual (`ritualSteps`: title and description required) through `commitBurial`.

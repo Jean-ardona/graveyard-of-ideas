@@ -281,3 +281,34 @@ describe('ritual machine', () => {
     expect(canOpenBook(GOOD_OPEN)).toBe(true);
   });
 });
+
+describe('ritual machine REVEAL', () => {
+  it('is accepted only in idle and sets what COMMIT_OK sets, nothing else', () => {
+    const machine = createRitualMachine();
+    expect(machine.send({ type: 'REVEAL', projectId: 'p1' })).toBe('none');
+    expect(machine.state).toMatchObject({ phase: 'cinematic', committed: true, projectId: 'p1', step: 0, error: null });
+    expect(machine.state.draft).toEqual(emptyDraft());
+    expect(machine.inputLocked()).toBe(true);
+  });
+
+  it('is refused while writing and while a cinematic runs', () => {
+    const writing = createRitualMachine();
+    writing.send({ type: 'START', guard: GOOD_GUARD });
+    writing.send({ type: 'REVEAL', projectId: 'p1' });
+    expect(writing.state).toMatchObject({ phase: 'writing', committed: false, projectId: null });
+    const playing = createRitualMachine();
+    playing.send({ type: 'REVEAL', projectId: 'p1' });
+    playing.send({ type: 'REVEAL', projectId: 'p2' });
+    expect(playing.state.projectId).toBe('p1');
+  });
+
+  it('ignores an empty id, skips, and returns to idle on DONE', () => {
+    const machine = createRitualMachine();
+    machine.send({ type: 'REVEAL', projectId: '' });
+    expect(machine.phase()).toBe('idle');
+    machine.send({ type: 'REVEAL', projectId: 'p1' });
+    expect(machine.send({ type: 'SKIP_CINEMATIC' })).toBe('skip');
+    machine.send({ type: 'DONE' });
+    expect(machine.state).toMatchObject({ phase: 'idle', committed: false, projectId: null });
+  });
+});

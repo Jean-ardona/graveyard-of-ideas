@@ -50,7 +50,29 @@ const ERRORS: Record<DomainErrorCode | StorageErrorCode, string> = {
 };
 
 export const COPY = {
-  menu: { calmMode: 'Calm mode' },
+  menu: {
+    calmMode: 'Calm mode',
+    open: 'Menu (M)',
+    dialog: 'The keeper\'s menu',
+    title: 'Menu',
+    close: 'Close the menu',
+    comfortTitle: 'Comfort',
+    reducedAnimations: 'Reduced animations',
+    quality: 'Quality',
+    qualityLevels: { low: 'Low', medium: 'Medium', high: 'High' },
+    controlsTitle: 'Controls',
+    controlsMore: [
+      'Press E when a prompt appears to open, read or write.',
+      'Press M to open or close this menu. Esc closes it too.',
+    ],
+    dataTitle: 'Your graveyard',
+    export: 'Export to a file',
+    exported: 'The graveyard was written to a file.',
+    import: 'Import from a file',
+    importKeep: 'Keep what is here',
+    importReplace: 'Replace',
+    imported: 'The graveyard was replaced by the file.',
+  },
   prompts: {
     key: 'E — ',
     resume: 'Click to resume',
@@ -134,8 +156,44 @@ export const COPY = {
     close: 'Close the book',
     emptyResurrected: 'Nothing is awake yet. When an idea wakes, it will be kept here.',
     emptyAccomplished: 'Nothing is finished yet. There is no hurry.',
-    detailPlaceholder: 'This page is still being written.',
     back: 'Back to the list',
+    epitaph: 'One line for the stone',
+    result: 'What it became',
+    resultLink: 'A link to it',
+    honorTitle: 'Mark it finished',
+    honorHint: 'Optional. Say what it became, or leave both lines empty.',
+    honor: 'Honor it',
+    honored: 'It is finished. The book keeps it among the accomplished.',
+    restTitle: 'Let it rest again',
+    restReason: 'Why does it rest again? (optional)',
+    rest: 'Let it rest',
+    deleteAction: 'Delete',
+    confirmTitle: 'Let this book go?',
+    confirmBody: 'It will be removed from the graveyard for good. Nothing else changes.',
+    keep: 'Keep it',
+    confirmDelete: 'Delete it',  },
+  plain: {
+    dialog: 'The graveyard, in plain pages',
+    title: 'The graveyard',
+    intro: 'Every idea is kept here too, with no night scene.',
+    sceneFailed: 'The night scene could not start. The pages below still work.',
+    menuEntry: 'Plain pages',
+    back: 'Back to the night',
+    ribbon: 'Section',
+    resting: 'Resting',
+    resurrected: 'Awake',
+    accomplished: 'Finished',
+    emptyResting: 'No idea rests here yet.',
+    emptyResurrected: 'Nothing is awake yet. When an idea wakes, it will be kept here.',
+    emptyAccomplished: 'Nothing is finished yet. There is no hurry.',
+    create: 'Write a new project',
+    created: 'The tomb is sealed. The idea rests.',
+    createHint: 'Only the name and the idea are needed. The rest can wait.',
+    whyItRests: 'Why it rests',
+    resurrectedLine: 'It is awake. The list of the awake keeps it.',
+    restedLine: 'It rests again, in a tomb of its own.',
+    deletedLine: 'The book is gone.',
+    dataTitle: 'Your graveyard',
   },
   screens: {
     noWebgl: 'WebGL is not available in this browser.',
@@ -162,6 +220,12 @@ export function buriedOn(date: string): string {
 /** Project detail row: the title, then its date when there is one. */
 export function projectRow(title: string, date: string): string {
   return date === '' ? title : `${title}, ${date}`;
+}
+
+/** Question before an import replaces the graveyard. */
+export function importQuestion(projectCount: number): string {
+  const projects = projectCount === 1 ? '1 project' : `${projectCount} projects`;
+  return `The file holds ${projects}. Replace everything here with it?`;
 }
 
 /** Ribbon label of the book of the risen: the section name and how many projects it holds. */

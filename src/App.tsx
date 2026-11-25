@@ -12,6 +12,8 @@ import {
 import BurialDriver from './cinematics/BurialDriver';
 import ResurrectionDriver from './cinematics/ResurrectionDriver';
 import { useResurrecting } from './cinematics/resurrectionSession';
+import { closeMenuForPlain, useMenuOpen } from './interaction/menuSession';
+import { requestPointer } from './interaction/pointerLock';
 import { attachRisenSession, useRisenPhase } from './interaction/risenSession';
 import { attachRitualSession, useRitualNotice, useRitualPhase } from './interaction/ritualSession';
 import RisenBook from './grimoire/RisenBook';
@@ -29,6 +31,9 @@ import { useDemoProjectsKey } from './ui/useDemoProjectsKey';
 import { COPY, qualityLowered } from './ui/copy';
 import { Button } from './ui/kit';
 import RitualOverlay from './ui/ritual/RitualOverlay';
+import GameMenu from './ui/menu/GameMenu';
+import { useMenuKeys } from './ui/menu/useMenuKeys';
+import { PlainBoundary, PlainMode } from './ui/plain';
 import { SummonLayer } from './ui/summon';
 
 /** Returns true if the browser can create a WebGL context. */
@@ -62,7 +67,10 @@ export default function App() {
   const ritualNotice = useRitualNotice();
   const resurrecting = useResurrecting();
   const risenOpen = useRisenPhase() !== 'closed';
-  const inputLocked = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen;
+  const menuOpen = useMenuOpen();
+  const [plainOpen, setPlainOpen] = useState(false);
+  const busy = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen || plainOpen;
+  const inputLocked = busy || menuOpen;
 
   useEffect(() => attachRitualSession(), []);
   useEffect(() => attachRisenSession(), []);
@@ -79,6 +87,7 @@ export default function App() {
 
   useReadingInput();
   useDemoProjectsKey();
+  useMenuKeys(webglOk && !plainOpen);
 
   const cycleQuality = useCallback(() => {
     appStore.getState().setQuality(nextQuality(appStore.getState().data.prefs.quality));
@@ -111,10 +120,7 @@ export default function App() {
 
   if (!webglOk) {
     return (
-      <div className="kit-screen">
-        <p>{COPY.screens.noWebgl}</p>
-        <p>{COPY.screens.noWebglHelp}</p>
-      </div>
+      <PlainMode notice={[COPY.screens.noWebgl, COPY.screens.noWebglHelp]} />
     );
   }
 
@@ -128,35 +134,47 @@ export default function App() {
     );
   }
 
+  const openPlain = (): void => {
+    if (closeMenuForPlain()) setPlainOpen(true);
+  };
+  const closePlain = (): void => {
+    setPlainOpen(false);
+    requestPointer();
+  };
+
   return (
-    <div className="kit-world">
-      <div style={{ width: '100%', height: '100%' }}>
-        {/* Antialiasing is fixed when a WebGL context is created, so the canvas is recreated when it changes. */}
-        <Canvas
-          key={preset.antialias ? 'antialias' : 'plain'}
-          dpr={[1, preset.pixelRatioCap]}
-          gl={{ antialias: preset.antialias }}
-          shadows={false}
-          camera={{ fov: 60, near: 0.1, far: 200 }}
-          style={{ width: '100%', height: '100%' }}
-          onCreated={watchCanvas}
-        >
-          <NightScene preset={preset} quality={quality} inputLocked={inputLocked} />
-          <BookSequenceDriver />
-          <BurialDriver />
-          <ResurrectionDriver />
-          <FpsTracker statsRef={statsRef} quality={quality} onAutoLower={lowerQualityAutomatically} />
-        </Canvas>
+    <PlainBoundary notice={[COPY.plain.sceneFailed]}>
+      <div className="kit-world">
+        <div style={{ width: '100%', height: '100%' }}>
+          {/* Antialiasing is fixed when a WebGL context is created, so the canvas is recreated when it changes. */}
+          <Canvas
+            key={preset.antialias ? 'antialias' : 'plain'}
+            dpr={[1, preset.pixelRatioCap]}
+            gl={{ antialias: preset.antialias }}
+            shadows={false}
+            camera={{ fov: 60, near: 0.1, far: 200 }}
+            style={{ width: '100%', height: '100%' }}
+            onCreated={watchCanvas}
+          >
+            <NightScene preset={preset} quality={quality} inputLocked={inputLocked} />
+            <BookSequenceDriver />
+            <BurialDriver />
+            <ResurrectionDriver />
+            <FpsTracker statsRef={statsRef} quality={quality} onAutoLower={lowerQualityAutomatically} />
+          </Canvas>
+        </div>
+        <FpsCounter statsRef={statsRef} quality={quality} onCycleQuality={cycleQuality} />
+        <QualityNotice message={ritualNotice ?? notice} />
+        <PointerHud />
+        <InteractionPrompt inputLocked={inputLocked} />
+        <ControlsHint />
+        <BookReader />
+        <RitualOverlay />
+        <RisenBook />
+        <SummonLayer />
+        <GameMenu available={!busy} onPlain={openPlain} />
+        {plainOpen ? <PlainMode onBack={closePlain} /> : null}
       </div>
-      <FpsCounter statsRef={statsRef} quality={quality} onCycleQuality={cycleQuality} />
-      <QualityNotice message={ritualNotice ?? notice} />
-      <PointerHud />
-      <InteractionPrompt inputLocked={inputLocked} />
-      <ControlsHint />
-      <BookReader />
-      <RitualOverlay />
-      <RisenBook />
-      <SummonLayer />
-    </div>
+    </PlainBoundary>
   );
 }

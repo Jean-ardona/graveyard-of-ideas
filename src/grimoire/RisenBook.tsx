@@ -3,9 +3,12 @@ import { risenMachine, routeRisenKey } from '../interaction/risenMachine';
 import type { RisenMachine } from '../interaction/risenMachine';
 import { closeRisen } from '../interaction/risenSession';
 import { useAppStore } from '../store/appStore';
-import { COPY } from '../ui/copy';
+import { COPY, errorMessage } from '../ui/copy';
 import { Button, Panel } from '../ui/kit';
 import { SummonedPage } from '../ui/summon';
+import ProjectDetail from './ProjectDetail';
+import RisenActions from './RisenActions';
+import RisenConfirm from './RisenConfirm';
 import RisenList from './RisenList';
 import { risenSections } from './risenGroups';
 
@@ -27,7 +30,8 @@ export default function RisenBook({ machine = risenMachine }: RisenBookProps) {
   const quality = useAppStore((state) => state.data.prefs.quality);
   const projects = useAppStore((state) => state.data.projects);
   const sections = useMemo(() => risenSections(projects), [projects]);
-  const { phase, view, section } = machine.state;
+  const { phase, view, section, selectedId } = machine.state;
+  const selected = projects.find((project) => project.id === selectedId);
   const landedRef = useRef(true);
   const page = useRef<SummonedPage>(null);
 
@@ -72,12 +76,25 @@ export default function RisenBook({ machine = risenMachine }: RisenBookProps) {
               onSection={(next) => machine.send({ type: 'SET_SECTION', section: next })}
               onSelect={(id) => machine.send({ type: 'SELECT', id })}
             />
-          ) : (
+          ) : selected === undefined ? (
             <>
-              <p data-testid="risen-detail-placeholder">{COPY.risen.detailPlaceholder}</p>
+              <p>{errorMessage('not_found')}</p>
               <Button onClick={() => machine.send({ type: view === 'confirm' ? 'CANCEL_DELETE' : 'BACK' })}>
                 {COPY.risen.back}
               </Button>
+            </>
+          ) : view === 'confirm' ? (
+            <RisenConfirm project={selected} machine={machine} />
+          ) : (
+            <>
+              <ProjectDetail project={selected} onBack={() => machine.send({ type: 'BACK' })}>
+                <RisenActions project={selected} projects={projects} machine={machine} />
+              </ProjectDetail>
+              {machine.state.error !== null ? (
+                <p role="status" data-testid="risen-error">
+                  {errorMessage(machine.state.error)}
+                </p>
+              ) : null}
             </>
           )}
           {view === 'list' ? <Button onClick={() => closeRisen(machine)}>{COPY.risen.close}</Button> : null}

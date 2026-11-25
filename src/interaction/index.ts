@@ -13,6 +13,9 @@ export {
   uiModeForRitualPhase,
 } from './uiMode';
 export type { OpenGuardInput, RisenGuardInput, RitualGuardInput, UiMode } from './uiMode';
+export { createMenuMachine, menuMachine } from './menuMachine';
+export type { MenuMachine } from './menuMachine';
+export { canOpenMenu, closeMenu, openMenu, toggleMenu, useMenuOpen } from './menuSession';
 export { createRisenMachine, risenMachine, routeRisenKey } from './risenMachine';
 export type {
   RisenEffect,

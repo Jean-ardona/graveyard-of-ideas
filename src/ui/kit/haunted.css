@@ -245,6 +245,10 @@ textarea {
   color: var(--color-night-900);
 }
 
+.kit-file-input {
+  display: none;
+}
+
 .kit-slider {
   width: 100%;
   background: none;
@@ -626,4 +630,129 @@ textarea {
   width: 100%;
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* Detail, actions and confirmation pages of the book of the risen. */
+.risen-page h3,
+.risen-page h4 {
+  margin: var(--space-2) 0 var(--space-0);
+  font-weight: normal;
+}
+.risen-page label {
+  display: block;
+  margin-top: var(--space-1);
+}
+.risen-action {
+  margin: var(--space-2) 0;
+}
+.risen-hint {
+  margin: 0 0 var(--space-1);
+  color: var(--color-ink-muted);
+}
+.risen-line {
+  margin: var(--space-1) 0;
+}
+.risen-delete {
+  margin-top: var(--space-1);
+}
+.risen-confirm {
+  overflow-wrap: anywhere;
+}
+
+/* The menu: a night panel over the scene, with a small button in the top right corner. */
+
+.menu-button {
+  position: fixed;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 100;
+}
+
+.menu-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 240;
+}
+
+.menu-panel {
+  width: min(520px, 92vw);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.menu-panel h2,
+.menu-panel h3 {
+  margin: 0;
+  font-weight: normal;
+}
+
+.menu-panel h3 {
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.menu-panel p {
+  margin: var(--space-0) 0;
+}
+
+.menu-header,
+.menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.menu-confirm {
+  margin-top: var(--space-1);
+}
+
+/* Plain pages: the whole graveyard without the 3D scene. No motion; tokens only. */
+.plain-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-3) 0;
+  background: var(--color-night-900);
+  z-index: 300;
+}
+.plain-page {
+  width: min(640px, 94vw);
+  background: var(--color-parchment);
+  color: var(--color-ink);
+}
+.plain-page h2,
+.plain-page h3,
+.plain-page h4 {
+  margin: var(--space-2) 0 var(--space-0);
+  font-weight: normal;
+}
+.plain-page label {
+  display: block;
+  margin-top: var(--space-1);
+}
+.plain-page .kit-field {
+  width: 100%;
+  box-sizing: border-box;
+}
+.plain-hint {
+  margin: 0 0 var(--space-1);
+  color: var(--color-ink-muted);
+}
+.plain-line,
+.plain-error {
+  margin: var(--space-1) 0;
+}
+.plain-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { maxLengthOf } from '../domain';
 import { appStore } from '../store/appStore';
-import { COPY } from '../ui/copy';
+import { COPY, errorMessage } from '../ui/copy';
 import { Field } from '../ui/kit';
 import { BOOK_BODY_STACK } from './bookFonts';
 import { BOOK_LOOK } from './bookLook';
@@ -29,7 +29,7 @@ export default function FieldEditor({ projectId, spec, saved, pageWidth = PAGE_R
   function change(value: string): void {
     setText(value);
     const result = appStore.getState().editProject(projectId, { [spec.field]: value });
-    setError(result.ok ? null : COPY.book.descriptionEmpty);
+    setError(result.ok ? null : result.error === 'invalid_description' ? COPY.book.descriptionEmpty : errorMessage(result.error));
   }
 
   return (
@@ -56,7 +56,7 @@ export default function FieldEditor({ projectId, spec, saved, pageWidth = PAGE_R
           fontSize: size(m.bodySize),
         }}
       />
-      {error !== null && spec.field === 'description' && (
+      {error !== null && (
         <div role="alert" style={{ fontSize: '14px', marginTop: '4px' }}>
           {error}
         </div>

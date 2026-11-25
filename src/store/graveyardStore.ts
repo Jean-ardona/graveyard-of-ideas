@@ -62,6 +62,8 @@ export interface GraveyardState {
   setQuality: (quality: QualityLevel) => void;
   /** Changes the saved calm mode flag. Non-boolean values and no-op changes are ignored. */
   setCalmMode: (calmMode: boolean) => void;
+  /** Changes the saved reduced animations flag. Non-boolean values and no-op changes are ignored. */
+  setReducedMotion: (reducedMotion: boolean) => void;
 
   dismissWarning: () => void;
   setSaveError: (error: StorageError | null) => void;
@@ -98,6 +100,11 @@ export function createGraveyardStore(storage: StorageLike | null): GraveyardStor
       return result;
     }
 
+    /** Applies a domain result and saves at once, so a reload right after keeps the change. */
+    function commitAndSave<R extends Mutation>(result: R): R {
+      if (commit(result).ok) set({ saveError: saveData(storage, get().data) });
+      return result;
+    }
     return {
       data: loaded.data,
       warning: loaded.warning,
@@ -116,9 +123,9 @@ export function createGraveyardStore(storage: StorageLike | null): GraveyardStor
         if (result.ok) set({ saveError: saveData(storage, get().data) });
         return result;
       },
-      restAgain: (id) => commit(restAgain(id, get().data.projects)),
-      honor: (id, input) => commit(honor(id, input, get().data.projects)),
-      remove: (id) => commit(remove(id, get().data.projects)),
+      restAgain: (id) => commitAndSave(restAgain(id, get().data.projects)),
+      honor: (id, input) => commitAndSave(honor(id, input, get().data.projects)),
+      remove: (id) => commitAndSave(remove(id, get().data.projects)),
       editProject: (id, edit) => {
         const current = get().data.projects;
         const result = editProject(id, edit, current);
@@ -155,6 +162,12 @@ export function createGraveyardStore(storage: StorageLike | null): GraveyardStor
         const { data } = get();
         if (typeof calmMode !== 'boolean' || data.prefs.calmMode === calmMode) return;
         set({ data: { ...data, prefs: { ...data.prefs, calmMode } } });
+      },
+
+      setReducedMotion: (reducedMotion) => {
+        const { data } = get();
+        if (typeof reducedMotion !== 'boolean' || data.prefs.reducedMotion === reducedMotion) return;
+        set({ data: { ...data, prefs: { ...data.prefs, reducedMotion } } });
       },
 
       dismissWarning: () => set({ warning: null }),
