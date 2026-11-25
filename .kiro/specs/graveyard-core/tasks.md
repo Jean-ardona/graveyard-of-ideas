@@ -283,7 +283,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
         - Existing tests pass; `tsc` strict has no errors.
       - _Requirements: 3.3, 6.1, 6.2, 6.3, 6.4, 7.1, 9.1, 9.2_
 
-    - [ ] 8.1b Stand, closed book, cover animation, E prompt and list page (needs 13.8 and 8.1a)
+    - [x] 8.1b Stand, closed book, cover animation, E prompt and list page (needs 13.8 and 8.1a)
       - Scope:
         - Pure `src/cinematics/risenCover.ts`: `RISEN_COVER = { seconds: 0.8 }`, `createRisenCover()`, `tickRisenCover(state, direction, dt, instant)` (in place, `dt` clamped to `MAX_FRAME_DELTA`, NaN, negative and infinite `dt` count as 0, `instant` jumps to the target), `coverAngle(state)` (the `smoothstep` of `cameraPose.ts`), `pagesAllowed(state)`.
         - World: `src/world/risenStandLogic.ts` (id, offset beside the lectern, collider, `registerRisenStand` with its prompt `COPY.risen.prompt`), `risenStandAssets.ts` (shared geometry and material of the stand, the tinted cover and page block materials of the book with `emissive = TOKENS.color.revealGlow` at a low fixed intensity, disposal), `RisenStand.tsx` (the stand, the small closed book from `createBookModel` with the shared `BookAssets`, scaled small and laid on the tilted top; only `parts.cover.rotation.y` moves; not registered in the book handle registry; no leaf textures, no curl, no overlay; `useFrame` writes the one rotation only in `opening` and `covering`). Mount in `src/world/NightScene.tsx` or the hut module.

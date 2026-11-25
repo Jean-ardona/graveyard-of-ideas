@@ -25,6 +25,15 @@ export type {
   RisenState,
   RisenView,
 } from './risenMachine';
+export {
+  attachRisenSession,
+  closeRisen,
+  openRisen,
+  risenCover,
+  stepRisenCover,
+  useRisenPhase,
+  visibleCoverFraction,
+} from './risenSession';
 export { createRitualMachine, ritualMachine } from './ritualMachine';
 export type { RitualAction, RitualEffect, RitualError, RitualMachine, RitualPhase, RitualState } from './ritualMachine';
 export { routeRitualKey } from './ritualKeys';

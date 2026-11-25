@@ -7,6 +7,7 @@ export {
   projectRow,
   pageCaptionText,
   qualityLowered,
+  risenRibbonLabel,
   statsLine,
 } from './keeperVoice';
 export type { DomainErrorCode, StorageErrorCode } from './keeperVoice';

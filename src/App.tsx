@@ -12,7 +12,9 @@ import {
 import BurialDriver from './cinematics/BurialDriver';
 import ResurrectionDriver from './cinematics/ResurrectionDriver';
 import { useResurrecting } from './cinematics/resurrectionSession';
+import { attachRisenSession, useRisenPhase } from './interaction/risenSession';
 import { attachRitualSession, useRitualNotice, useRitualPhase } from './interaction/ritualSession';
+import RisenBook from './grimoire/RisenBook';
 import { appStore, useAppStore } from './store/appStore';
 import NightScene from './world/NightScene';
 import { nextQuality, qualityLabel, resolvePreset } from './world/quality';
@@ -59,9 +61,11 @@ export default function App() {
   const ritualPhase = useRitualPhase();
   const ritualNotice = useRitualNotice();
   const resurrecting = useResurrecting();
-  const inputLocked = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting;
+  const risenOpen = useRisenPhase() !== 'closed';
+  const inputLocked = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen;
 
   useEffect(() => attachRitualSession(), []);
+  useEffect(() => attachRisenSession(), []);
 
   const hasRestingProject = useAppStore((state) =>
     state.data.projects.some((project) => project.status === 'resting'),
@@ -151,6 +155,7 @@ export default function App() {
       <ControlsHint />
       <BookReader />
       <RitualOverlay />
+      <RisenBook />
       <SummonLayer />
     </div>
   );

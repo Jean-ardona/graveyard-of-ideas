@@ -122,6 +122,21 @@ export const COPY = {
     cinematicHint: 'Escape, Enter or Space skips this.',
     graveyardFull: 'The graveyard has no free tomb right now. Nothing was written.',
   },
+  risen: {
+    prompt: 'E - Open the book of the risen',
+    /** The prompt without its key hint: the interaction prompt adds "E" itself. */
+    promptLabel: 'Open the book of the risen',
+    dialog: 'The book of the risen',
+    title: 'The risen',
+    ribbon: 'Section',
+    resurrected: 'Awake',
+    accomplished: 'Finished',
+    close: 'Close the book',
+    emptyResurrected: 'Nothing is awake yet. When an idea wakes, it will be kept here.',
+    emptyAccomplished: 'Nothing is finished yet. There is no hurry.',
+    detailPlaceholder: 'This page is still being written.',
+    back: 'Back to the list',
+  },
   screens: {
     noWebgl: 'WebGL is not available in this browser.',
     noWebglHelp:
@@ -147,6 +162,11 @@ export function buriedOn(date: string): string {
 /** Project detail row: the title, then its date when there is one. */
 export function projectRow(title: string, date: string): string {
   return date === '' ? title : `${title}, ${date}`;
+}
+
+/** Ribbon label of the book of the risen: the section name and how many projects it holds. */
+export function risenRibbonLabel(label: string, count: number): string {
+  return `${label} (${count})`;
 }
 
 /** Caption under a page, for example "Page 2 of 3". */

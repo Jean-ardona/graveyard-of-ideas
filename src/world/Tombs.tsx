@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createBookAssets } from '../book';
+import type { BookAssets } from '../book';
 import { useAppStore } from '../store/appStore';
 import Tomb from './Tomb';
 import { createTombAssets } from './tombAssets';
@@ -10,14 +10,13 @@ import { useDisposable } from './geometryUtils';
 /**
  * One tomb per resting project, at its slot. Tombs are keyed by project id, so a change
  * to the projects adds or removes only the tombs that differ; the others are not rebuilt.
- * Every tomb holds a book; all books share one set of geometry and materials.
+ * Every tomb holds a book; all books, and the one on the stand of the risen, share one set of geometry and materials.
  * A tomb kept for a running resurrection stays until the sequence ends, without its prompt.
  * Empty slots keep only the mound drawn by SlotMarks.
  */
-export default function Tombs() {
+export default function Tombs({ bookAssets }: { bookAssets: BookAssets }) {
   const projects = useAppStore((state) => state.data.projects);
   const assets = useDisposable(createTombAssets);
-  const bookAssets = useDisposable(createBookAssets);
   const held = useHeldTombs();
   const descriptors = useMemo(() => withHeldTombs(toTombDescriptors(projects), held), [projects, held]);
 

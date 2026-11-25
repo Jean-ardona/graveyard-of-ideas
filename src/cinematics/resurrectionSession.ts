@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { comfortFlags } from '../domain/comfort';
 import type { Project, ResurrectInput } from '../domain';
 import { readingMachine } from '../book/readingMachine';
+import { risenMachine } from '../interaction/risenMachine';
 import { ritualMachine } from '../interaction/ritualMachine';
 import { canStartResurrection } from '../interaction/uiMode';
 import type { UiMode } from '../interaction/uiMode';
@@ -48,9 +49,10 @@ export function getHeldTombs(): readonly TombDescriptor[] {
   return held;
 }
 
-/** The UI mode the guards must see: `resurrecting` for the whole sequence, else the book mode. */
+/** The UI mode the guards must see: `resurrecting` for the whole sequence, `risen` while the book of the risen is out, else the book mode. */
 export function currentUiMode(): UiMode {
-  return isResurrecting() ? 'resurrecting' : readingMachine.uiMode();
+  if (isResurrecting()) return 'resurrecting';
+  return risenMachine.inputLocked() ? risenMachine.uiMode() : readingMachine.uiMode();
 }
 
 /** True when the sequence should skip its motion: reduced animations or calm mode. */

@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { createBookAssets } from '../book';
 import type { QualityLevel } from '../domain';
 import { COLORS, FOG, MOON_DIRECTION } from './config';
 import type { QualityPreset } from './quality';
@@ -9,6 +10,8 @@ import Gate from './Gate';
 import Hut from './Hut';
 import Lectern from './Lectern';
 import Quill from './Quill';
+import RisenStand from './RisenStand';
+import { useDisposable } from './geometryUtils';
 import Mist from './Mist';
 import Moon from './Moon';
 import Paths from './Paths';
@@ -41,6 +44,7 @@ export default function NightScene({
   playerEnabled = true,
   inputLocked = false,
 }: NightSceneProps) {
+  const bookAssets = useDisposable(createBookAssets);
   return (
     <>
       <color attach="background" args={[COLORS.sky]} />
@@ -61,11 +65,12 @@ export default function NightScene({
       <Paths />
       <MoonPool />
       <SlotMarks />
-      <Tombs />
+      <Tombs bookAssets={bookAssets} />
       <Gate />
       <Hut />
       <Lectern />
       <Quill />
+      <RisenStand bookAssets={bookAssets} />
     </>
   );
 }

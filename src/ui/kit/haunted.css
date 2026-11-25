@@ -579,3 +579,51 @@ textarea {
   margin: var(--space-0) 0 0;
   color: var(--color-danger-parchment);
 }
+
+/* The book of the risen: one parchment page above the stand, a ribbon of two sections, then the rows. */
+
+.risen-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 210;
+  pointer-events: none;
+}
+
+.risen-page {
+  width: min(520px, 92vw);
+  max-height: 84vh;
+  overflow-y: auto;
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  pointer-events: auto;
+}
+
+.risen-page h2 {
+  margin: 0 0 var(--space-2);
+  font-weight: normal;
+}
+
+.risen-empty {
+  margin: var(--space-3) 0;
+  color: var(--color-ink-muted);
+}
+
+.risen-rows {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risen-rows li + li {
+  margin-top: var(--space-0);
+}
+
+.risen-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
