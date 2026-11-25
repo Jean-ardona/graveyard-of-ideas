@@ -117,6 +117,13 @@ Run order: tasks 11.1 (P58), 11.2 (P56, P57) and 11.3 (P63, P65, P75) are the fo
 
 Page-count semantics changed with the end position: `index` runs from 0 to `END_INDEX` (3) while `PAGE_COUNT` stays 3, so P9, P10, P11 and P28 to P35 now range over every position (0 to 3), and "next" is possible from the last page. The old rule "the last page closes from the right zone" moved to the end position.
 
+### Book of the risen (design properties 96-101, so playbook P(N+9); task 8.1)
+- P105 Every project is in exactly one section (design 96, task 8.1a): `risenSections` puts every resurrected project in `resurrected` and every accomplished one in `accomplished`, once each, in input order; resting projects are in neither; the two counts add up to the non-resting total.
+- P106 The view machine stays consistent (design 97, task 8.1a): after any event sequence (wrong-phase events, empty ids, repeated CONFIRM_DELETE, REST_SAVED with another id, SKIP anywhere) invariants R1 to R5 hold; view events are accepted only in `open`; `uiMode()` is `risen` exactly when the phase is not `closed`; `pointerReleased()` only in `opening` and `open`; an ignored event changes nothing; once landed, Escape steps back confirm, detail, list, closing.
+- P107 Delete never happens without a confirmation (design 98, task 8.1a): the `delete` effect comes only from CONFIRM_DELETE in `confirm` with `deleting` false, at most once per entry into `confirm`, and `routeRisenKey` never maps any key to a delete or to CONFIRM_DELETE; after an accepted CANCEL_DELETE, BACK, CLOSE or SKIP nothing is deleting.
+- P108 Action guards agree with the domain (design 99, task 8.1a): `canHonor` iff `honor` succeeds, `canRestAgain` iff `restAgain` succeeds, a full graveyard gives the `graveyard_full` calm notice, and a store action whose guard is false leaves the projects list reference-identical.
+- P109 The UI state is never persisted (design 100, task 8.1a): the export is identical before and after any event sequence, no phase, view, section, selection or reveal field appears in it, and a fresh machine is closed with no selection, no reveal and no reveal-pending flag.
+- P110 is written by task 8.1b (Property 101, the cover sequence).
 ## 3. Hooks worth creating in Kiro
 - On save of files in src/domain: run the domain test suite.
 - On creating a new file in src/world or src/cinematics: remind to dispose geometries/materials and add cleanup.

@@ -15,7 +15,7 @@ const GOOD: OpenGuardInput = {
   projectResting: true,
   playerInFront: true,
 };
-const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'paused'];
+const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'risen', 'paused'];
 
 const dtArb = fc.oneof(
   fc.constant(0),

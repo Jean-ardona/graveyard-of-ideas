@@ -11,7 +11,7 @@ import type { OpenGuardInput, RitualGuardInput, UiMode } from '../interaction/ui
 
 const RUNS = { numRuns: 200 };
 const SOURCE = import.meta.glob<string>('../interaction/ritualMachine.ts', { query: '?raw', import: 'default', eager: true });
-const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'paused'];
+const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'risen', 'paused'];
 const GOOD_GUARD: RitualGuardInput = { mode: 'exploring', pointerAllowsMovement: true, slotFree: true, bookOpen: false };
 const GOOD_OPEN: OpenGuardInput = { mode: 'exploring', pointerAllowsMovement: true, projectResting: true, playerInFront: true };
 const LAST = RITUAL_STEPS.length - 1;

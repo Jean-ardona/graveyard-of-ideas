@@ -1,4 +1,5 @@
 import type { BookPhase } from '../book/bookSequence';
+import type { RisenPhase } from './risenMachine';
 import type { RitualPhase } from './ritualMachine';
 
 export type UiMode =
@@ -8,6 +9,7 @@ export type UiMode =
   | 'closingGrave'
   | 'burying'
   | 'resurrecting'
+  | 'risen'
   | 'paused';
 
 /** UI mode shown for a book phase. The book machine is the only writer of the three grave modes. */
@@ -27,6 +29,11 @@ export function uiModeForPhase(phase: BookPhase): UiMode {
 /** UI mode shown for a ritual phase. The ritual machine is the only writer of `burying`. */
 export function uiModeForRitualPhase(phase: RitualPhase): UiMode {
   return phase === 'idle' ? 'exploring' : 'burying';
+}
+
+/** UI mode shown for a phase of the book of the risen. Its machine is the only writer of isen. */
+export function uiModeForRisenPhase(phase: RisenPhase): UiMode {
+  return phase === 'closed' ? 'exploring' : 'risen';
 }
 
 /** A new major cinematic may start only while the player is exploring. */
@@ -83,4 +90,14 @@ export function canOpenBook(input: OpenGuardInput): boolean {
     input.projectResting &&
     input.playerInFront
   );
+}
+
+export interface RisenGuardInput {
+  mode: UiMode;
+  pointerAllowsMovement: boolean;
+}
+
+/** OPEN of the book of the risen is accepted only while exploring and free to walk. */
+export function canOpenRisen(input: RisenGuardInput): boolean {
+  return canStartCinematic(input.mode) && input.pointerAllowsMovement;
 }

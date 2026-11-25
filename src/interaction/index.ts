@@ -5,12 +5,26 @@ export { allowsMovement, pointerEdge } from './pointerLock';
 export type { PointerEdge, PointerMode } from './pointerLock';
 export {
   canOpenBook,
+  canOpenRisen,
   canStartCinematic,
   canStartRitual,
   uiModeForPhase,
+  uiModeForRisenPhase,
   uiModeForRitualPhase,
 } from './uiMode';
-export type { OpenGuardInput, RitualGuardInput, UiMode } from './uiMode';
+export type { OpenGuardInput, RisenGuardInput, RitualGuardInput, UiMode } from './uiMode';
+export { createRisenMachine, risenMachine, routeRisenKey } from './risenMachine';
+export type {
+  RisenEffect,
+  RisenError,
+  RisenEvent,
+  RisenKeyEvent,
+  RisenMachine,
+  RisenPhase,
+  RisenSection,
+  RisenState,
+  RisenView,
+} from './risenMachine';
 export { createRitualMachine, ritualMachine } from './ritualMachine';
 export type { RitualAction, RitualEffect, RitualError, RitualMachine, RitualPhase, RitualState } from './ritualMachine';
 export { routeRitualKey } from './ritualKeys';

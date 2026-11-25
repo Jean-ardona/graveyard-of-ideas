@@ -452,3 +452,17 @@ Open decisions: the specter part of 7.2 is reworked by tasks 13.2 to 13.5 (prope
 
   With the `preventDefault` and the guard call removed, 3 of the 5 tests fail. I ran `tsc --noEmit` (passes) and the ritual, copy and skin test files (101 pass); not the full suite or the build.
 - **Files changed:** `src/interaction/startKeyGuard.ts` (new), `src/interaction/interactionState.ts`, `src/interaction/InteractionController.tsx`, `src/ui/ritual/RitualOverlay.tsx`; `src/tests/startKey.test.tsx` (new); `docs/KIRO_LOG.md`.
+## Task 8.1a: Book of the risen, pure core and properties
+- **Spec:** task 8.1a, design "Book of the risen", Properties 96 to 100 (playbook P105 to P109), requirements 3.3, 6.1 to 6.4, 7.1, 9.1 and 9.2. The domain is unchanged. Nothing is mounted and the world does not change.
+- **Built:**
+  - `src/grimoire/risenGroups.ts` (`risenSections`) and `risenGuards.ts` (`canHonor`, `canRestAgain`, `canDelete`, `restAgainNotice`).
+  - `src/interaction/risenMachine.ts`: phases, views, sections, the event table of the design, state mutated in place, `subscribe`, `version`, `takeReveal` and `routeRisenKey`. `send` returns `ignored`, `applied` or `delete(id)`.
+  - `src/interaction/uiMode.ts`: mode `risen`, `uiModeForRisenPhase`, `canOpenRisen`. `tsc` strict needed no other change.
+- **Decisions where the design left room:**
+  - R5 says `revealId` is non-null only in `dissolving` and `covering`, yet the session reads it at COVER_CLOSED. On closing (COVER_CLOSED or SKIP) the machine moves the id into a private slot that `takeReveal()` returns once; a new OPEN drops it. `state.revealId` is null while closed.
+  - CANCEL_DELETE is ignored while `deleting` (it would break R4). CLOSE from `open` clears `deleting`.
+  - LAND applies only in phase `open`, where a page exists. In `opening` Escape is CLOSE, in `dissolving` and `covering` it is SKIP. Enter and Space give nothing once landed.
+  - SET_SECTION ignores values other than the two sections. `RisenError` is `not_found`, `quota_exceeded` or `unavailable`; 8.1c may widen it.
+- **Tests:** `risenGroups`, `risenGuards`, `risenMachine` and `uiMode` test files; Properties 96 to 100 run 200 times each with the tag `Feature: graveyard-core, Property N: <title>`. Fixtures in `src/tests/risenFixtures.ts`. `MODES` in the ritual and reading machine tests now include `risen`. The export comparison strips `exportedAt`, which changes on every call.
+- **Playbook:** P105 to P109 added. P110 comes with 8.1b.
+- **Manual rows:** none for this session (no visible change).
