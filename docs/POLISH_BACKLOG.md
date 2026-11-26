@@ -27,6 +27,21 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 - Smoke is the gathering and shed particles; no separate smoke puffs.
 - If a warm tint remains on the reveal glow after the `revealGlow` token, check the lantern sprite and the book's base color.
 
+## Page identity (scheduled: task 14 of `graveyard-core`)
+
+**Decision.** Summoned pages (ritual pages, the resurrection dialog, the pages of the book of the risen) look like aged paper and a manuscript: one procedural paper texture shared with the 3D leaves, irregular seeded torn edges, a larger title with a drawn ornament and an ink rule, small-caps labels, the ritual page counter as a Roman numeral in the margin, a margin hint in the keeper's voice, an ink-line field with ink that dries, a wax-seal "Seal the tomb" control and quiet ink words for Back and Cancel. The glow motes of the page summon are replaced by 400 to 800 parchment shards on the one canvas, with the paper condensing through a grain mask. Spec: design.md "Page identity (task 14)" (Properties 102 to 107); tasks 14.1 and 14.2, after 8.1, 9.1 and 9.2 and before 11.4.
+
+**For review.** Ember sparks at the corners of the resurrection dialog are the one place where ember colors appear outside the resurrection sequence (design open item R6 and P3). If rejected, one file and one scan exception are removed.
+
+**Left for later (not scheduled).**
+- A drop cap on page titles (it splits the heading text node; the ornament and rule are used instead).
+- Roman numerals on the tomb book's leaves and overlay (they keep "Page 2 of 3").
+- Per-page paper variants (one paper is shared on purpose; a second seed would cost a second canvas).
+- Skinning the menu, the plain mode and the entrance panel like a page (they are not summoned pages).
+- A bake of the page shadow into the paper margin, only if the `drop-shadow` filter is too slow on the target machine.
+- Rendering the shards with `Points` or WebGL, only if 400 `drawImage` calls per frame are too slow on a 2D canvas.
+- A press animation for the Ctrl+Enter seal shortcut (the animation plays on the control's own activation only).
+
 ## Real-book leaf faces
 
 **What.** The book would behave like a printed one: text on both faces of every leaf (front of leaf `j` is page `2j + 1`, back is page `2j + 2`), two pages visible per spread, and editable fields on the left page as well as the right one.
@@ -53,7 +68,7 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 | Spine: relief bands and emblem | Not scheduled |
 | Fore-edge: clasp or strap | Not scheduled |
 | Ribbon bookmark | Not scheduled |
-| Inside: aged parchment with stains and darker edges | Not scheduled |
+| Inside: aged parchment with stains and darker edges | Scheduled (task 14.1: one procedural paper texture shared by the summoned pages and the leaf canvases) |
 | Runes: very faint cool emissive (the sigil strokes use a low cool emissive already) | Not scheduled beyond the sigil |
 
 **What.** Dress the book so it looks aged and handmade, without changing its structure:
@@ -82,6 +97,6 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 ## Still unscheduled
 
 - Real-book leaf faces (text on both faces, two pages per spread, editable left page). Needs a page-model change.
-- Book design pass, except the per-project sigil: leather cover with worn edges and corner ornaments, title on the cover, spine relief and emblem, clasp or strap, ribbon bookmark, aged parchment inside, extra rune glow.
+- Book design pass, except the per-project sigil and the aged paper (task 14.1): leather cover with worn edges and corner ornaments, title on the cover, spine relief and emblem, clasp or strap, ribbon bookmark, extra rune glow.
 - A CC0 skull model instead of the procedural one (only if it is under 500 triangles and logged in `docs/ASSETS.md`).
 - A Fresnel shader patch for the book rim, only if the emissive rim looks flat.

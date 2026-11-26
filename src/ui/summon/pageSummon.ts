@@ -1,4 +1,4 @@
-import { SUMMON_LOOK, SUMMON_TIMINGS } from './summonTimings';
+import { MAGIC_LOOK, SUMMON_LOOK, SUMMON_TIMINGS } from './summonTimings';
 import type { SummonDirection, SummonDurations, SummonKind } from './summonTimings';
 
 /** Pure timeline of one page: how far it has risen or dissolved at time `t`. No React, DOM, store or timers. */
@@ -41,6 +41,18 @@ export function summonProgress(direction: SummonDirection, kind: SummonKind, t: 
   return raw * raw * raw;
 }
 
+/** Opacity of a summoned page: a smooth ramp over the reveal window of the animation, 1 when instant. */
+function revealOpacity(kind: SummonKind, t: number, instant: boolean): number {
+  const duration = summonDurations(kind, instant).inSeconds;
+  if (!(duration > 0)) return 1;
+  const u = fraction(t, duration);
+  const reveal = MAGIC_LOOK.reveal[kind];
+  const s = (u - reveal.start) / (reveal.end - reveal.start);
+  if (!(s > 0)) return 0;
+  if (s >= 1) return 1;
+  return s * s * (3 - 2 * s);
+}
+
 /** Writes the pose of a page at time `t` into `out` and returns `out`. */
 export function writePagePose(
   direction: SummonDirection,
@@ -52,8 +64,7 @@ export function writePagePose(
   const p = summonProgress(direction, kind, t, instant);
   if (direction === 'summon') {
     const rest = 1 - p;
-    const gained = SUMMON_LOOK.fadeInGain * p;
-    out.opacity = gained < 1 ? gained : 1;
+    out.opacity = revealOpacity(kind, t, instant);
     out.offsetY = SUMMON_LOOK.riseY * rest;
     out.tilt = SUMMON_LOOK.tiltDegrees * rest;
     out.scale = 1 - (1 - SUMMON_LOOK.startScale) * rest;

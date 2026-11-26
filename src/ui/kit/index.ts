@@ -5,6 +5,8 @@ export { default as FileButton } from './FileButton';
 export { default as InkField } from './InkField';
 export { default as MenuList } from './MenuList';
 export type { MenuItem } from './MenuList';
+export { default as PageSurface } from './PageSurface';
+export type { PageKind } from './PageSurface';
 export { default as Panel } from './Panel';
 export { default as Prompt } from './Prompt';
 export { default as Slider } from './Slider';

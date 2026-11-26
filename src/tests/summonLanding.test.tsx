@@ -15,7 +15,7 @@ import RitualOverlay from '../ui/ritual/RitualOverlay';
 
 /**
  * Real frame semantics: fake timers drive requestAnimationFrame and performance.now from one clock,
- * as a browser does, and the page runs under StrictMode with the mote layer mounted, as in the app.
+ * as a browser does, and the page runs under StrictMode with the magic layer mounted, as in the app.
  */
 let controller: SummonController;
 
@@ -26,10 +26,19 @@ beforeEach(() => {
       ({
         clearRect: vi.fn(),
         setTransform: vi.fn(),
+        createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+        createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+        createImageData: vi.fn((width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) })),
+        putImageData: vi.fn(),
         drawImage: vi.fn(),
         beginPath: vi.fn(),
         arc: vi.fn(),
         fill: vi.fn(),
+        fillRect: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        closePath: vi.fn(),
+        stroke: vi.fn(),
       }) as unknown as CanvasRenderingContext2D,
   );
   controller = createSummonController();

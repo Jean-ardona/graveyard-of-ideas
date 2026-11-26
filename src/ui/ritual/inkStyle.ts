@@ -16,6 +16,8 @@ export interface QuillOffset {
   readonly rotation: number;
 }
 
+/** Seconds a fresh character takes to dry from inkFresh to ink. */
+export const INK_DRY_SECONDS = 1.6;
 export const MAX_JITTER_DY = 1;
 export const MAX_JITTER_ROTATION = 1.2;
 export const MAX_QUILL_SHIFT = 3;

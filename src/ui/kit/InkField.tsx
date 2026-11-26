@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
-import { inkJitter, quillOffset } from '../ritual/inkStyle';
+import { INK_DRY_SECONDS, inkJitter, quillOffset } from '../ritual/inkStyle';
 
 interface InkFieldProps {
   id: string;
@@ -32,6 +32,7 @@ interface InkTrack {
 }
 
 const WHITESPACE = /\s/;
+const DRY_STYLE = { '--ink-dry': `${INK_DRY_SECONDS}s` } as CSSProperties;
 
 /**
  * Follows the typed text and gives every character a stable id. Characters kept by an edit keep their id,
@@ -145,7 +146,7 @@ export default function InkField({
   const charClass = (item: InkChar): string => (!still && item.id >= freshFrom ? 'ink-char ink-in' : 'ink-char');
 
   return (
-    <div className={multiline ? 'ink-field ink-field-multiline' : 'ink-field'} data-still={still ? 'true' : 'false'}>
+    <div className={multiline ? 'ink-field ink-field-multiline' : 'ink-field'} data-still={still ? 'true' : 'false'} style={DRY_STYLE}>
       {multiline ? (
         <textarea
           {...rest}

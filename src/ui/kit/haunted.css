@@ -399,17 +399,18 @@ textarea {
 }
 
 .ink-in {
-  animation: ink-in 160ms ease-out;
+  animation: ink-dry var(--ink-dry) ease-out;
 }
 
-@keyframes ink-in {
+/* A new character starts in fresh blue ink with a pale halo and dries to ink. Nothing else about it moves. */
+@keyframes ink-dry {
   from {
-    opacity: 0;
-    filter: blur(1px);
+    color: var(--color-ink-fresh);
+    text-shadow: 0 0 6px var(--color-mist);
   }
   to {
-    opacity: 1;
-    filter: blur(0);
+    color: var(--color-ink);
+    text-shadow: 0 0 0 var(--color-mist);
   }
 }
 
@@ -452,17 +453,8 @@ textarea {
 }
 
 .ritual-page {
+  --page-max-height: 88vh;
   width: min(560px, 92vw);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: var(--color-parchment);
-  color: var(--color-ink);
-  pointer-events: auto;
-}
-
-.ritual-page h2 {
-  margin: 0 0 var(--space-1);
-  font-weight: normal;
 }
 
 .ritual-page label {
@@ -480,12 +472,6 @@ textarea {
   color: var(--color-danger-parchment);
 }
 
-.ritual-caption {
-  margin: var(--space-2) 0 var(--space-1);
-  color: var(--color-ink-muted);
-  text-align: center;
-}
-
 .ritual-controls {
   display: flex;
   flex-wrap: wrap;
@@ -493,7 +479,7 @@ textarea {
   justify-content: space-between;
 }
 
-/* The page summon: a perspective stage, a page that rises about its bottom edge, and one mote canvas. */
+/* The page summon: a perspective stage, a page that rises about its bottom edge, and one canvas for the magic transition. */
 .summon-stage {
   position: relative;
   perspective: 900px;
@@ -501,21 +487,6 @@ textarea {
 .summon-page {
   position: relative;
   transform-origin: 50% 100%;
-}
-/* A faint mist glow along the edges while the page rises; it fades out once the page has landed. */
-.summon-page::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-medium);
-  box-shadow: 0 0 22px 3px var(--color-mist);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 700ms ease-out;
-}
-.summon-page[data-landed='false']:not([inert])::after {
-  opacity: 0.32;
-  transition: none;
 }
 .summon-retiring {
   position: absolute;
@@ -534,7 +505,8 @@ textarea {
   position: fixed;
   display: none;
   pointer-events: none;
-  z-index: 230;
+  /* Just below the summoned pages (layers at 210 and above) and above the 3D canvas and the book overlay. */
+  z-index: 205;
 }
 /* The resurrection question over the open book. */
 
@@ -549,17 +521,8 @@ textarea {
 }
 
 .resurrect-panel {
+  --page-max-height: 88vh;
   width: min(480px, 92vw);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: var(--color-parchment);
-  color: var(--color-ink);
-  pointer-events: auto;
-}
-
-.resurrect-panel h2 {
-  margin: 0 0 var(--space-1);
-  font-weight: normal;
 }
 
 .resurrect-label {
@@ -597,17 +560,8 @@ textarea {
 }
 
 .risen-page {
+  --page-max-height: 84vh;
   width: min(520px, 92vw);
-  max-height: 84vh;
-  overflow-y: auto;
-  background: var(--color-parchment);
-  color: var(--color-ink);
-  pointer-events: auto;
-}
-
-.risen-page h2 {
-  margin: 0 0 var(--space-2);
-  font-weight: normal;
 }
 
 .risen-empty {
@@ -755,4 +709,173 @@ textarea {
   flex-wrap: wrap;
   gap: var(--space-1);
   margin: var(--space-2) 0;
+}
+
+/* Aged paper pages (ritual, resurrection dialog, book of the risen). Every look here is scoped to the page surface,
+   so the same kit components keep their night look elsewhere. The wrapper carries the shadow (a clip would cut a
+   box-shadow); the paper layer carries the torn edge and the resting tilt. Nothing here animates by itself. */
+.page-surface {
+  position: relative;
+  color: var(--color-ink);
+  pointer-events: auto;
+}
+/* The static shadow, only once the page has landed: nothing is re-rasterized while the page moves. */
+.summon-page[data-landed='true'] .page-surface {
+  filter: drop-shadow(0 6px 12px var(--color-night-900));
+}
+.page-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--page-max-height);
+}
+/* The paper, behind the content. */
+.page-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-parchment);
+  background-image: var(--paper-image, none);
+  background-size: 100% 100%;
+}
+.page-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-5) var(--space-2);
+}
+.page-numeral {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-3);
+  color: var(--color-ink);
+  user-select: none;
+  pointer-events: none;
+}
+.page-margin-hint {
+  margin: 0;
+  padding: var(--space-0) var(--space-4) var(--space-1);
+  color: var(--color-ink-muted);
+  text-align: center;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+.page-head {
+  margin: 0 0 var(--space-2);
+  text-align: center;
+}
+.page-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+}
+.page-flourish {
+  display: block;
+  margin: var(--space-0) auto 0;
+}
+.page-flourish-line {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1;
+}
+.page-flourish-leaf {
+  fill: var(--color-ink-muted);
+}
+.page-rule {
+  margin: var(--space-0) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-ink-muted);
+}
+.page-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page-surface label,
+.resurrect-label {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.page-surface :focus-visible {
+  outline-color: var(--color-ink);
+}
+/* Ink line fields: no box, only a thin line under the text. The real control stays in place. */
+.page-surface .kit-field,
+.page-surface .ink-field {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  border-radius: 0;
+}
+.page-surface .ink-control {
+  color: var(--color-parchment);
+}
+/* Buttons on a page: ink words with a thin rule (default and `ink`), plain words (`quiet`), a wax disc (`seal`). */
+.page-surface .kit-button {
+  padding: var(--space-0) var(--space-1);
+  background: none;
+  color: var(--color-ink);
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  border-radius: 0;
+}
+.page-surface .kit-tone-quiet {
+  color: var(--color-ink-muted);
+  border-bottom: 0;
+}
+.page-surface .kit-tone-quiet:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.page-surface .kit-tone-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.page-surface .kit-seal-disc {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-wax);
+  box-shadow: inset 0 0 0 3px var(--color-wax-highlight);
+}
+.page-surface .kit-tone-seal:disabled .kit-seal-disc {
+  background: var(--color-parchment-aged);
+  box-shadow: none;
+}
+.page-surface .kit-tone-seal[data-pressed='true'] .kit-seal-disc {
+  animation: seal-press 220ms ease-out;
+}
+/* The disc presses down and its raised ring collapses, then it comes back. */
+@keyframes seal-press {
+  0% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 3px var(--color-wax-highlight);
+  }
+  50% {
+    transform: scale(0.82);
+    box-shadow: inset 0 0 0 0 var(--color-wax-highlight);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 3px var(--color-wax-highlight);
+  }
+}
+.page-surface .kit-choice-option {
+  background: none;
+  color: var(--color-ink);
+  border: 0;
+  border-bottom: 1px solid var(--color-ink-muted);
+  border-radius: 0;
+}
+.page-surface .kit-choice-option[aria-checked='true'] {
+  background: var(--color-parchment-aged);
+  border-bottom-color: var(--color-ink);
 }

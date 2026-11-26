@@ -354,6 +354,8 @@ Replaces the plain fades. A page is summoned: it rises and tilts into place whil
 | full | 1.4, ease-out | 0.6 | the first ritual page; the resurrection dialog; the dismissal of the last ritual page (commit or cancel) and of the dialog |
 | short | 0.3, ease-out | 0.2 | a swap between two ritual steps (old page dissolves 0.2 s, then the new page is summoned 0.3 s: 0.5 s) |
 
+Note (after 13.8, retuned): the shipped constants in `summonTimings.ts` are full 2.2 s in / 0.9 s out and short 0.5 s in / 0.3 s out; the first-version values in the table above and in the prose below (1.4, 0.6, 0.3, 0.2) are stale. The mote counts and mote look listed below are replaced by the magic transition (particles and moonlight glow) of "Page identity (task 14)", section E (14.3), which reuses the shipped durations unchanged; the parchment shards of 14.2 were an intermediate version and are superseded.
+
 `summonDurations(kind, instant)` returns `{ inSeconds: 0, outSeconds: 0 }` when `instant` is true (reduced animations or calm mode). Then nothing animates: no canvas, no loop, no motes; the page appears and disappears at once.
 
 **Modules** (no new folder outside `ui`):
@@ -459,6 +461,8 @@ For any kind and any `t >= inSeconds`, the summon pose equals `FINAL_POSE` exact
 #### Property 94: The mote count stays within 30 to 40 and never exceeds the cap
 For any requested count (including NaN, negative, infinite and fractional values) and any quality, `clampMoteCount` is an integer in [30, 40]; with motion on, `moteCount` is 30, 36 or 40 for Low, Medium and High; the active mote count returned by `writeMotes` is never above `MOTES_MAX` (40) nor above the count given; and every position is finite.
 
+Superseded by task 14.2: the motes are replaced by shards, `summonMotes.ts` is removed and this property is replaced by Property 106 (the shard cap). The mote clauses of Properties 91 and 95 move to the shard equivalents (finite output, zero shards when instant) in `pageShards.test.ts`. Task 14.3 replaces the shards in turn: those clauses now read as the magic-particle equivalents in `pageMagic.test.ts` (finite output, zero particles when instant), and the cap is Property 110.
+
 **Validates: Requirements 8.2, 9.3**
 
 #### Property 95: Reduced motion and calm mode make every page animation instant
@@ -500,6 +504,7 @@ Assumptions made, none blocking:
 - **R3. Decided.** The tomb keeps its slab and the book rests on it.
 - **Requirements 2.1, 2.3 and 2.5** are rewritten later in task 5.3.9 to match the book flow (no slab opening); this design does not depend on that rewrite.
 - **R4. Structure.** The ritual uses existing folders only (`domain`, `interaction`, `cinematics`, `ui`, `world`).
+- **R6. Closed (task 14.3): rejected, replaced.** The amber ember sparks on the resurrection dialog are not built any more; moonlight-blue sparkles on every page replace them. No ember color is used outside `src/cinematics`. Details in "Page identity (task 14)", section E and open item P3.
 
 ## Book of the risen (task 8.1, decides open item R1)
 
@@ -1255,7 +1260,7 @@ parseCssVars(css: string): TokenMap               // inverse, used by the round-
 
 **Tests.**
 - Contrast: for every pair in `CONTRAST_PAIRS`, `contrastRatio(fg, bg) >= 7` (example test over finite data), and the pairs list covers every `ColorToken` used as text or ring.
-- Amber: every token outside `ember` has `isAmberHue === false`; no `ember*` token is referenced outside `src/cinematics` (source scan).
+- Amber: every token outside `ember` has `isAmberHue === false`; no `ember*` token is referenced outside `src/cinematics` (source scan, no exception). Task 14.2 added one exception (`src/ui/summon/emberSparks.ts`) and task 14.3 removes it (see "Page identity (task 14)", open item P3).
 - Skin coverage: a source scan rejects `<button`, `<input`, `<select`, `<textarea` and `<dialog` outside `src/ui/kit`; `haunted.css` has an `appearance: none` rule for each control type and a `cursor` rule for each class above.
 - Property 47 (contrast function) and Property 48 (CSS variables round trip).
 
@@ -1566,3 +1571,275 @@ For any project id (including empty and non-Latin strings), `sigilFor` returns t
 3. `src/audio` is not in `structure.md`; the audio code is placed in `src/ui/audio` and the world-to-audio link is the cue queue, so no new top-level folder is needed.
 4. The 7:1 pairs may force darker `inkMuted` and a lighter `mist`; the token start values will change, the rule will not.
 5. The sigil cover materials (up to 16) need the target-machine check described in section F.
+
+## Page identity (task 14)
+
+Goal: every summoned page looks like aged paper and a manuscript, not a web panel, and every page transition is a magic moment of particles and moonlight glow instead of glow motes (the parchment shards of 14.2 were replaced by this in 14.3). Presentation only: no domain rule, no page model of the 3D book, no invariant I1 to I6 and no timing changes. Requirements are unchanged (they cite 10.1 to 10.3, 13.1 and 13.3 of the haunted layer and 8.2, 8.3, 9.2, 9.3 of the cinematic rework). Four sessions, one commit each, run after 8.1, 9.1 and 9.2 and before 11.4: 14.1 (page skin), 14.2 (formation by shards, superseded), 14.3 (magic transition) then 14.4 (rising streams, section F, which supersedes the intro motion, the swap burst and the loop rule of 14.3 and pauses the 3D scene while a page is open).
+
+### Scope and where it applies
+- Summoned pages: the ritual pages (`RitualOverlay`), the resurrection dialog (`ResurrectConfirm`) and the pages of the book of the risen (`RisenBook` host with `RisenList`, the detail page and the confirmation page).
+- The 3D book leaves take only the paper texture (the shared base paper drawn under their text). The tomb book's own overlay (`BookPageOverlay`) and the leaf captions ("Page 2 of 3") are not changed.
+- Not summoned, so not skinned: the menu, the controls help, the plain mode of 9.2 (`ProjectDetail` stays plain there), the interaction prompts, the entrance panel of 11.4. The control looks below are scoped to descendants of the page surface, so the same kit components keep their night look everywhere else.
+
+### Modules
+```
+src/ui/page/roman.ts          PURE. toRoman(n)
+src/ui/page/tornEdge.ts       PURE. TORN_* constants, writeTornEdge(seed, out), tornClipPath(seed) (memoized string), restingTilt(seed)
+src/ui/page/paperPlan.ts      PURE. paperPlan(seed): the list of drawing ops (data, token names only) and the text-safe rectangle
+src/ui/page/paperTexture.ts   canvas adapter. Draws the plan once on one canvas; getPaperCanvas(), the one blob URL for CSS, disposePaper()
+src/ui/kit/PageSurface.tsx    kit component: paper, torn edge, ornament, rule, margin counter, margin hint, content slot
+src/ui/kit/Button.tsx         gains `tone`: 'ink' (default inside a page), 'quiet', 'seal'
+src/ui/summon/pageMagic.ts    PURE (14.3). magicCount, clampMagicCount, magicBounds, createMagicBuffer, writeMagic, writeGlow
+src/ui/summon/magicSprites.ts adapter (14.3). The dot and star sprite sheet and the glow canvas, drawn once
+(14.2 files pageShards.ts, shardSprites.ts, emberSparks.ts, emberSparkColors.ts and grainSheet.ts are deleted by 14.3)
+```
+`summonMotes.ts` and the mote data of `summonTimings.ts` were removed in 14.2 (no dead code). `src/ui/page` is a new folder inside `ui`, so `structure.md` is unchanged.
+
+### A. Aged paper (14.1)
+- One paper, drawn once. `paperPlan(seed)` is a pure, deterministic list of ops (no `Math.random`, `mulberry32` from `src/world/atmosphere/rng.ts`): a base fill, about 200 short fibers, 4 to 6 soft stains, a darker rim band and one soft horizontal fold at about one third of the height (light and dark crease lines). Ops hold token names, never color literals. `paperTexture.ts` draws the plan once on a 512 by 512 canvas and exposes (a) the canvas, for the 3D leaves, and (b) one blob URL for CSS (`--paper-image`, set once by `installPaper()` next to `installTheme()` in `main.tsx`). Disposal revokes the URL and drops the canvas, a second call does nothing. No 2D context or no `toBlob`: pages keep the flat `parchment` fill and the leaves keep their flat paper fill, with no message and no console output.
+- Same paper on the leaves. `leafTextures.ts` draws `getPaperCanvas()` as the base of each leaf canvas (one `drawImage`) in place of the flat `leafPaper` fill, before the text ops. No new texture, no new GPU upload and no new material: the leaf canvases and their `CanvasTexture`s already exist. The fold sits at one third of the height, which reads as a letter fold on a leaf and not as a spine.
+- Colors and contrast by construction. New tokens (start values, the contrast test decides the final ones): `parchmentEdge` `#9ca8bf` (rim band only), `inkFresh` (a deep blue, see C), `wax` and `waxHighlight` (wine, hue outside 20 to 50 degrees). No amber. The plan paints only `parchment` and `parchmentAged` tones, and stains are capped at `STAIN_MAX_ALPHA` 0.18, inside the text-safe rectangle; only the outer rim band may reach `parchmentEdge`. `CONTRAST_PAIRS` gains `ink` and `inkMuted` on `parchmentEdge` (margin counter and hint sit in the rim band), and `inkFresh` on `parchment` and `parchmentAged`; every pair is at least 7:1. A plan test checks that no op that touches the text-safe rectangle uses a color darker than `parchmentAged`.
+
+### B. Irregular torn edges (14.1)
+- `writeTornEdge(seed, out)` writes `TORN_EDGE_POINTS` (96) points of a closed outline in the unit square (percent coordinates, so one outline fits any page size), walking top, right, bottom and left. Every point is the border point moved inward by a seeded amount in `[0, TORN_AMPLITUDE]` (0.03), so the clip never leaves the box and the layout is unchanged. Neighbouring points, including the last to the first, are at most `TORN_MAX_STEP` apart. The seed goes through an integer hash (NaN and infinities count as 0), so any number is a valid seed.
+- `tornClipPath(seed)` builds the CSS `polygon(...)` string from it, once per seed, and returns the same string afterwards. Pages use `TORN_VARIANTS` (4) seeds, so at most four strings exist. `restingTilt(seed)` gives a static rotation within +/-0.6 degrees. The tilt and the clip are on the inner paper layer, not on the element the summon controller writes, so a landed page still has no inline transform or opacity.
+- Soft shadow: `clip-path` also clips `box-shadow`, so the shadow and the faint edge glow of the rise (kept from 13.8, `mist`, low alpha) are a `filter: drop-shadow(...)` on the wrapper around the clipped paper. The page keeps its real layout underneath: the focusable content is ordinary DOM inside the box, inset by the page padding, so the torn edge never clips a control or text.
+
+### C. Manuscript typography and controls (14.1)
+- Title and ornament. The page title is larger. A small flourish drawn in code (inline SVG, `aria-hidden`, colors from the stylesheet) and a thin ink rule sit under it. No drop cap: the heading stays one plain text node. Field labels and small captions use small caps (`font-variant-caps`, the font is regular weight only, so no synthesized bold or italic; if the browser synthesizes small caps, the 16 px minimum still holds).
+- **Page counter change.** The ritual's visible counter "Page 3 of 7" (`pageCaptionText(step + 1, 7)` in `RitualOverlay`) becomes a Roman numeral in the margin (I to VII, `toRoman(step + 1)`), drawn in the outer margin of the paper. The visible numeral is `aria-hidden`; the text "Page 3 of 7" stays in the DOM, visually hidden, at the position of the old caption, so screen readers, focus order and the existing caption tests keep working. The resurrection dialog and the risen pages are single sheets and show no counter. `pageCaptionText` stays for the 3D leaves and `BookPageOverlay`.
+- `toRoman(n)`: standard subtractive numerals for integers 1 to 3999; any other input (NaN, infinities, zero, negatives, fractions, above 3999) returns the empty string and never throws. Callers pass 1 to 7.
+- Margin hint. One line in the keeper's voice from the copy module (`COPY.page.marginHint`, a short line per page kind: ritual, resurrection, risen), in the bottom margin. Tone and coverage tests apply (no exclamation mark, no blame words).
+- Ink line field. Inside a page surface, the field has no box: a thin ink line under the text. The real `<input>` or `<textarea>` stays in place (caret, IME, paste, selection, accessibility); `InkField` keeps its mirror layer. This is CSS under the page surface class on `Field` and `InkField`; the kit components remain the only way to render controls.
+- Ink that dries. A character added by an edit starts as `inkFresh` with a pale blue (`mist`) halo and dries to `ink` over `INK_DRY_SECONDS` (1.6, data in `inkStyle.ts`). Existing characters never animate again (the existing rule of `InkField`). It is a CSS animation: no timer, nothing scheduled. With `still` (reduced animations or calm mode) every character is drawn dried at once. Decision: the fresh glyph is a deep blue and the pale blue is its halo, because a pale blue glyph on pale paper cannot reach 7:1.
+- **Wax-seal control change.** "Seal the tomb" becomes `Button tone="seal"`: a real `<button>` with the same label, the same keys (Ctrl+Enter and the click) and the same disabled rule (`canSeal`), showing a wax disc (CSS, `wax` tokens, `aria-hidden`) beside the label. On activation the disc presses down: `data-pressed` is set synchronously in the click handler before the machine event is sent, and a CSS animation of about 0.22 s (disc scales down, emboss ring collapses) ends on `animationend`, which clears the flag. Disabled, the disc is pale and flat. With `still` there is no animation and no `data-pressed` change.
+- Other controls on a page. Back, Cancel and Skip are `tone="quiet"`: ink words with an underline on hover and a 2 px focus ring. Next, Resurrect, Honor, Let it rest and Delete are `tone="ink"`: ink words with a thin rule beneath. All are the same real buttons with the same labels, keys, order and disabled rules; no handler changes.
+- Constraints: focus order unchanged (the new ornament, rule, numeral and hint are not focusable and sit outside the control order); skin and copy scans pass for every new file; reduced animations and calm mode remove the ink-dry and the press animation.
+
+### D. Formation by parchment shards (14.2), superseded by E (14.3)
+Task 14.2 built this and it is checked. On the weak GPU the paper animation looked jerky: the 5-step grain mask and the 8-level alpha look stepped, the two `drop-shadow` filters and the mask force a repaint of a page whose transform changes every frame, and the 3D scene renders at the same time. The user then decided to drop the idea of paper assembled from shards. Task 14.3 (section E) replaces: the shard formation (`pageShards.ts`, `shardSprites.ts`, `shardTarget`, the exact-on-target landing), the grain mask (`grainStep`, `grainSheet.ts`, `--page-grain-step`, `--page-grain-image`), the moving drop-shadow, the 8-level alpha quantization and the ember sparks (`emberSparks.ts`, `emberSparkColors.ts`). Kept from 14.2: the summon timings (`SUMMON_TIMINGS` 2.2, 0.9, 0.5, 0.3 s, `summonDurations`, `isLanded`, `LANDING_MARGIN_SECONDS`, the landing and dismissal deadlines, `ritualKeys`), the one 2D canvas placed just below the summoned pages, the one controller loop that runs only while a page animates, typed buffers allocated once, counted disposal, and the budget-as-data rule in `budget.ts`.
+
+### E. Magic transition: particles and moonlight glow on every page (14.3)
+- **Superseded by F (14.4): the intro motion (gather ring and burst), the swap burst and glow, the sparkles, the single glow blob, the pale-blue-only colors, "nothing is drawn at `t >= duration`" for a summon, the reveal window of 0.3 to 0.7 for the full summon and "the loop runs only while a page animates". Still valid: the pose, `FINAL_POSE`, the timings, the landing and dismissal deadlines, `instant`, the one canvas under the pages, the budget and the allocation and disposal rules.**
+- Product decision (superseded in part by F). Every page transition is a short magic moment of particles and light, in moonlight blue. It plays on the first page summon (full, 2.2 s), on every swap between ritual pages and between pages of the book of the risen (compressed, 0.5 s in and 0.3 s out), on the resurrection dialog, and on the final dismissal (full, 0.9 s out). No page appears without it, except with reduced animations or calm mode: then `instant` is true, nothing is drawn and the page mounts or unmounts in the same step, as before.
+- Colors. Only existing pale blue tokens: `revealGlow` (the burial glow of 13.6) and `mist`. Never amber. Amber stays in `src/cinematics`: the amber scan allows no `TOKENS.ember` reference anywhere else (open items R6 and P3 are closed this way).
+- One phase shape, two lengths. Every phase is a fraction of the animation time `u = t / duration`, so a swap is the same shape as the full summon, compressed. Data in `MAGIC_LOOK` (`summonTimings.ts`, start values tuned by look on the target machine):
+  - Summon. Gather `u` 0 to 0.5: particles start on a seeded ring around the page and rise and swirl toward the page center, brightening. Light `u` 0.2 to 1: the glow blooms (alpha rises to a peak at `u` 0.55, then falls to exactly 0 at `u` 1) and its scale grows slowly. Reveal `u` 0.3 to 0.7: the page fades in with plain `opacity` and a small `transform` only (rise 16 px, tilt 4 degrees, start scale 0.98, retuned from 48 px, 12 degrees and 0.96); the particles burst outward from the center, drift away and fade, reaching alpha 0 at `u` 1.
+  - Dismiss. The page fades out (plain opacity, small lift). The glow pulses (a quick rise to a peak at `u` 0.25, then a fall to 0 at `u` 1). Particles start at seeded points inside the page rectangle and scatter on a constant wind with a seeded sway and swirl, alpha rising fast then falling to 0 at `u` 1.
+  - Nothing pops: at `t <= 0` and at `t >= duration` there are no particles and the glow is 0, so the effect starts from nothing and ends in nothing. The landed page is `FINAL_POSE` bit for bit as before (`opacity` 1, offset 0, tilt 0, scale 1), so landing needs no exact particle target.
+  - The opacity law of 13.8 (`min(1, 1.5 p)`, readable at 2/3 of the rise) is retuned: opacity follows the reveal window (`u` 0.3 to 0.7 with a smooth ease). Properties 91 to 93 and 95 keep their statements (finite, monotonic, `FINAL_POSE` at landing, never two pages visible at once, instant). The page stays mounted, focused and typeable from the first frame: only its visibility waits for the reveal window, and the input rules of "Inputs during the rise" (`landed` false returns `LAND`, Escape, Enter, Space or a click land the page at once) are unchanged.
+- Particles and sparkles in one writer (the simpler choice). `src/ui/summon/pageMagic.ts` (PURE) writes every particle. Every 4th particle (`SPARKLE_EVERY`) is a sparkle: variant 1, drawn from the star cell of the sprite sheet, larger, with a twinkle of its alpha at most 2.5 Hz (a smooth function of time, never a flash). The others are variant 0, the soft dot. There is no separate sparkle writer and no sparkle color file: both variants take their color from the sprite sheet, drawn from tokens.
+- Budget. `atmosphereBudget(quality).magic` in `budget.ts` replaces `shards`, with `MAGIC_CAP` 1600. Proposed tiers: Low 800, Medium 1200, High 1600. These are proposals to be confirmed by measurement on the target machine at Low (the user's weak integrated GPU); if the frame rate drops, the Low number is lowered in `budget.ts` and the new number is recorded in `docs/KIRO_LOG.md`. `magicCount(quality, instant)` is 0 when instant. The controller reads the budget once per start.
+- Modules (all in `src/ui/summon`):
+```
+pageMagic.ts      PURE. magicCount, clampMagicCount, magicBounds, createMagicBuffer, writeMagic (particles and sparkles), writeGlow
+magicSprites.ts   adapter. The sprite sheet (dot and star cells, 16 by 16 px each) and the one glow canvas (128 by 128 radial gradient), drawn once, released with the layer
+```
+  `summonController.ts` replaces `drawShards` with `drawMagic`; `SummonLayer.tsx` keeps its one canvas and draws the glow and the particles. `PageSurface` loses the grain mask. `ResurrectConfirm` loses the `sparks` option. `pageShards.ts`, `shardSprites.ts`, `emberSparks.ts`, `emberSparkColors.ts` and `grainSheet.ts` are deleted (no dead code).
+- Pure writers. `writeMagic(direction, kind, t, instant, width, height, count, buffer)` returns the number of particles with alpha above 0 and writes `x`, `y`, `size`, `alpha` (`Float32Array`) and `variant` (`Uint8Array`) in place; a seeded integer-hash table (per index: ring angle and radius, delay in `[0, delayMax]`, swirl, burst speed, wind sway) is built once for `MAGIC_CAP` particles, so the first `n` particles are the same for any count. `writeGlow(direction, kind, t, instant, out)` writes `{ alpha, scale }` into a preallocated record. Both are a pure function of time: no state between calls, no `Math.random`, no clock. NaN time counts as 0 and infinities clamp; non-finite or non-positive width or height count as 1.
+- Drawing (the one canvas). Per frame, in this order: clear the page rectangle plus its margin; with `globalCompositeOperation = 'lighter'` (set once per animation, additive blending is cheap on a 2D canvas and makes the blue read as light on the dark scene) draw the glow with one `drawImage` of the pre-rendered radial-gradient sprite stretched to the page rectangle times `scale`, with `globalAlpha = glow.alpha`; then draw each active particle with one `drawImage` from the sheet, with a continuous `globalAlpha = alpha[i]` (no quantization, so there is no stepping). The canvas sits below the summoned page, so particles that are over the page are hidden by it and the burst is seen around its edges. No 3D light, no `castShadow`, no post-processing.
+- Short swaps. The outgoing page's dismiss and the incoming page's summon are two animation records of the same controller, run one after the other as before (`writeSwap`); they share the one particle buffer, because the outgoing animation ends before the incoming one begins, so at most one is active at a time.
+- Why nothing heavy moves with the page (performance rationale). While the page is animating, only `transform` and `opacity` change, which the browser composites on the GPU without repainting the page. The 14.2 version also masked the paper and filtered it with `drop-shadow`, which forces a repaint of the whole page on every frame as soon as its transform changes. The mask is gone. The shadow is a static `drop-shadow` on the wrapper, applied by a class only after the page has landed (no inline transform or opacity left), so nothing is re-rasterized per frame during the move. All the new per-frame work is on the one 2D canvas: one glow `drawImage` and up to `count` small `drawImage` calls from pre-rendered sprites, with no filter, gradient or path built per frame. The extra particles are paid for by removing the mask and the moving filter, and the budget stays data.
+- Allocation and disposal. The buffer, the seed table, the glow record and both sprite canvases are created once; the frame callbacks (`drawMagic`, `writeMagic`, `writeGlow`) contain no `new `, array, object or closure literal and no canvas, gradient or path creation. After a full run, a skip and unmount, the sprite sheet, the glow canvas and the layer canvas are released exactly once, and a second dispose does nothing. The paper canvas of 14.1 is untouched.
+- Skip, reload, loop. Escape, Enter, Space or a click lands a page at once, and the particles and glow vanish in the same step. A reload shows every page in its final state with nothing replayed and nothing persisted. The loop runs only while a page animates: no frame request, no timer and no canvas work when idle, after landing, after unmount or with instant motion; the canvas is cleared once and hidden at the end.
+
+### F. Rising streams and reading level, 3D scene paused while a page is open (14.4)
+
+Product decision after the look check of 14.3 (the user likes it but wants a different intro). Section F supersedes the parts of E about the intro motion, the swap burst, the glow and the loop that stops at the end of an animation. Presentation only: no domain rule, no invariant I1 to I6, requirements unchanged and `requirements.md` is NOT edited. The page pose, the landing and dismissal deadlines and `SUMMON_TIMINGS` (2.2, 0.9, 0.5, 0.3 s) are unchanged.
+
+**What is superseded in E (kept above as history, each marked in place).**
+- "Every page transition is a magic moment": now only the session start (intro) and the session end (dismissal) have an effect. A swap has no particles and no glow.
+- Gather ring, burst outward, sparkles (star cell, `SPARKLE_EVERY`) and the single stretched glow blob: replaced by rising streams, mixed sprite sizes and an edge aura.
+- "Nothing is drawn at `t >= duration`" for a summon: after the intro the streams stay at the reading level. It still holds at the end of the dismissal.
+- "The loop runs only while a page animates": replaced by the amended loop rule below.
+- Colors "only `revealGlow` and `mist`": replaced by the magic color data below (amber is still excluded).
+- Reveal window `u` 0.3 to 0.7 of the full summon: moved later (see Timing).
+
+**Session.** A stream session starts when the first summoned page of a group appears and ends when the last one is dismissed. Groups: the ritual pages (all steps), the book of the risen (cover opened to closed, with its list, detail and confirmation pages), and the resurrection dialog on its own. A swap inside a group keeps the session. Phases: `intro` (2.2 s, the full summon), `reading`, `outro` (0.9 s, the full dismissal). Closing during the intro first takes the skip (`LAND`, existing rule), so the outro always starts from the reading level.
+
+**Motion (pure functions of time, in `pageMagic.ts`).**
+- Time model. The session clock `clock` is the sum of frame deltas, each clamped to `MAX_FRAME_DELTA` (the existing clamp), so a hidden tab or a long frame does not advance it. Each particle has a seeded lifetime `L` in [3, 6] s and a seeded phase. Its age fraction is `a = ((clock + phase * L) mod L) / L` and its cycle index is `k = floor((clock + phase * L) / L)`. The spawn data of a cycle come from an integer hash of `(i, k)`. There is no state between calls and no visible loop, because particles start at different ages and fade in and out inside each life.
+- Envelope. `alpha = head(a) * tail(a) * weight(i, level) * sizeAlpha`, with `head = smoothstep(0, 0.1, a)` and `tail = 1 - smoothstep(0.6, 0.97, a)`. Alpha is exactly 0 for `a <= 0` and for `a >= 0.97`, so a respawn (position jump) always happens at alpha 0. Because `L >= 3` s, the zero-alpha gap lasts at least 0.09 s, longer than the 0.05 s window of Property 116.
+- Turbulence. Cheap and deterministic: `dx = A1 * sin(K1 * y + W1 * clock + p1) + A2 * sin(K2 * y + W2 * clock + p2)`, `dy = A3 * sin(K3 * x + W3 * clock + p3)`, with seeded phases and amplitudes growing with `a`. No noise library, no `Math.random`, no clock read.
+- Lanes. Each particle belongs to the left or right edge (by index parity). It spawns at a seeded height on the lower two thirds of that edge, at a horizontal offset taken from a sum of two hash values, which gives a bell shape: dense at the edge, sparse further out. Offsets are mostly outside the paper (`STREAM_LOOK.edgeOut` 0.07 of the width) and a little inside (`edgeIn` 0.02). It rises along the edge with a seeded speed. Above the top edge the path fans outward (plume): the horizontal offset grows with the height gained above the top edge. About 1 in 12 particles is a loose particle that spawns near a lower corner, drifts down and away, and fades. About 4% (`INTERIOR_SHARE`) spawn inside the page at alpha scaled by `INTERIOR_ALPHA` (0.15), so the interior stays almost clean.
+- Sizes and sprites. Three size classes by hash: dust (about 60%, 1 to 2.5 px), medium dots (about 30%, 3 to 5 px) and a few larger soft points (about 10%, 8 to 14 px). Sizes are fractions of the page width so they scale with the page. `variant` is the sprite cell, `colorIndex * 3 + sizeClass` (up to 15 cells).
+- Weight and count. The pool is `magicCount(quality, instant)` (Low 800, Medium 1200, High 1600, cap `MAGIC_CAP` 1600, unchanged). `level` in [0, 1] is the active share. Particle `i` has rank `i / count`, and `weight = smoothstep(0, 0.08, level - rank)`, so a level change fades particles in or out and never pops them. Intro level is 1 (the full pool). The reading level `READING_LEVEL` is 0.5 (about half of the pool, and "about half the density"), and the reading drift is slower: the time scale `READING_SPEED` is 0.6 of the intro, applied to the session clock by a smooth ramp inside `streamState`, so speed never jumps.
+- Level, aura and wind. `streamState(phase, tPhase, instant, out)` writes `{ level, aura, wind, speed }` into a preallocated record.
+  - Intro (`u = t / 2.2`): level rises from 0 at `u` 0 to 1 at `u` 0.45 (smoothstep, streams build strongly), holds to `u` 0.7, then settles to 0.5 at `u` 1. Aura (the soft blue glow along the page edges, behind the paper) blooms to a peak of 1 at `u` 0.62 and settles to `AURA_READING` (0.3) at `u` 1.
+  - Reading: level 0.5, aura 0.3, wind 0. Constant, so the streams never stop and nothing pulses.
+  - Outro (`u = t / 0.9`): the streams break apart on the wind. Level falls from 0.5 to exactly 0 at `u` 1; wind (a horizontal drift added to every particle, scaled by a seeded factor and by `u` squared, plus a sway) grows to `STREAM_LOOK.windDistance`; aura makes a last pulse (rises to a peak of 0.9 at `u` 0.25, falls to exactly 0 at `u` 1).
+  - Skip or `instant`: a skip sets the phase to `reading` at `tPhase` 0 at once (no replay, the level jumps to 0.5). With `instant` every output is 0.
+- Page interior. The text-safe rectangle is the page inset by `TEXT_INSET` (0.10 of each side). Edge particles stay out of it by construction (offsets and turbulence amplitude are chosen so the 96th percentile stays outside; the exact bound is Property 117), and the interior share contributes at most 4% of the active particles at low alpha. The canvas sits below the summoned pages, as in E, so what overlaps the opaque paper is hidden; the streams read at the edges and in the plume.
+
+**Drawing (one canvas, same four-part contract).** One canvas, one sprite sheet (colors by size classes, drawn once from tokens), one aura sprite (a soft rectangular ring, transparent in the middle, drawn once). The canvas covers only the page rectangle plus a margin (`streamBounds`: 0.18 of the width on each side, 0.45 of the height above for the plume, 0.25 below), not the viewport, and its backing size follows the Low pixel ratio. Per frame: clear the canvas, set `lighter` once per session, one `drawImage` of the aura sprite stretched to the page rectangle times a small scale, with `globalAlpha = aura`, then one `drawImage` per active particle (alpha above 0) with a continuous `globalAlpha`. No quantization, no filter, no gradient or path per frame.
+
+**Amended loop rule (replaces "loop only while animating").** The controller loop now runs while a page is open (session open), not only while a pose animates. Reasons: the streams are the reading atmosphere the user asked for, they must keep flowing while the user types and turns pages, and a pure function of the clock needs a frame request to advance. Safeguards:
+- Pure function of time: no per-particle state is updated per frame; the frame only writes the buffer for the current clock.
+- No per-frame allocation: buffers, seed table, state record and sprites are created once per session; the frame callbacks contain no `new `, array, object or closure literal and no canvas, gradient or path creation.
+- One canvas, one sprite sheet, one aura sprite. The canvas covers only the page rectangle plus margin.
+- The loop pauses when the tab is hidden (`visibilitychange`: cancel the frame request, keep the clock) and resumes when visible (one request, clamped delta). The listener is removed at the session end.
+- The loop stops entirely when no page is open: no frame request, no timer, no listener and no canvas work after the outro lands or after unmount; the canvas is cleared once and hidden.
+- Nothing at all when instant (reduced animations or calm mode): no controller loop, no canvas, no sprite, no listener. The pages mount and unmount in the same step, as before.
+- The pose animations (summon, dismiss, swap) stay `transform` and `opacity` only and still end at `FINAL_POSE`. Only the particle loop is longer-lived.
+
+**Swaps.** A swap (outgoing dismiss 0.3 s, incoming summon 0.5 s, between ritual pages or between pages of the book of the risen) animates only the page pose, as before. It does not call `streamState` with a new phase, does not reset the clock and does not write the aura: the stream buffer is the same as if the swap had not happened. The page rectangle is read again on the swap; ritual pages share one size and the risen pages share one size, so the particles do not move. If the rectangle ever changes inside a session, the canvas is resized in the same step and the streams follow the new size from the next frame.
+
+**Timing.** `SUMMON_TIMINGS`, `summonDurations`, `isLanded`, `LANDING_MARGIN_SECONDS` and the landing and dismissal deadlines are unchanged. "Streams before the page" is expressed inside the 2.2 s of the full summon: streams start at `u` 0, the aura blooms at `u` 0.2 to 0.62, and the page reveal window is moved later, from `u` 0.3 to 0.7 (14.3) to `u` 0.45 to 0.8 for the full summon (the page is readable from about 1.0 s to 1.76 s, in the middle of a strong stream). The short summon keeps 0.3 to 0.7 (it carries no particles now). The windows are data in `MAGIC_LOOK` (`summonTimings.ts`), per kind. The page is still mounted, focused and typeable from the first frame, and Properties 91 to 93 and 95 keep their statements. This is open item M1 again, for the look check.
+
+**Colors (one data place).** `src/ui/summon/magicColors.ts` holds `MAGIC_COLORS`, a list of `{ token, weight }` and nothing else, so the user can change the magic colors in one file: `magicBlue` 0.32, `magicCyan` 0.28, `magicViolet` 0.14, `magicTeal` 0.12 and white specks 0.14. The first two make the "mostly blue and cyan" 60%. The aura color is `magicBlue`. White is the existing near-white token `revealGlow` (pale blue-white `#e4eeff`), so no white token is added. New tokens in `src/ui/theme/tokens.ts` (start values, tests decide the final ones): `magicBlue` `#6fa8ff` (hue about 216), `magicCyan` `#5fe0f0` (about 187), `magicViolet` `#a98bff` (about 255) and `magicTeal` `#4fd6b0` (about 163). All are outside the amber hue range (20 to 50 degrees). They are never text: they are not in `TEXT_TOKENS` and are not in `CONTRAST_PAIRS`; instead the skin tests gain (a) a hue scan (every magic token outside 20 to 50 degrees and in its own family range: blue 200 to 250, cyan 170 to 200, violet 250 to 290, teal 150 to 175), (b) a graphics contrast check (each magic color against `night900` at least 3:1, the non-text threshold, so the particles are visible), (c) a source scan (magic tokens are referenced only by `magicColors.ts` and the theme files) and (d) the amber scan extended (no `TOKENS.ember` outside `src/cinematics`, and no magic token in the amber range). Amber stays reserved for the resurrection embers.
+
+**Budget.** Unchanged names and values: `atmosphereBudget(quality).magic` Low 800, Medium 1200, High 1600, `MAGIC_CAP` 1600. At Low the intro draws up to 800 particles and the reading level about 400. The Low number is lowered in `budget.ts` only if measurement shows stutter, and the new number is recorded in `docs/KIRO_LOG.md`.
+
+**Pausing the 3D scene while a page is open.** The player cannot move while a summoned page is open, so the R3F canvas stops rendering and the GPU is free for the particles.
+- Gate. `src/interaction/sceneFreeze.ts` (PURE) exports `sceneFrozen({ pageOpen, cinematicActive, paused })`, true exactly when `pageOpen && !cinematicActive && !paused`. `pageOpen` is true from the start of the intro (or the mount of an instant page) until the final dismissal begins (the outro starts) or the session ends, whichever comes first. `cinematicActive` is true while the UI state machine is in `openingGrave`, `closingGrave` or `resurrecting`, or in the burial cinematic part of `burying` (after the ritual page has been dismissed), so a burial or resurrection cinematic is never frozen, even if the page flag were stale. The gate opens at the start of the dismissal, before the resurrection cinematic starts. `paused` is the pause menu: while it is open the scene follows the existing pause rules and the gate adds nothing.
+- Signal. `src/ui/summon/pageOpenSignal.ts` is a tiny external store (`setPageOpen`, `getPageOpen`, `subscribe`) written by the controller at session start and at the outro start or session end. It is not persisted and is `false` at module load, so a reload never starts frozen.
+- Canvas. The component that creates the R3F `Canvas` reads the signal with `useSyncExternalStore` and the UI mode, computes `sceneFrozen` and passes `frameloop={frozen ? 'demand' : 'always'}`. A small child inside the `Canvas` (`FreezeBridge`) calls `invalidate()` once when the gate opens (so the first frame after the thaw renders at once) and clamps the first delta after the thaw to `MAX_FRAME_DELTA`, so mist, trees and the moon continue without a jump. The scene freezes visibly (mist, trees and moon stop) and resumes when the gate opens.
+- Resize while frozen. A window resize while the gate is closed renders exactly one frame (`invalidate()` on resize), so the canvas is not left blank or stretched. No other event renders while frozen.
+- Reload. Never persisted. A reload starts with no page open, so `frameloop` is `always`.
+- Reduced animations and calm mode. They also freeze while a page is open (the gate does not depend on `instant`), and no particles are drawn.
+- The last frame stays on screen: the canvas keeps its drawing buffer between renders, so no black flash is expected (checked on the target machine, open item F1).
+
+**Skip.** Escape, Enter, Space or a click during the intro lands the page at once (existing `LAND` rule) and the streams jump to the reading level: `streamState('reading', 0, …)`, no replay. The page pose lands at `FINAL_POSE` as before.
+
+**Allocation and disposal.** One buffer, one seed table, one state record, one sprite sheet, one aura sprite and one canvas per session, created at the session start and released exactly once at the end (the sprites and canvas are released when the outro lands or on unmount, a second dispose does nothing). The paper canvas of 14.1 is untouched.
+
+**Modules (changes).**
+```
+src/ui/summon/pageMagic.ts       rewritten, PURE: magicCount, clampMagicCount, magicBounds (now the canvas bounds), createMagicBuffer, writeMagic(clock, state, width, height, count, buffer), streamState(phase, tPhase, instant, out) (level, aura, wind and speed; no separate glow writer)
+src/ui/summon/magicColors.ts     new, data only: MAGIC_COLORS
+src/ui/summon/magicSprites.ts    rewritten, adapter: sprite sheet (colors by size classes) and aura sprite, drawn once
+src/ui/summon/pageOpenSignal.ts  new, tiny external store
+src/interaction/sceneFreeze.ts   new, PURE: sceneFrozen
+the Canvas host + FreezeBridge   edited / new small adapter inside the Canvas (frameloop prop, invalidate on thaw and on resize)
+summonController.ts, SummonLayer.tsx, SummonedPage.tsx   edited: session, amended loop, visibility pause
+```
+`writeGlow`, the gather and burst data of `MAGIC_LOOK`, the star cell and `SPARKLE_EVERY` are removed (no dead code).
+
+### Correctness Properties (page identity)
+
+*Each property below is a formal statement checked by a fast-check test, at least 100 runs, tagged `Feature: graveyard-core, Property N: <title>`. Design property N is playbook P(N+9).*
+
+#### Property 102: The torn edge outline is deterministic, closed and close to the rectangle
+For any seed (integers, negative values, NaN, infinities and values far beyond 32 bits), `writeTornEdge` writes exactly `TORN_EDGE_POINTS` points with finite coordinates in [0, 1]; the same seed gives identical bytes on any call and in any order; every point is within `TORN_AMPLITUDE` of the border of the unit square; consecutive points, including the last to the first, are at most `TORN_MAX_STEP` apart (the outline closes with no jump); `tornClipPath(seed)` is a `polygon(` string with exactly `TORN_EDGE_POINTS` coordinate pairs, is identical for the same seed (and the same instance from the memo), and `restingTilt(seed)` is finite and within +/-0.6 degrees.
+
+**Validates: Requirements 10.1, 8.2**
+
+#### Property 103: toRoman is correct and total
+For every integer 1 to 3999, `toRoman` returns a non-empty string that matches the canonical numeral grammar and parses back to the same number (the parser is a test helper); 1 to 7 give I to VII; the function never throws, and for any other input (NaN, infinities, zero, negatives, fractions, 4000 and above) returns the empty string.
+
+**Validates: Requirements 10.1**
+
+#### Property 104: Shard positions are finite and inside the bounding box (superseded by Property 108 in 14.3)
+For any direction, kind, quality, time `t` (including negative values, NaN and infinities) and any width and height (including non-finite and non-positive values, which count as 1), every shard position, size and alpha written by `writeShards` is finite, every position lies inside `shardBounds(width, height)` (the page rectangle grown by the start ring, the wind distance and the sway), every size is within the shard size range, every alpha is in [0, 1], and the ember sparks written by `writeSparks` are finite and within the corner boxes grown by their rise.
+
+**Validates: Requirements 8.2, 9.3**
+
+#### Property 105: Every shard lands exactly on its target (superseded by Property 109 in 14.3)
+For any kind, quality and any `t >= inSeconds` (infinity included), a summon leaves every shard exactly on `shardTarget(i, width, height)` (compared as the stored `Float32` values, `Object.is`), with alpha 0 and an active count of 0; `shardTarget` is deterministic, independent of the count (prefix equality) and inside the page rectangle; with `instant` true the same holds at `t = 0`.
+
+**Validates: Requirements 3.2, 8.3, 9.2**
+
+#### Property 106: The shard count never exceeds the cap (superseded by Property 110 in 14.3)
+For any quality and any requested count (NaN, negative, infinite, fractional), `shardCount` is an integer in [0, `SHARD_CAP`] (800); with motion on it is 400, 600 and 800 for Low, Medium and High, never decreases when the quality increases, and Low is within 300 to 600; with `instant` it is 0; the active count returned by `writeShards` never exceeds the count given nor the cap. This replaces Property 94 (motes).
+
+**Validates: Requirements 8.2, 9.3, 13.3**
+
+#### Property 107: The same time gives identical shard buffers (superseded by Property 111 in 14.3)
+For any parameters and any sequence of times (repeated, out of order, jumping), the typed buffers written by `writeShards` for a time `t` are bit-identical (`Object.is` per element of the raw arrays) to those written by a fresh buffer for the same `t`, and `grainStep` for the same time is identical.
+
+**Validates: Requirements 9.2, 9.3**
+
+Properties 104 to 107 describe the shard formation of 14.2, which task 14.3 removes. They are kept as history; the tests of 14.3 replace them (Property 104 by 108, 105 by 109, 106 by 110, 107 by 111; the spark clause of 104 and the grain clause of 107 disappear with the code).
+
+#### Property 108: Magic particles and glow are finite and inside their bounds (superseded by Property 113 in 14.4)
+For any direction, kind, quality, time `t` (negative values, NaN and infinities included) and any width and height (non-finite and non-positive values count as 1), every particle position, size and alpha written by `writeMagic` is finite, every position lies inside `magicBounds(width, height)` (the page rectangle grown by the start ring, the burst, the wind distance and the sway), every size is within the particle size range, every alpha is in [0, 1], every variant is 0 or 1, and `writeGlow` writes a finite alpha in [0, 1] and a finite scale within the glow scale range.
+
+**Validates: Requirements 8.2, 9.3**
+
+#### Property 109: Nothing is drawn at the start, at the end or when instant (superseded in part by Properties 115 and 120 in 14.4: the clause "at `t >= duration`" no longer holds for a summon; the `FINAL_POSE` clause stays)
+For any direction, kind and quality, at any `t >= duration` (infinity included) and at any `t <= 0`, `writeMagic` returns an active count of 0 with every written alpha 0 (no particle and no sparkle) and `writeGlow` writes alpha 0; with `instant` true the same holds at every `t` including 0, and the summon pose is `FINAL_POSE`.
+
+**Validates: Requirements 3.2, 8.3, 9.2**
+
+#### Property 110: The particle count stays within the budget and the cap (kept in 14.4, extended by Property 115)
+For any quality and any requested count (NaN, negative, infinite, fractional), `clampMagicCount` is an integer in [0, `MAGIC_CAP`] (1600); with motion on, `magicCount` is 800, 1200 and 1600 for Low, Medium and High (proposed tiers, confirmed by measurement), never decreases when the quality increases, and Low is within 600 to 1000; with `instant` it is 0; the active count returned by `writeMagic` never exceeds the count given nor the cap. This replaces Property 106 (shards) and Property 94 (motes).
+
+**Validates: Requirements 8.2, 9.3, 13.3**
+
+#### Property 111: The same time gives identical particle buffers (superseded by Property 114 in 14.4)
+For any parameters and any sequence of times (repeated, out of order, jumping), the typed buffers written by `writeMagic` for a time `t` are bit-identical (`Object.is` per element of the raw arrays) to those written by a fresh buffer for the same `t`, the active count is the same, and the glow record written by `writeGlow` is identical too.
+
+**Validates: Requirements 9.2, 9.3**
+
+#### Property 112: Glow and particle colors are outside the amber hue range (superseded by Property 118 in 14.4)
+For every color the effect can draw (each color stop of the glow gradient, the dot and the star of the sprite sheet) at any alpha in [0, 1], `isAmberHue` is false, the hue is between 200 and 250 degrees, blue is not below red or green, and the color equals a pale blue token (`revealGlow` or `mist`); no module of the effect references `TOKENS.ember`.
+
+**Validates: Requirements 8.3, 13.1**
+
+Properties 113 to 121 belong to task 14.4 (section F). Properties 108, 111 and 112 are superseded by 113, 114 and 118, Property 109 is superseded in part (the end-of-summon clause), and Property 110 is kept.
+
+#### Property 113: Streams and aura are finite and inside their bounds
+For any clock (negative values, NaN and infinities included), any state record (level, aura, wind and speed, including NaN, infinities and out-of-range values), any width and height (non-finite and non-positive values count as 1) and any count (including NaN, negative and above the cap), every particle position, size and alpha written by `writeMagic` is finite, every position lies inside `magicBounds(width, height)` (the page rectangle plus the margin), every size is within the particle size range, every alpha is in [0, 1], every variant is below the number of sprite cells, and `streamState` writes finite `level`, `aura` and `wind` with level and aura in [0, 1], for any phase and any `tPhase`.
+
+**Validates: Requirements 8.2, 9.3**
+
+#### Property 114: The same time gives identical output in any call order
+For any parameters and any sequence of clocks and states (repeated, out of order, jumping, huge), the typed buffers and the active count written by `writeMagic`, and the record written by `streamState`, are bit-identical (`Object.is` per element of the raw arrays) to those written by a fresh buffer and record for the same inputs; no call depends on an earlier call.
+
+**Validates: Requirements 9.2, 9.3**
+
+#### Property 115: The active count stays within the budget and the cap, and the reading level is about half
+For any quality and any requested count (NaN, negative, infinite, fractional), `clampMagicCount` is an integer in [0, `MAGIC_CAP`]; with motion on, `magicCount` is 800, 1200 and 1600 for Low, Medium and High (or the lowered Low recorded in `docs/KIRO_LOG.md`) and never decreases with quality; the active count returned by `writeMagic` never exceeds the count given; for any clock, the active count at the intro level (1) is at least 0.85 of the count and the active count at the reading level (0.5) is between 0.4 and 0.6 of the count (checked over many clocks, since each particle has gaps at the ends of its life); and with `instant` the count is 0 and every output of `streamState` is 0.
+
+**Validates: Requirements 8.2, 9.3, 13.3**
+
+#### Property 116: Particles move continuously, except at a respawn where alpha is 0
+For any particle index, any clock and any step `dt` in [0, 0.05] s, the position of the particle moves by at most `STREAM_LOOK.maxSpeed` times the larger page side times `dt` between the two clocks, unless the alpha of that particle at either clock is 0, which is the only moment a respawn can happen (the zero-alpha gap of each life is at least 0.09 s).
+
+**Validates: Requirements 8.3, 9.3**
+
+#### Property 117: The page interior stays almost clean
+For any clock, any page size and any state with level in [0.5, 1], the share of active particles (alpha above 0) whose position lies inside the text-safe rectangle (the page inset by `TEXT_INSET`) is at most 0.06, and the alpha of those particles is at most `INTERIOR_ALPHA`.
+
+**Validates: Requirements 8.3, 13.3**
+
+#### Property 118: Magic colors come from one data place and avoid amber
+For every entry of `MAGIC_COLORS` and for the aura color, the color is a `TOKENS.color` entry (a token name, no literal), `isAmberHue` is false at any alpha in [0, 1], the weights are positive and sum to 1, the blue and cyan weights sum to at least 0.5, white is the existing token `revealGlow`, every sprite cell and the aura sprite are drawn only with those colors, and no module of the effect references `TOKENS.ember`.
+
+**Validates: Requirements 8.3, 13.1**
+
+#### Property 119: A swap starts no burst and no glow
+For any sequence of events inside one session (page swaps in any order and number, with any step sizes between them), the particle buffer, the active count and the aura written for a given clock are bit-identical to those of the same session without the swaps, and a swap never changes the phase, the clock or the aura; the only values a swap changes are the pose values of the pages.
+
+**Validates: Requirements 8.3, 9.3**
+
+#### Property 120: The streams never stop while a page is open and end in nothing
+For any `tPhase` at any phase, while the session is open the level is above 0 in `reading` and, in `intro`, from `u` above 0; the intro level at `u` 1 equals the reading level exactly and the aura equals `AURA_READING`; a skip gives the reading state at once; in `outro` the level and the aura are exactly 0 at `u >= 1` (infinity included) with the active count 0; the level is continuous and monotonic on each segment of the intro and the outro (no jump except the skip).
+
+**Validates: Requirements 3.2, 8.3, 9.2**
+
+#### Property 121: The scene freeze gate is closed exactly while a page is open and never during a cinematic
+For any combination of the page-open flag, the cinematic flag and the pause flag, `sceneFrozen` is true exactly when the page is open, no cinematic is active and the menu is not paused; for any sequence of events (page open, dismissal begins, session ends, cinematic starts, cinematic ends, pause, resume, resize, reload) the `frameloop` value is `'demand'` exactly when the gate is closed, a thaw requests one render, a resize while closed requests exactly one render and a resize while open requests none, no cinematic frame is ever frozen, and a fresh module state (a simulated reload) is open (`'always'`).
+
+**Validates: Requirements 8.2, 9.2, 13.3**
+
+### Testing strategy (page identity)
+- Task 14.4 properties: 113 to 118 and 120 in `pageMagic.test.ts` (118 with `magicColors.test.ts` and `magicSprites.test.ts`), 119 in `summonController.test.ts` (fake controller clock) and 121 in `sceneFreeze.test.ts` with an adapter test of the Canvas host (fake `invalidate`). Example tests: the loop pauses on `visibilitychange` hidden and resumes (fake `document` and fake `requestAnimationFrame`), no frame request after the outro lands, one render on resize while frozen, no controller and no canvas with instant motion, the 3D `frameloop` is `always` at load, the new tokens in the theme round trip (Property 48) and in the hue and graphics contrast scans.
+- Library: fast-check with Vitest. Properties 102 and 103 in 14.1 (`tornEdge.test.ts`, `roman.test.ts`); 104 to 107 were written in 14.2 and are superseded; 108 to 112 in 14.3 (`pageMagic.test.ts`, with the colors in `magicSprites.test.ts`). Generators use `fc.double` with NaN and infinities, negative values, zero and values far beyond the end for times, seeds and sizes.
+- Example and scan tests (no GPU): paper plan colors are tokens and none is amber, the text-safe rectangle holds no color darker than `parchmentAged`, every contrast pair is at least 7:1; the paper canvas and the blob URL are created once and revoked once (fake 2D context and fake `URL`); the leaf canvas draws the shared paper once per leaf redraw; the page surface renders the numeral `aria-hidden` and the old caption text visually hidden; the seal press sets `data-pressed` before the machine event; with `still` there is no animation class; every pure module imports no React, Three.js, DOM, store or timers and never calls `Math.random`; the frame callbacks (`drawMagic`, `writeMagic`, `writeGlow`) contain no `new `, array, object or closure literal; no file outside `src/cinematics` references `TOKENS.ember` (no exception); the removed names (`writeShards`, `shardCount`, `shardTarget`, `grainStep`, `writeSparks`, `emberSparkColors`, `--page-grain-step`, `--page-grain-image`) no longer appear in `src/`; the glow is drawn with one `drawImage` per frame and `globalAlpha` is written per particle without quantization (fake 2D context call counts).
+
+### Open items (page identity)
+- **P1. Fresh ink color.** The brief says typed text appears pale blue-luminous. A pale blue glyph on pale paper is far below 7:1, so the glyph is a deep blue (`inkFresh`) and the pale blue is a halo that fades while the glyph dries to `ink`. Review whether this reads as intended.
+- **P2. Drop cap.** Not built. The ornament and the ink rule carry the manuscript look; a drop cap would split the heading text node and complicate IME and wrapping.
+- **P3. Ember exception. Closed (rejected, replaced).** The amber ember sparks on the resurrection dialog are not built any more. Moonlight-blue sparkles are part of the magic transition of 14.3 and play on every page. The amber exception (`emberSparkColors.ts`) is removed and the amber scan allows no `TOKENS.ember` reference outside `src/cinematics`. The playbook line "amber appears nowhere else" holds again.
+- **P4. Counter on the 3D book.** The tomb book keeps "Page 2 of 3" (Arabic) on its leaves and overlay; only its paper texture changes. Decide whether the leaves should also use Roman numerals.
+- **P5. Drop-shadow filter cost. Narrowed by 14.3.** The shadow is a static `drop-shadow` applied only after the page has landed, so no filter is repainted while the page moves. Measure the landed page at Low; if the shadow still hurts, bake it into a margin of the paper canvas and drop the filter. The first frame after landing may show the shadow appearing; check it by look.
+- **P6 (14.4 update). Open, now also covers the reading level.** The same measurement now covers a longer-lived loop: the intro (up to 800 particles at Low), reading while typing (about 400), a page turn (no particles) and the dismissal, each with the frame rate, plus the gain from pausing the 3D scene. The text below describes the 14.3 draw and is kept.
+- **P6. Particle draw cost. Open.** 800 `drawImage` calls per frame (Low), plus one glow `drawImage` with `lighter` compositing, on a 2D canvas are untested on the target machine, and so are the proposed tiers 800, 1200 and 1600. Measure the full summon, a swap and the dismissal at Low and record the frame rate and the particle count in `docs/KIRO_LOG.md`. If the frame rate drops, lower the Low budget in `budget.ts` (data, no code change) and record the new number; do not bring back alpha quantization or a mask.
+- **P7. Stale summon text.** The page summon section above still lists the first-version durations, motes and the 13.8 opacity law; notes there point to this section. 14.2 removed the mote code and 14.3 removes the shard code.
+- **M1 (14.4 update).** The full summon window moves to `u` 0.45 to 0.8 (page readable from about 1.0 s to 1.76 s) so the streams build first; the short summon keeps 0.3 to 0.7. Data in `MAGIC_LOOK`, confirmed by look at the 14.4 checkpoint.
+- **F1. Frozen scene, for the look check.** The scene freezes visibly while a page is open. Check on the target machine: no black flash at the freeze, no jump at the thaw, and that no 3D element is expected to move while a page is open (the quill, the tomb book and the lectern book are static then; if one animates during a page, the freeze must exclude that page kind).
+- **F2. When the scene thaws.** Decision: at the start of the dismissal, not when it lands, so the world resumes as the page breaks apart and a resurrection cinematic is never frozen. Trade-off: the 0.9 s dismissal shares the GPU with the scene again. Reverse it by moving the thaw to the landing of the outro if the dismissal stutters at Low.
+- **F3. Hidden tab and the intro.** While the tab is hidden the session clock does not advance, but the landing deadline of 13.8 still fires `LAND`, so the intro ends by skip; the streams then jump to the reading level. Accepted.
+- **M1. Reveal window, for the look check.** Page opacity now follows the window `u` 0.3 to 0.7 of the animation instead of the 13.8 law (readable at 2/3 of the eased rise). The page is typeable from the first frame, but it is readable later in the full summon (about 1.5 s) than before (about 0.43 s). The checkpoint of 14.3 asks the user to confirm the look; the window is data in `MAGIC_LOOK`.
+- **M2. Budget tiers.** Low 800, Medium 1200, High 1600 (cap 1600) are proposals; see P6.

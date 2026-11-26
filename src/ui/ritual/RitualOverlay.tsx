@@ -6,7 +6,8 @@ import { isStartTurn } from '../../interaction/startKeyGuard';
 import type { RitualAction, RitualMachine } from '../../interaction/ritualMachine';
 import { useAppStore } from '../../store/appStore';
 import { COPY, errorMessage, pageCaptionText } from '../copy';
-import { Button, InkField, Panel, Prompt } from '../kit';
+import { Button, InkField, PageSurface, Prompt } from '../kit';
+import { toRoman } from '../page/roman';
 import { SummonedPage } from '../summon';
 
 interface RitualOverlayProps {
@@ -94,7 +95,11 @@ export default function RitualOverlay({ machine = ritualMachine }: RitualOverlay
           onDismissed={() => setPresent(false)}
         >
           {writing && current && copy ? (
-            <Panel
+            <PageSurface
+              kind="ritual"
+              variant={step}
+              title={copy.title}
+              numeral={toRoman(step + 1)}
               className="ritual-page"
               role="dialog"
               aria-label={COPY.ritual.dialog}
@@ -102,7 +107,6 @@ export default function RitualOverlay({ machine = ritualMachine }: RitualOverlay
               data-still={instant ? 'true' : 'false'}
             >
               <div className="ritual-sheet" data-testid="ritual-sheet" data-step={step}>
-                <h2>{copy.title}</h2>
                 <label htmlFor="ritual-field">{copy.label}</label>
                 <p className="ritual-hint" id="ritual-hint">
                   {copy.hint}
@@ -126,21 +130,21 @@ export default function RitualOverlay({ machine = ritualMachine }: RitualOverlay
                     {errorMessage(error)}
                   </p>
                 ) : null}
-                <p className="ritual-caption">{pageCaptionText(step + 1, RITUAL_STEPS.length)}</p>
+                <p className="ritual-caption page-hidden">{pageCaptionText(step + 1, RITUAL_STEPS.length)}</p>
                 <div className="ritual-controls">
-                  <Button disabled={step === 0} onClick={() => send({ type: 'BACK' })}>
+                  <Button tone="quiet" disabled={step === 0} onClick={() => send({ type: 'BACK' })}>
                     {COPY.ritual.back}
                   </Button>
-                  {current.required ? null : <Button onClick={() => send({ type: 'SKIP_STEP' })}>{COPY.ritual.skip}</Button>}
-                  <Button onClick={() => send({ type: 'CANCEL' })}>{COPY.ritual.cancel}</Button>
-                  <Button onClick={() => send({ type: 'NEXT' })}>{COPY.ritual.next}</Button>
-                  <Button disabled={!canSeal(draft)} onClick={() => send({ type: 'SEAL' })}>
+                  {current.required ? null : <Button tone="quiet" onClick={() => send({ type: 'SKIP_STEP' })}>{COPY.ritual.skip}</Button>}
+                  <Button tone="quiet" onClick={() => send({ type: 'CANCEL' })}>{COPY.ritual.cancel}</Button>
+                  <Button tone="ink" onClick={() => send({ type: 'NEXT' })}>{COPY.ritual.next}</Button>
+                  <Button tone="seal" still={instant} disabled={!canSeal(draft)} onClick={() => send({ type: 'SEAL' })}>
                     {COPY.ritual.seal}
                   </Button>
                 </div>
                 <p className="ritual-hint">{COPY.ritual.skipHint}</p>
               </div>
-            </Panel>
+            </PageSurface>
           ) : null}
         </SummonedPage>
       </div>

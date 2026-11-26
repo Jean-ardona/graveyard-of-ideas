@@ -15,6 +15,7 @@ import {
 } from '../book/leafTextureLayer';
 import { createPageTurnState } from '../book/pageTurn';
 
+vi.mock('../ui/page/paperTexture', () => ({ getPaperCanvas: () => null }));
 const PROJECT: PageProject = {
   title: 'The Clockwork Orchard',
   description: 'Trees that tell the time',

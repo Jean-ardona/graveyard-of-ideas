@@ -11,12 +11,25 @@ const FRAME_SLACK_MS = 50;
 export interface FakeContext {
   fillStyle: string;
   globalAlpha: number;
+  globalCompositeOperation: string;
+  createRadialGradient: ReturnType<typeof vi.fn>;
+  createLinearGradient: ReturnType<typeof vi.fn>;
+  createImageData: ReturnType<typeof vi.fn>;
+  putImageData: ReturnType<typeof vi.fn>;
   clearRect: ReturnType<typeof vi.fn>;
   setTransform: ReturnType<typeof vi.fn>;
   drawImage: ReturnType<typeof vi.fn>;
   beginPath: ReturnType<typeof vi.fn>;
   arc: ReturnType<typeof vi.fn>;
   fill: ReturnType<typeof vi.fn>;
+  fillRect: ReturnType<typeof vi.fn>;
+  moveTo: ReturnType<typeof vi.fn>;
+  lineTo: ReturnType<typeof vi.fn>;
+  closePath: ReturnType<typeof vi.fn>;
+  stroke: ReturnType<typeof vi.fn>;
+  strokeStyle: string;
+  lineWidth: number;
+  lineJoin: string;
 }
 
 export interface FrameClock {
@@ -39,12 +52,25 @@ export function installFrameClock(): FrameClock {
   const context: FakeContext = {
     fillStyle: '',
     globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    createImageData: vi.fn((width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) })),
+    putImageData: vi.fn(),
     clearRect: vi.fn(),
     setTransform: vi.fn(),
     drawImage: vi.fn(),
     beginPath: vi.fn(),
     arc: vi.fn(),
     fill: vi.fn(),
+    fillRect: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    stroke: vi.fn(),
+    strokeStyle: '',
+    lineWidth: 1,
+    lineJoin: '',
   };
   const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now);
   const contextSpy = vi

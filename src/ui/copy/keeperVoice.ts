@@ -195,6 +195,14 @@ export const COPY = {
     deletedLine: 'The book is gone.',
     dataTitle: 'Your graveyard',
   },
+  page: {
+    /** One line in the bottom margin of a summoned page, by kind of page. */
+    marginHint: {
+      ritual: 'The page will wait for you.',
+      resurrection: 'A small step is enough.',
+      risen: 'What is awake is kept here.',
+    },
+  },
   screens: {
     noWebgl: 'WebGL is not available in this browser.',
     noWebglHelp:

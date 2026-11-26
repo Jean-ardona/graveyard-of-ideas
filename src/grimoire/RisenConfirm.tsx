@@ -25,10 +25,10 @@ export default function RisenConfirm({ project, machine = risenMachine }: RisenC
       <h3>{COPY.risen.confirmTitle}</h3>
       <p>{project.title}</p>
       <p>{COPY.risen.confirmBody}</p>
-      <Button onClick={() => machine.send({ type: 'CANCEL_DELETE' })}>
+      <Button tone="quiet" onClick={() => machine.send({ type: 'CANCEL_DELETE' })}>
         {COPY.risen.keep}
       </Button>
-      <Button className="risen-delete" onClick={() => deleteSelected(machine)}>
+      <Button tone="ink" className="risen-delete" onClick={() => deleteSelected(machine)}>
         {COPY.risen.confirmDelete}
       </Button>
     </section>

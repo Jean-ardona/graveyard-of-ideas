@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { FINAL_POSE, isLanded, summonDurations, summonProgress, writePagePose, writeSwap } from '../ui/summon/pageSummon';
 import type { PagePose } from '../ui/summon/pageSummon';
-import { MOTES_MAX, SUMMON_TIMINGS } from '../ui/summon/summonTimings';
+import { MAGIC_CAP } from '../world/atmosphere/budget';
+import { createMagicBuffer, createStreamState, magicCount, streamState, writeMagic } from '../ui/summon/pageMagic';
+import { SUMMON_TIMINGS } from '../ui/summon/summonTimings';
 import type { SummonDirection, SummonKind } from '../ui/summon/summonTimings';
 
 const SOURCES = import.meta.glob<string>(
-  ['../ui/summon/summonTimings.ts', '../ui/summon/pageSummon.ts', '../ui/summon/summonMotes.ts'],
+  ['../ui/summon/summonTimings.ts', '../ui/summon/pageSummon.ts', '../ui/summon/pageMagic.ts'],
   { query: '?raw', import: 'default', eager: true },
 );
 const PAGE_SUMMON_SOURCE = Object.entries(SOURCES).find(([file]) => file.endsWith('/pageSummon.ts'))?.[1] ?? '';
@@ -52,7 +54,7 @@ describe('page summon core is pure', () => {
     for (const [file, source] of Object.entries(SOURCES)) {
       const code = withoutComments(source);
       expect(code, file).not.toMatch(/from\s+['"](react|react-dom|three|zustand|@react-three\/[^'"]*)['"]/);
-      expect(code, file).not.toMatch(/from\s+['"][^'"]*\/(store|interaction|world|book|cinematics)[^'"]*['"]/);
+      expect(code, file).not.toMatch(/from\s+['"][^'"]*\/(store|interaction|world(?!\/atmosphere\/budget['"])|book|cinematics)[^'"]*['"]/);
       expect(code, file).not.toMatch(/\b(window|document|setTimeout|setInterval|requestAnimationFrame|performance)\b/);
       expect(code, file).not.toMatch(/Math\.random/);
       expect(code, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla)\s*\(/);
@@ -81,10 +83,10 @@ describe('page summon core is pure', () => {
 });
 
 describe('page summon examples', () => {
-  it('has the documented timings and 100 motes at most', () => {
+  it('has the documented timings and 1600 particles at most', () => {
     expect(SUMMON_TIMINGS.full).toEqual({ inSeconds: 2.2, outSeconds: 0.9 });
     expect(SUMMON_TIMINGS.short).toEqual({ inSeconds: 0.5, outSeconds: 0.3 });
-    expect(MOTES_MAX).toBe(100);
+    expect(MAGIC_CAP).toBe(1600);
     expect(summonDurations('full', true)).toEqual({ inSeconds: 0, outSeconds: 0 });
   });
 
@@ -102,20 +104,20 @@ describe('page summon examples', () => {
     }
   });
 
-  it('is opaque when the eased progress reaches 2/3', () => {
-    const raw = 1 - Math.cbrt(1 / 3);
-    const t = raw * SUMMON_TIMINGS.full.inSeconds;
-    expect(summonProgress('summon', 'full', t, false)).toBeCloseTo(2 / 3, 12);
-    const out = writePagePose('summon', 'full', t, false, newPose());
-    expect(out.opacity).toBeGreaterThan(1 - 1e-12);
+  it('keeps the page hidden until the reveal window and fully visible at its end (open item M1)', () => {
+    const { inSeconds } = SUMMON_TIMINGS.full;
+    expect(writePagePose('summon', 'full', 0.45 * inSeconds, false, newPose()).opacity).toBe(0);
+    expect(writePagePose('summon', 'full', 0.625 * inSeconds, false, newPose()).opacity).toBeCloseTo(0.5, 12);
+    expect(writePagePose('summon', 'full', 0.8 * inSeconds, false, newPose()).opacity).toBe(1);
+    expect(writePagePose('summon', 'short', 0.3 * SUMMON_TIMINGS.short.inSeconds, false, newPose()).opacity).toBe(0);
+    expect(writePagePose('summon', 'short', 0.7 * SUMMON_TIMINGS.short.inSeconds, false, newPose()).opacity).toBe(1);
   });
 
-  it('starts a summon invisible, low, tilted and slightly small', () => {
+  it('starts a summon invisible, slightly low, slightly tilted and slightly small', () => {
     const out = writePagePose('summon', 'full', 0, false, newPose());
-    expect(out).toEqual({ opacity: 0, offsetY: 48, tilt: 12, scale: 0.96 });
+    expect(out).toEqual({ opacity: 0, offsetY: 16, tilt: 4, scale: 0.98 });
   });
 });
-
 describe('page summon properties', () => {
   it('Feature: graveyard-core, Property 91: The page summon timeline is finite for any time', () => {
     fc.assert(
@@ -128,6 +130,12 @@ describe('page summon properties', () => {
         expect(pose.opacity).toBeGreaterThanOrEqual(0);
         expect(pose.opacity).toBeLessThanOrEqual(1);
         expect(pose.scale).toBeGreaterThan(0);
+        const particles = createMagicBuffer();
+        const state = streamState(direction === 'summon' ? 'intro' : 'outro', t, instant, createStreamState());
+        writeMagic(t, state, 320, 240, magicCount('high', instant), particles);
+        for (const array of [particles.x, particles.y, particles.size, particles.alpha]) {
+          expect(array.every((value: number) => Number.isFinite(value))).toBe(true);
+        }
         const outgoing = newPose();
         const incoming = newPose();
         writeSwap(kind, t, instant, outgoing, incoming);
@@ -199,6 +207,8 @@ describe('page summon properties', () => {
         expect(isFinalPose(incoming)).toBe(true);
         expect(outgoing.opacity).toBe(0);
         expect(isLanded(kind, 0, true)).toBe(true);
+        expect(magicCount('high', true)).toBe(0);
+        expect(writeMagic(t, streamState('intro', t, true, createStreamState()), 320, 240, MAGIC_CAP, createMagicBuffer())).toBe(0);
       }),
       { numRuns: 200 },
     );

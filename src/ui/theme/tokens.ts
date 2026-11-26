@@ -9,8 +9,12 @@ const color = {
   night700: '#1b2542',
   parchment: '#c3ccdb',
   parchmentAged: '#aeb9cc',
+  /** Rim band of the paper only. Margin text still reads at 7:1 on it. */
+  parchmentEdge: '#a6b2c7',
   ink: '#141c30',
-  inkMuted: '#26314c',
+  inkMuted: '#1c2640',
+  /** Ink of a character just written; it dries to `ink`. A deep blue, so it reads at 7:1 on paper. */
+  inkFresh: '#122266',
   mist: '#c8d8ff',
   focus: '#9db8ff',
   dangerNight: '#ecb8c8',
@@ -18,10 +22,18 @@ const color = {
   fieldFill: '#dde3ee',
   fieldBorder: '#5a6a84',
   buttonBorder: '#3b4d73',
+  /** Wax of the seal button. Wine hue, never amber, never used as text. */
+  wax: '#6b1d3a',
+  waxHighlight: '#a33a5c',
   /** Specter particle body (near-black). Never used as text. */
   specterBody: '#07070b',
   /** Pale blue-white of the burial reveal glow and the book tint. Never amber, never used as text. */
   revealGlow: '#e4eeff',
+  /** Colors of the rising page streams (see `magicColors.ts`). Never amber, never used as text. */
+  magicBlue: '#6fa8ff',
+  magicCyan: '#5fe0f0',
+  magicViolet: '#a98bff',
+  magicTeal: '#4fd6b0',
 } as const;
 
 export const TOKENS = {
@@ -50,7 +62,7 @@ export const TOKENS = {
 export type ColorToken = keyof typeof TOKENS.color;
 
 /** Tokens used as text or as the focus ring. Every one of them must appear as `fg` in `CONTRAST_PAIRS`. */
-export const TEXT_TOKENS: readonly ColorToken[] = ['ink', 'inkMuted', 'mist', 'focus', 'dangerNight', 'dangerParchment'];
+export const TEXT_TOKENS: readonly ColorToken[] = ['ink', 'inkMuted', 'inkFresh', 'mist', 'focus', 'dangerNight', 'dangerParchment'];
 
 /** Text and focus-ring pairs against every surface they can touch. Each needs a ratio of at least 7. */
 export const CONTRAST_PAIRS: readonly { fg: ColorToken; bg: ColorToken; usage: string }[] = [
@@ -62,6 +74,11 @@ export const CONTRAST_PAIRS: readonly { fg: ColorToken; bg: ColorToken; usage: s
   { fg: 'ink', bg: 'fieldFill', usage: 'focus ring on a field' },
   { fg: 'inkMuted', bg: 'parchment', usage: 'secondary text on a page' },
   { fg: 'inkMuted', bg: 'fieldFill', usage: 'secondary text in a field' },
+  { fg: 'ink', bg: 'parchmentEdge', usage: 'margin numeral on the paper rim' },
+  { fg: 'inkMuted', bg: 'parchmentEdge', usage: 'margin hint on the paper rim' },
+  { fg: 'inkFresh', bg: 'parchment', usage: 'fresh ink on a page' },
+  { fg: 'inkFresh', bg: 'parchmentAged', usage: 'fresh ink on an aged page' },
+  { fg: 'inkFresh', bg: 'fieldFill', usage: 'fresh ink in a field' },
   { fg: 'mist', bg: 'night900', usage: 'text on the darkest night' },
   { fg: 'mist', bg: 'night800', usage: 'text on a panel' },
   { fg: 'mist', bg: 'night700', usage: 'text on a raised panel and a button' },

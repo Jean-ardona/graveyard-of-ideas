@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import * as THREE from 'three';
 import { createBookAssets } from '../book/bookAssets';
 import { BOOK_BODY_STACK, BOOK_FONT_STACK } from '../book/bookFonts';
@@ -20,12 +21,14 @@ import driverSource from '../book/BookSequenceDriver.tsx?raw';
 import leafTexturesSource from '../book/leafTextures.ts?raw';
 import layerSource from '../book/leafTextureLayer.ts?raw';
 
+const paperState = vi.hoisted(() => ({ canvas: { width: 512, height: 512 } as unknown as HTMLCanvasElement | null }));
+vi.mock('../ui/page/paperTexture', () => ({ getPaperCanvas: () => paperState.canvas }));
 interface Call {
   name: string;
   args: unknown[];
 }
 
-const METHODS = ['fillRect', 'strokeRect', 'fillText'] as const;
+const METHODS = ['fillRect', 'strokeRect', 'fillText', 'drawImage'] as const;
 
 /** A canvas whose 2D context only records what is drawn. Text is half its font size wide per character. */
 function fakeCanvas(calls: Call[], width: number, height: number, onCall?: (name: string) => void): HTMLCanvasElement {
@@ -74,6 +77,7 @@ function make(meshes: THREE.Mesh[], calls: Call[] = []): LeafTextures {
 }
 
 afterEach(() => {
+  paperState.canvas = { width: 512, height: 512 } as unknown as HTMLCanvasElement;
   sets.splice(0).forEach(disposeLeafTextures);
   vi.restoreAllMocks();
 });
@@ -141,7 +145,32 @@ describe('leaf textures', () => {
     // Upright: y grows downward with the line order, and nothing mirrors or flips the canvas.
     const ys = texts.slice(0, 3).map((call) => call.args[2] as number);
     expect(ys[0]).toBeLessThan(ys[1]!);
-    expect(new Set(calls.map((call) => call.name))).toEqual(new Set(['fillRect', 'strokeRect', 'fillText']));
+    expect(new Set(calls.map((call) => call.name))).toEqual(new Set(['drawImage', 'fillRect', 'strokeRect', 'fillText']));
+  });
+  it('draws the shared paper canvas once as the base of each leaf redraw, in place of the flat fill', () => {
+    const calls: Call[] = [];
+    const set = make(leafMeshes(), calls);
+    expect(calls.filter((call) => call.name === 'drawImage')).toHaveLength(3);
+    calls.length = 0;
+    expect(drawDirtyLeaves(set, PROJECT)).toBe(3);
+    const images = calls.filter((call) => call.name === 'drawImage');
+    expect(images).toHaveLength(3);
+    expect(images.every((call) => call.args[0] === paperState.canvas)).toBe(true);
+    // The first thing drawn on each leaf is the paper; no flat full-canvas fill comes before it.
+    expect(calls[0]?.name).toBe('drawImage');
+    invalidateLeafTextures(set);
+    calls.length = 0;
+    drawDirtyLeaves(set, PROJECT);
+    expect(calls.filter((call) => call.name === 'drawImage')).toHaveLength(3);
+  });
+  it('keeps the flat leaf paper fill when no paper canvas exists', () => {
+    paperState.canvas = null;
+    const calls: Call[] = [];
+    make(leafMeshes(), calls);
+    expect(calls.filter((call) => call.name === 'drawImage')).toHaveLength(0);
+    const fills = calls.filter((call) => call.name === 'fillRect');
+    expect(fills).toHaveLength(3);
+    expect(fills.every((call) => call.args[4] === BOOK_LOOK.leafPaper)).toBe(true);
   });
 
   it('draws only the leaf whose face key changed', () => {

@@ -520,3 +520,66 @@ Open decisions: the specter part of 7.2 is reworked by tasks 13.2 to 13.5 (prope
 - **Tests:** `plainMode.test.tsx` (list, create, edit and reload payload, resurrect, rest again with a free and a full graveyard, honor, delete confirmation, no pointer request, menu entry), `plainBoundary.test.tsx`, `plainSource.test.ts`.
 - **Results, run by me:** see the final report of the session for the full-suite run.
 - **Manual rows pending the user:** plain mode from the menu in a real browser (cursor stays free, "Back to the night" resumes), and a browser with WebGL disabled.
+
+## Task 14.1: Page skin (aged paper, torn edges, manuscript typography, ink line and wax seal)
+- **Spec:** task 14.1, "Page identity (task 14)" in design.md, Properties 102 and 103 (playbook P111 and P112). Requirements unchanged. Presentation only: no domain rule, no handler, key, label, disabled rule or focus order changed.
+- **Built:**
+  - Pure `src/ui/page/`: `roman.ts` (`toRoman`), `tornEdge.ts` (96-point inward outline, memoized `tornClipPath`, `restingTilt`), `paperPlan.ts` (deterministic ops with token names only, text-safe rectangle, `opTouches`). Adapter `paperTexture.ts`: one 512 by 512 canvas drawn once, `getPaperCanvas()`, one blob URL in `--paper-image` (`installPaper()` in `main.tsx`), idempotent `disposePaper()`. No 2D context or no `toBlob` leaves the flat `parchment` fill, silently.
+  - Kit: new `PageSurface` (wrapper with the drop-shadow, paper layer with clip and tilt, title with a drawn flourish and a thin rule, margin numeral, margin hint). `Button` gains `tone` (`ink`, `quiet`, `seal`) and `still`; the seal sets `data-pressed` on the element before the click handler runs and clears it on `animationend`. `InkField` sets `--ink-dry` from `INK_DRY_SECONDS` (1.6); fresh characters dry from `inkFresh` to `ink` in a CSS animation.
+  - `RitualOverlay`, `ResurrectConfirm` and `RisenBook` use `PageSurface`. The ritual shows `toRoman(step + 1)` in the margin (aria-hidden); the "Page n of 7" text stays in the DOM, visually hidden, before the controls. `ProjectDetail` and the plain mode are untouched.
+  - `leafTextures.ts` draws `getPaperCanvas()` as the base of each leaf (one `drawImage`), or the flat paper fill when there is none.
+  - New tokens `parchmentEdge`, `inkFresh`, `wax`, `waxHighlight`; `COPY.page.marginHint`.
+- **Deviation from the start values, decided by the contrast test:** `parchmentEdge` is `#a6b2c7` (design start `#9ca8bf`), because `inkMuted` on the start value read 5.4:1. `inkMuted` moved from `#26314c` to `#1c2640` so `ink` and `inkMuted` both reach 7:1 on the rim (7.9 and 7.0). It only gets darker, so every earlier pair improves. `inkFresh` is `#122266`.
+- **Other changes:** the `box-shadow` glow of `.summon-page::after` is replaced by a `drop-shadow` on the page surface (the clip would cut it). `skin.test.ts` now accepts the two run-time variables `--paper-image` and `--ink-dry` and variables declared in the stylesheet. `weakGpuGuards.test.ts` also scans `src/ui/page`.
+- **Tests:** `roman.test.ts` (P112), `tornEdge.test.ts` (P111), `paperPlan.test.ts`, `paperTexture.test.ts`, `pageSurface.test.tsx` (surface and button tones), `pageIdentity.test.tsx` (seven numerals, hidden caption, seal order, still, resurrection and risen pages), `leafTextures.test.ts` (paper as base), `skin.test.ts`, `weakGpuGuards.test.ts`.
+- **Measurement at Low on the target machine (drop-shadow filter with a page shown, and leaves redrawn):** not measured. I could not run the app on the target GPU. No performance claim is made. If the `drop-shadow` filter hurts, bake the shadow into the paper margin and drop the filter (design open item P5).
+| Row | Machine | Quality | Page shown (filter on) | Leaves redrawn | Result |
+| --- | --- | --- | --- | --- | --- |
+| 14.1-a | target (8 GB, integrated GPU) | Low | pending the user | pending the user | not measured |
+- **Manual rows pending the user:** look at the three kinds of page in a real browser (torn edge, paper, ink drying, the seal press), the 3D book leaves with the paper, and the measurement row above.
+
+## Task 14.2: Formation by particles (parchment shards, grain mask, dismissal on the wind, ember sparks)
+- **Spec:** task 14.2, design Properties 104 to 107 (playbook P113 to P116), open items R6, P3 and P6. Presentation only: `SUMMON_TIMINGS` (2.2, 0.9, 0.5, 0.3), `summonDurations`, `isLanded`, the landing margin, `ritualKeys` and the dialog handler are unchanged.
+- **Built:** pure `pageShards.ts` (`shardCount`, `shardTarget`, `shardBounds`, `createShardBuffer`, `writeShards`, `grainStep`), `shardPolygons.ts`, `emberSparks.ts` and `emberSparkColors.ts`; adapters `shardSprites.ts` (one 8-variant atlas) and `grainSheet.ts` (5 tiles, one canvas, one blob URL, created lazily). `summonController` draws shards with one `drawImage` each, quantizes `globalAlpha` to 8 levels, reads the shard budget once per start, writes `--page-grain-step` only on change (at most 5 writes) and takes the `sparks` option, passed only by `ResurrectConfirm`. `PageSurface` masks only the paper layer (`.page-sheet`). Budget: shards 400, 600, 800 and `SHARD_CAP` 800. `summonMotes.ts`, its test and all mote data are removed; `SHARD_LOOK` is added.
+- **Tests:** `pageShards.test.ts` (Properties 104 to 107), `emberSparks.test.ts` (sparks, removed-code scan, ember scan, mask and layer rules), `summonController.test.ts`, `summonedPage.test.tsx`, `pageSummon.test.ts`, `budget.test.ts`, `weakGpuGuards.test.ts` (now scans `src/ui/summon`), `skin.test.ts` (the one ember file).
+- **Ember exception (open item R6):** `emberSparkColors.ts` is the one file outside `src/cinematics` that references `TOKENS.ember`. Pending the user's decision.
+- **Playbook:** P113 to P116 added. P100, P103 and P104 do not exist yet (written in 13.9), so a note there says to use the shard wording.
+- **Measurement at Low on the target machine (design open item P6):** not measured. I could not run the app on the target GPU. No performance claim is made. If the frame rate drops, lower the Low shard budget in `budget.ts` and record it here.
+| Row | Machine | Quality | What | Result |
+| --- | --- | --- | --- | --- |
+| 14.2-a | target (8 GB, integrated GPU) | Low | full summon, swap and dismissal with 400 shards (`drawImage` cost per frame) | pending the user |
+| 14.2-b | target | Low | ember sparks on the resurrection dialog | pending the user |
+| 14.2-c | target | Low | `drop-shadow` filter with a page shown, and the page feel at 100% zoom | pending the user |
+
+## Task 14.3: Magic transition (moonlight particles and glow on every page transition)
+- **Spec:** task 14.3, design section E, Properties 108 to 112 (playbook P117 to P121), open items R6 and P3 (closed, rejected and replaced), P5, P6, M1 and M2. Presentation only. Requirements are unchanged. `SUMMON_TIMINGS` (2.2, 0.9, 0.5, 0.3), `summonDurations`, `isLanded`, `LANDING_MARGIN_SECONDS`, the landing and dismissal deadlines, `ritualKeys`, the dialog handler and the skip rules are untouched.
+- **Built:** pure `src/ui/summon/pageMagic.ts` (`magicCount`, `clampMagicCount`, `magicBounds`, `createMagicBuffer`, `writeMagic`, `createGlowState`, `writeGlow`; every 4th particle is a sparkle with a twinkle of at most 2.5 Hz) and adapter `magicSprites.ts` (one 32 by 16 sheet with a `mist` dot and a `revealGlow` star, one 128 by 128 `revealGlow` radial glow, drawn once, released once). `MAGIC_LOOK` replaces `SHARD_LOOK` in `summonTimings.ts`; `SUMMON_LOOK` is retuned to rise 16 px, tilt 4 degrees and start scale 0.98. `pageSummon.ts`: page opacity follows the reveal window (`u` 0.3 to 0.7, smoothstep). `summonController.ts`: `drawMagic` writes one glow `drawImage` (stretched to the page rectangle times the glow scale) then one `drawImage` per active particle with a continuous `globalAlpha`; `globalCompositeOperation = 'lighter'` is set once per layout; the page gets only `transform` and `opacity` writes; the budget is read once per start; the layer canvas, the sheet and the glow canvas are released once on detach. Budget: `magic` 800, 1200, 1600 and `MAGIC_CAP` 1600.
+- **CSS:** the grain mask and the moving shadow are gone. The page shadow is a static `drop-shadow` under `.summon-page[data-landed='true']`, so no filter is repainted while a page moves.
+- **Removed:** `pageShards.ts`, `shardSprites.ts`, `shardPolygons.ts` (only used by the sprites), `grainSheet.ts`, `emberSparks.ts`, `emberSparkColors.ts`, the `sparks` option of `summonController.start` and its use in `ResurrectConfirm` and `SummonedPage`, the alpha quantization, `--page-grain-step` and `--page-grain-image`. The amber exception of 14.2 is removed: `TOKENS.ember` is referenced only in `src/cinematics` and the theme files.
+- **Tests:** new `pageMagic.test.ts` (Properties 108 to 111, source scans, removed-code scan, stylesheet checks), `magicSprites.test.ts` (Property 112, disposal counts), `magicTransitions.test.tsx` (every transition draws; nothing starts or draws when instant). Updated `summonController.test.ts`, `pageSummon.test.ts` (reveal window, small start pose), `budget.test.ts` (Property 66 with `magic`), `weakGpuGuards.test.ts`, `skin.test.ts`, `summonHarness.ts`, `summonLanding.test.tsx`. Deleted `pageShards.test.ts` and `emberSparks.test.ts`.
+- **Playbook:** P117 to P121 added; P113 to P116 marked superseded; the note for P100, P103 and P104 now asks for the magic wording.
+- **Measurement at Low on the target machine (design open items P5, P6, M2):** not measured. I could not run the app on the target GPU, so no performance claim is made. If the frame rate drops, lower the Low number (800) in `budget.ts` and record it here; do not bring back alpha quantization or a mask.
+| Row | Machine | Quality | What | Result |
+| --- | --- | --- | --- | --- |
+| 14.3-a | target (8 GB, integrated GPU) | Low | full summon with 800 particles: frame rate and particle count (open item P6) | pending the user |
+| 14.3-b | target | Low | a swap (0.3 s out, 0.5 s in): frame rate and particle count | pending the user |
+| 14.3-c | target | Low | final dismissal (0.9 s): frame rate and particle count | pending the user |
+| 14.3-d | target | Low | cost of the `drawImage` calls per frame, 800 particles plus one glow with `lighter` (open item P6) | pending the user |
+| 14.3-e | target | Low | landed page with its static `drop-shadow`, and the first frame after landing (open item P5) | pending the user |
+| 14.3-f | target | Low | look: glow and particle feel, the reveal window of open item M1 (page fully visible at about 1.5 s of the full summon), tiers 800, 1200, 1600 (open item M2) | pending the user |
+
+## Task 14.4: Rising magic streams (intro before the page, calm reading level, no particles on page turns, 3D scene paused while a page is open)
+- **Spec:** task 14.4, design section F, Properties 113 to 121 (playbook P122 to P130), open items F1 to F3, M1 (updated) and P6 (updated). Presentation only. Requirements are unchanged. `SUMMON_TIMINGS`, `summonDurations`, `isLanded`, the landing and dismissal deadlines are untouched.
+- **Built:** `pageMagic.ts` (motion field of seeded 3 to 6 s lives along both side edges, `streamState` for intro, reading and outro), `magicSprites.ts` (sprite sheet and aura sprite, drawn once), `magicColors.ts` and four tokens (`magicBlue`, `magicCyan`, `magicViolet`, `magicTeal`), `STREAM_LOOK` and `MAGIC_LOOK` windows per kind (full 0.45 to 0.8, short 0.3 to 0.7), a session in `summonController.ts` (loop while a page is open, pause on `visibilitychange`, no swap effect), `pageOpenSignal.ts`, `sceneFreeze.ts`, `useSceneFrozen.ts`, `FreezeBridge.tsx` and the `frameloop` wiring in `App.tsx`.
+- **Removed:** `writeGlow`, `SPARKLE_EVERY`, the star cell, the gather ring and burst data, the glow canvas and the per-swap particle and glow start (guarded by the removed-code scan in `pageMagic.test.ts`).
+- **Tests:** `pageMagic.test.ts` (Properties 113 to 117, 120), `magicColors.test.ts` and `magicSprites.test.ts` (118), `summonController.test.ts` (119, loop, visibility, release), `sceneFreeze.test.ts` (121), adjusted `pageSummon.test.ts` and `summonLanding.test.tsx`.
+- **Measurement at Low on the target machine:** not measured in the session, so no performance claim is made. If the frame rate drops, lower the Low number (800) in `budget.ts` and record it here.
+
+| Row | Machine | Quality | What | Result |
+| --- | --- | --- | --- | --- |
+| 14.4-a | target (8 GB, integrated GPU) | Low | intro: frame rate and active particle count | pending the user |
+| 14.4-b | target | Low | reading while typing: frame rate and active particle count | pending the user |
+| 14.4-c | target | Low | a page turn: frame rate, no particles | pending the user |
+| 14.4-d | target | Low | dismissal: frame rate and active particle count | pending the user |
+| 14.4-e | target | Low | gain from the 3D pause: frame rate or frame time with and without the freeze (open item F1) | pending the user |
+| 14.4-f | target | Low | look: streams along the edges, density and speed at the reading level, reveal window (M1), frozen scene (F1), budget tiers (M2) | pending the user |

@@ -1,0 +1,75 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "14.2 Formation by particles: parchment shards, grain mask, dismissal on the wind and resurrection-dialog ember sparks (needs 14.1)": [
+      {
+        "executionId": "ee1f6869-6671-4898-9307-62d39925c169",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795708501390
+      },
+      {
+        "executionId": "3c7e3e92-1a5b-446f-b359-81db96901b17",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795710792993
+      }
+    ],
+    "14.3 Magic transition: particles and moonlight glow on every page transition (replaces shard formation, grain mask and ember sparks; needs 14.2)": [
+      {
+        "executionId": "bba5ba03-3316-4593-9f9c-096892e61caa",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795715256958
+      },
+      {
+        "executionId": "bba5ba03-3316-4593-9f9c-096892e61caa",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795717754499
+      }
+    ],
+    "14. Page identity (aged paper, manuscript look, magic transition of particles and moonlight)": [
+      {
+        "executionId": "bba5ba03-3316-4593-9f9c-096892e61caa",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795717758976
+      },
+      {
+        "executionId": "94b8b2cc-0ce8-49bc-9511-c70abb9ac738",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795726760689
+      }
+    ],
+    "14.4 Rising magic streams: intro before the page, calm reading level, no particles on page turns, 3D scene paused while a page is open (needs 14.3)": [
+      {
+        "executionId": "76c3d413-1e82-4da7-a85e-f4ea358265a0",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795722343899
+      },
+      {
+        "executionId": "94b8b2cc-0ce8-49bc-9511-c70abb9ac738",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795725543639
+      },
+      {
+        "executionId": "94b8b2cc-0ce8-49bc-9511-c70abb9ac738",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795726757235
+      },
+      {
+        "executionId": "52d5cfa2-005f-408b-a51d-f4b3be25a12b",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795727251833
+      },
+      {
+        "executionId": "052146f0-ef7b-4a70-82c2-f70c3c541aa1",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795728284829
+      }
+    ],
+    "8.1 Book of the risen: management of resurrected and accomplished projects (three sessions; runs after 13.9 and needs `SummonedPage` from 13.8 and the burial camera and reveal glow from 13.6)": [
+      {
+        "executionId": "052146f0-ef7b-4a70-82c2-f70c3c541aa1",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795728286597
+      }
+    ]
+  }
+}

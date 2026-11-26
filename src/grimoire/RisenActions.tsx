@@ -49,7 +49,7 @@ export default function RisenActions({ project, projects, machine = risenMachine
           <Field id="risen-result" value={result} maxLength={maxLengthOf('goal')} onValueChange={setResult} />
           <label htmlFor="risen-link">{COPY.risen.resultLink}</label>
           <Field id="risen-link" value={link} maxLength={maxLengthOf('goal')} onValueChange={setLink} />
-          <Button onClick={honor}>{COPY.risen.honor}</Button>
+          <Button tone="ink" onClick={honor}>{COPY.risen.honor}</Button>
         </div>
       ) : null}
       {project.status === 'resurrected' ? (
@@ -66,7 +66,7 @@ export default function RisenActions({ project, projects, machine = risenMachine
                 maxLength={maxLengthOf('abandonReason')}
                 onValueChange={setReason}
               />
-              <Button onClick={rest}>{COPY.risen.rest}</Button>
+              <Button tone="ink" onClick={rest}>{COPY.risen.rest}</Button>
             </>
           ) : (
             <p className="risen-hint" data-testid="risen-rest-notice">
@@ -81,7 +81,7 @@ export default function RisenActions({ project, projects, machine = risenMachine
         </p>
       ) : null}
       {canDelete(project) ? (
-        <Button className="risen-delete" onClick={onAskDelete ?? (() => machine.send({ type: 'ASK_DELETE' }))}>
+        <Button tone="ink" className="risen-delete" onClick={onAskDelete ?? (() => machine.send({ type: 'ASK_DELETE' }))}>
           {COPY.risen.deleteAction}
         </Button>
       ) : null}

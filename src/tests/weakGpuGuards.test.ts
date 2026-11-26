@@ -12,6 +12,8 @@ const SOURCES = import.meta.glob<string>(
     '../cinematics/entrance/**/*.{ts,tsx}',
     '../ui/audio/**/*.{ts,tsx}',
     '../interaction/scareDirector.ts',
+    '../ui/page/**/*.{ts,tsx}',
+    '../ui/summon/**/*.{ts,tsx}',
   ],
   { query: '?raw', import: 'default', eager: true },
 );
@@ -31,7 +33,7 @@ function withoutComments(source: string): string {
 
 /** Modules that talk to the browser or the GPU. Everything else that is a `.ts` file must stay pure. */
 function isAdapter(file: string): boolean {
-  return file.endsWith('.tsx') || /\/ui\/audio\/audio(Context|Engine)\.ts$/.test(file);
+  return file.endsWith('.tsx') || /\/ui\/audio\/audio(Context|Engine)\.ts$/.test(file) || /\/ui\/page\/paperTexture\.ts$/.test(file) || /\/ui\/summon\/(summonController|magicSprites)\.ts$/.test(file);
 }
 
 /** Allocations written inside the callback of `useFrame` and other frame callbacks. */
@@ -86,6 +88,14 @@ describe('weak-GPU guards', () => {
     expect(findFrameAllocations(source)).toEqual([]);
   });
 
+  it('scans the page paper files and schedules nothing in the paper adapter', () => {
+    const paper = files.find(([file]) => file.endsWith('/ui/page/paperTexture.ts'));
+    expect(files.some(([file]) => file.endsWith('/ui/page/paperPlan.ts'))).toBe(true);
+    expect(paper).toBeDefined();
+    const code = withoutComments(paper?.[1] ?? '');
+    expect(code).not.toMatch(/\b(setTimeout|setInterval|requestAnimationFrame|castShadow)\b/);
+    expect(code).not.toMatch(/\bnew\s+(Float32Array|Uint8Array)\b/);
+  });
   it.each(files.filter(([file]) => !isAdapter(file)))('%s is pure: no React, Three.js, DOM or timers', (_file, source) => {
     const code = withoutComments(source);
     expect(code).not.toMatch(FORBIDDEN_IMPORT);

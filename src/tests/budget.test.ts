@@ -2,17 +2,18 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { QUALITY_LEVELS } from '../domain';
 import { DEFAULT_QUALITY } from '../world/quality';
-import { COMFORT_MOTION_SCALE, MAX_MIST_PUFFS, MODULE_ENABLED, atmosphereBudget } from '../world/atmosphere/budget';
+import { COMFORT_MOTION_SCALE, MAX_MIST_PUFFS, MODULE_ENABLED, MAGIC_CAP, atmosphereBudget } from '../world/atmosphere/budget';
 import type { AtmosphereBudget } from '../world/atmosphere/budget';
 import { mulberry32 } from '../world/atmosphere/rng';
 
-const KEYS: (keyof AtmosphereBudget)[] = ['leaves', 'spectres', 'skulls', 'mistPuffs'];
+const KEYS: (keyof AtmosphereBudget)[] = ['leaves', 'spectres', 'skulls', 'mistPuffs', 'magic'];
 
 describe('atmosphereBudget', () => {
   it('has the agreed numbers', () => {
-    expect(atmosphereBudget('low')).toEqual({ leaves: 30, spectres: 3, skulls: 8, mistPuffs: 16 });
-    expect(atmosphereBudget('medium')).toEqual({ leaves: 45, spectres: 4, skulls: 12, mistPuffs: 24 });
-    expect(atmosphereBudget('high')).toEqual({ leaves: 60, spectres: 5, skulls: 16, mistPuffs: 40 });
+    expect(atmosphereBudget('low')).toEqual({ leaves: 30, spectres: 3, skulls: 8, mistPuffs: 16, magic: 800 });
+    expect(atmosphereBudget('medium')).toEqual({ leaves: 45, spectres: 4, skulls: 12, mistPuffs: 24, magic: 1200 });
+    expect(atmosphereBudget('high')).toEqual({ leaves: 60, spectres: 5, skulls: 16, mistPuffs: 40, magic: 1600 });
+    expect(MAGIC_CAP).toBe(1600);
     expect(COMFORT_MOTION_SCALE).toBe(0.4);
     expect(Object.values(MODULE_ENABLED).every((value) => typeof value === 'boolean')).toBe(true);
   });
@@ -32,6 +33,9 @@ describe('atmosphereBudget', () => {
         expect(budget.skulls).toBeGreaterThanOrEqual(1);
         expect(budget.skulls).toBeLessThanOrEqual(16);
         expect(budget.mistPuffs).toBeLessThanOrEqual(MAX_MIST_PUFFS);
+        expect(Number.isInteger(budget.magic)).toBe(true);
+        expect(budget.magic).toBeGreaterThanOrEqual(600);
+        expect(budget.magic).toBeLessThanOrEqual(MAGIC_CAP);
 
         // Never decreasing from a lighter level to a heavier one; Low is the smallest.
         const [lighter, heavier] = QUALITY_LEVELS.indexOf(a) <= QUALITY_LEVELS.indexOf(b) ? [a, b] : [b, a];

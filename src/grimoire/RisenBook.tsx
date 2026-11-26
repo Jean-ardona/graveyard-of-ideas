@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { risenMachine, routeRisenKey } from '../interaction/risenMachine';
-import type { RisenMachine } from '../interaction/risenMachine';
+import type { RisenMachine, RisenView } from '../interaction/risenMachine';
 import { closeRisen } from '../interaction/risenSession';
 import { useAppStore } from '../store/appStore';
 import { COPY, errorMessage } from '../ui/copy';
-import { Button, Panel } from '../ui/kit';
+import { Button, PageSurface } from '../ui/kit';
 import { SummonedPage } from '../ui/summon';
 import ProjectDetail from './ProjectDetail';
 import RisenActions from './RisenActions';
@@ -12,6 +12,8 @@ import RisenConfirm from './RisenConfirm';
 import RisenList from './RisenList';
 import { risenSections } from './risenGroups';
 
+/** Each view takes its own torn edge, so a swap between views changes the paper a little. */
+const VIEW_VARIANTS: Record<RisenView, number> = { list: 0, detail: 2, confirm: 3 };
 interface RisenBookProps {
   /** The machine to read and drive. It is the app's one machine unless a test passes another. */
   machine?: RisenMachine;
@@ -67,8 +69,16 @@ export default function RisenBook({ machine = risenMachine }: RisenBookProps) {
         }}
         onDismissed={() => machine.send({ type: 'PAGES_GONE' })}
       >
-        <Panel className="risen-page" role="dialog" aria-label={COPY.risen.dialog} data-testid="risen-page" data-view={view}>
-          <h2>{COPY.risen.title}</h2>
+        <PageSurface
+          kind="risen"
+          variant={VIEW_VARIANTS[view]}
+          title={COPY.risen.title}
+          className="risen-page"
+          role="dialog"
+          aria-label={COPY.risen.dialog}
+          data-testid="risen-page"
+          data-view={view}
+        >
           {view === 'list' ? (
             <RisenList
               sections={sections}
@@ -79,7 +89,7 @@ export default function RisenBook({ machine = risenMachine }: RisenBookProps) {
           ) : selected === undefined ? (
             <>
               <p>{errorMessage('not_found')}</p>
-              <Button onClick={() => machine.send({ type: view === 'confirm' ? 'CANCEL_DELETE' : 'BACK' })}>
+              <Button tone="quiet" onClick={() => machine.send({ type: view === 'confirm' ? 'CANCEL_DELETE' : 'BACK' })}>
                 {COPY.risen.back}
               </Button>
             </>
@@ -97,8 +107,12 @@ export default function RisenBook({ machine = risenMachine }: RisenBookProps) {
               ) : null}
             </>
           )}
-          {view === 'list' ? <Button onClick={() => closeRisen(machine)}>{COPY.risen.close}</Button> : null}
-        </Panel>
+          {view === 'list' ? (
+            <Button tone="quiet" onClick={() => closeRisen(machine)}>
+              {COPY.risen.close}
+            </Button>
+          ) : null}
+        </PageSurface>
       </SummonedPage>
     </div>
   );

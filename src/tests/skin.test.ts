@@ -28,6 +28,8 @@ function withoutComments(source: string): string {
 }
 
 const colors = TOKENS.color as Record<string, string>;
+/** Variables set at run time: --paper-image by installPaper, --ink-dry by InkField. */
+const RUNTIME_VARIABLES = ['paper-image', 'ink-dry'];
 
 describe('contrast', () => {
   it('reads at least 7:1 for every listed pair', () => {
@@ -49,7 +51,7 @@ describe('no amber outside embers', () => {
     for (const value of values) expect(isAmberHue(value), value).toBe(false);
   });
 
-  it('references ember tokens only inside src/cinematics', () => {
+  it('references ember tokens only inside src/cinematics and the theme tokens', () => {
     const allowed = /\/(ui\/theme\/(tokens|themeCss)\.ts|cinematics\/)/;
     for (const [file, source] of Object.entries(CODE)) {
       if (allowed.test(file)) continue;
@@ -121,8 +123,10 @@ describe('token-only CSS', () => {
 
   it.each(Object.entries(STYLES))('%s uses only defined variables', (_file, source) => {
     const defined = tokenMap();
+    const declared = new Set([...RUNTIME_VARIABLES, ...[...source.matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((match) => match[1] as string)]);
     for (const match of source.matchAll(/var\(--([a-z0-9-]+)/g)) {
-      expect(defined[match[1] as string], match[1]).toBeDefined();
+      const name = match[1] as string;
+      expect(defined[name] !== undefined || declared.has(name), name).toBe(true);
     }
   });
 });

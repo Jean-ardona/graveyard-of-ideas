@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BOOK_BODY_STACK, BOOK_FONT_STACK } from './bookFonts';
 import { BOOK_LOOK } from './bookLook';
+import { getPaperCanvas } from '../ui/page/paperTexture';
 import type { PageProject } from './bookPageLayout';
 import { PAGE_METRICS, faceKey, leafFaces, textureSize } from './leafFaces';
 import type { DrawOp, FontRole, TextMeasure, TextTone } from './leafFaces';
@@ -88,11 +89,19 @@ function drawBox(ctx: CanvasRenderingContext2D, op: Extract<DrawOp, { kind: 'box
   ctx.strokeRect(op.x * width + line / 2, op.y * width + line / 2, op.w * width - line, op.h * width - line);
 }
 
-/** Paper, then the ops in order. The canvas is drawn upright; `CanvasTexture` flips it once on upload. */
+/**
+ * The shared aged paper (one `drawImage`), or the flat leaf paper when no paper canvas exists, then the ops in order.
+ * The canvas is drawn upright; `CanvasTexture` flips it once on upload.
+ */
 function drawOps(slot: LeafSlot, ops: readonly DrawOp[]): void {
   const { context: ctx, canvas } = slot;
-  ctx.fillStyle = BOOK_LOOK.leafPaper;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const paper = getPaperCanvas();
+  if (paper !== null) {
+    ctx.drawImage(paper, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = BOOK_LOOK.leafPaper;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.textBaseline = 'middle';
   for (const op of ops) {
     if (op.kind === 'text') drawText(ctx, op, canvas.width);

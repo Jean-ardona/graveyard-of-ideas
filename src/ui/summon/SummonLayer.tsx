@@ -9,7 +9,7 @@ interface SummonLayerProps {
 }
 
 /**
- * The one 2D canvas of the page motes, mounted once at the app root. It never takes the pointer and is
+ * The one 2D canvas of the magic transition (moonlight particles and glow), mounted once at the app root. It never takes the pointer and is
  * hidden from assistive technology. With reduced animations or calm mode it renders nothing at all.
  * The controller places and sizes it; this component only hands it over and takes it back.
  */

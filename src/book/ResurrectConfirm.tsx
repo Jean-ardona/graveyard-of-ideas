@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAppStore } from '../store/appStore';
 import { COPY } from '../ui/copy';
-import { Button, Panel } from '../ui/kit';
+import { Button, PageSurface } from '../ui/kit';
 import { SummonedPage } from '../ui/summon';
 import type { ResurrectRequest } from './resurrectRequest';
 import { resurrectGate } from './resurrectGate';
@@ -43,8 +43,15 @@ export default function ResurrectConfirm({ request, open, onConfirm, onBack, onD
         onDismissed={onDismissed}
       >
         {request === null ? null : (
-          <Panel className="resurrect-panel" role="dialog" aria-label={COPY.resurrection.dialog} data-testid="resurrect-confirm">
-            <h2>{COPY.resurrection.dialog}</h2>
+          <PageSurface
+            kind="resurrection"
+            variant={1}
+            title={COPY.resurrection.dialog}
+            className="resurrect-panel"
+            role="dialog"
+            aria-label={COPY.resurrection.dialog}
+            data-testid="resurrect-confirm"
+          >
             <p>{COPY.resurrection.intro}</p>
             <p className="resurrect-label">{COPY.resurrection.nextActionLabel}</p>
             <p data-testid="resurrect-next-action">{nextAction}</p>
@@ -59,12 +66,12 @@ export default function ResurrectConfirm({ request, open, onConfirm, onBack, onD
               </>
             )}
             <div className="resurrect-controls">
-              <Button onClick={onBack}>{COPY.resurrection.back}</Button>
-              <Button onClick={onConfirm} data-testid="resurrect-confirm-button">
+              <Button tone="quiet" onClick={onBack}>{COPY.resurrection.back}</Button>
+              <Button tone="ink" onClick={onConfirm} data-testid="resurrect-confirm-button">
                 {COPY.resurrection.confirm}
               </Button>
             </div>
-          </Panel>
+          </PageSurface>
         )}
       </SummonedPage>
     </div>

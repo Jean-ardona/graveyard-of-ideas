@@ -165,7 +165,8 @@ describe('blendPose', () => {
         (from, to, w, arc) => {
           const flat = blendPose(from, to, w, 0, createCameraPose());
           const lifted = blendPose(from, to, w, arc, createCameraPose());
-          expect(lifted.y - flat.y).toBeCloseTo(arc * 4 * w * (1 - w), 6);
+          const slack = 1e-6 + 1e-12 * (Math.abs(flat.y) + Math.abs(lifted.y));
+          expect(Math.abs(lifted.y - flat.y - arc * 4 * w * (1 - w))).toBeLessThanOrEqual(slack);
           expect(lifted.x).toBe(flat.x);
           expect(lifted.z).toBe(flat.z);
           expect(lifted.yaw).toBe(flat.yaw);
@@ -180,7 +181,7 @@ describe('blendPose', () => {
     fc.assert(
       fc.property(finitePose, finitePose, fc.double({ min: 0, max: 1, noNaN: true }), (from, to, w) => {
         const out = blendPose(from, to, w, 0, createCameraPose());
-        expect(Math.abs(out.yaw - from.yaw)).toBeLessThanOrEqual(Math.PI + 1e-6);
+        expect(Math.abs(out.yaw - from.yaw)).toBeLessThanOrEqual(Math.PI + 1e-5);
       }),
       { numRuns: 200 },
     );

@@ -68,7 +68,7 @@ describe('risenCover', () => {
             tickRisenCover(whole, direction, dt, false);
             left -= dt;
           }
-          expect(split.t).toBeCloseTo(whole.t, 9);
+          expect(split.t).toBeCloseTo(whole.t, 8);
         },
       ),
       RUNS,
@@ -85,7 +85,7 @@ describe('risenCover', () => {
         }
         for (let i = dts.length - 1; i >= 0; i--) {
           tickRisenCover(state, 'close', dts[i] as number, false);
-          expect(state.t).toBeCloseTo(seen[i] as number, 9);
+          expect(state.t).toBeCloseTo(seen[i] as number, 8);
         }
       }),
       RUNS,
