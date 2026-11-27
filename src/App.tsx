@@ -11,6 +11,10 @@ import {
 } from './book';
 import BurialDriver from './cinematics/BurialDriver';
 import ResurrectionDriver from './cinematics/ResurrectionDriver';
+import IntroDriver from './cinematics/intro/IntroDriver';
+import { useIntroPhase } from './cinematics/introSession';
+import { launchIntro } from './cinematics/introLaunch';
+import { introVoice } from './cinematics/intro/introVoice';
 import { useResurrecting } from './cinematics/resurrectionSession';
 import FreezeBridge from './interaction/FreezeBridge';
 import { closeMenuForPlain, useMenuOpen } from './interaction/menuSession';
@@ -38,6 +42,7 @@ import GameMenu from './ui/menu/GameMenu';
 import { useMenuKeys } from './ui/menu/useMenuKeys';
 import { PlainBoundary, PlainMode } from './ui/plain';
 import { SummonLayer } from './ui/summon';
+import IntroOverlay from './ui/intro/IntroOverlay';
 import EntranceScreen from './ui/entrance/EntranceScreen';
 import { enterGraveyard, finishLeaving, holdsWorld, initialEntrance } from './ui/entrance/entranceState';
 
@@ -76,7 +81,8 @@ export default function App() {
   const [plainOpen, setPlainOpen] = useState(false);
   const [entrance, setEntrance] = useState(initialEntrance);
   const titleHeld = holdsWorld(entrance);
-  const busy = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen || plainOpen;
+  const introActive = useIntroPhase() !== 'idle';
+  const busy = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen || plainOpen || introActive;
   const inputLocked = busy || menuOpen || titleHeld;
   const frozen = useSceneFrozen();
 
@@ -92,6 +98,16 @@ export default function App() {
     fontRequested.current = true;
     void ensureBookFont();
   }, [hasRestingProject]);
+
+  // First visit: the guardian intro starts once the title screen is gone. The seen flag is saved when it starts.
+  const introSeen = useAppStore((state) => state.data.prefs.introSeen);
+  useEffect(() => {
+    if (entrance === 'gone' && !introSeen) launchIntro();
+  }, [entrance, introSeen]);
+  // Only the first voice line is loaded ahead, while the title screen is up; the others load as the intro goes.
+  useEffect(() => {
+    if (!introSeen) introVoice.preload(0);
+  }, [introSeen]);
 
   useReadingInput();
   useDemoProjectsKey();
@@ -174,6 +190,7 @@ export default function App() {
             <BookSequenceDriver />
             <BurialDriver />
             <ResurrectionDriver />
+            <IntroDriver />
             <FpsTracker statsRef={statsRef} quality={quality} onAutoLower={lowerQualityAutomatically} />
           </Canvas>
         </div>
@@ -181,11 +198,12 @@ export default function App() {
         <QualityNotice message={ritualNotice ?? notice} />
         <PointerHud />
         <InteractionPrompt inputLocked={inputLocked} />
-        {titleHeld ? null : <ControlsHint />}
+        {titleHeld || introActive ? null : <ControlsHint />}
         <BookReader />
         <RitualOverlay />
         <RisenBook />
         <SummonLayer />
+        <IntroOverlay />
         <GameMenu available={!busy && !titleHeld} onPlain={openPlain} />
         {plainOpen ? <PlainMode onBack={closePlain} /> : null}
         <EntranceScreen phase={entrance} reducedMotion={reducedMotion || osReducedMotion} onEnter={enterWorld} onGone={leaveEntrance} />

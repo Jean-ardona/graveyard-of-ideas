@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canOpenBook, canOpenRisen, canStartResurrection, canStartRitual, uiModeForRisenPhase } from '../interaction/uiMode';
 import type { UiMode } from '../interaction/uiMode';
 
-const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'risen', 'paused'];
+const MODES: UiMode[] = ['exploring', 'openingGrave', 'reading', 'closingGrave', 'burying', 'resurrecting', 'risen', 'intro', 'paused'];
 
 describe('uiMode and the book of the risen', () => {
   it('shows risen for every phase but closed', () => {

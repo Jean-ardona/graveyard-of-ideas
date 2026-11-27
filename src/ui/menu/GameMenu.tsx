@@ -1,6 +1,8 @@
 import { QUALITY_LEVELS } from '../../domain';
+import { launchIntro } from '../../cinematics/introLaunch';
 import { closeMenu, openMenu, useMenuOpen } from '../../interaction/menuSession';
 import { useAppStore } from '../../store/appStore';
+import { setMuted, useMuted } from '../audio/audioEngine';
 import { COPY } from '../copy';
 import { Button, Choice, Panel, Toggle } from '../kit';
 import ExportImport from './ExportImport';
@@ -13,9 +15,14 @@ export default function GameMenu({ available, onPlain }: { available: boolean; o
   const quality = useAppStore((state) => state.data.prefs.quality);
   const reducedMotion = useAppStore((state) => state.data.prefs.reducedMotion);
   const calmMode = useAppStore((state) => state.data.prefs.calmMode);
+  const muted = useMuted();
   const setQuality = useAppStore((state) => state.setQuality);
   const setReducedMotion = useAppStore((state) => state.setReducedMotion);
   const setCalmMode = useAppStore((state) => state.setCalmMode);
+
+  const replayIntro = (): void => {
+    if (closeMenu()) launchIntro();
+  };
 
   if (!open) {
     if (!available) return null;
@@ -37,6 +44,7 @@ export default function GameMenu({ available, onPlain }: { available: boolean; o
         </div>
 
         {onPlain !== undefined ? <Button onClick={onPlain}>{COPY.plain.menuEntry}</Button> : null}
+        <Button onClick={replayIntro}>{COPY.menu.replayIntro}</Button>
         <h3>{COPY.menu.comfortTitle}</h3>
         <div className="menu-row">
           <span>{COPY.menu.quality}</span>
@@ -44,6 +52,7 @@ export default function GameMenu({ available, onPlain }: { available: boolean; o
         </div>
         <Toggle checked={reducedMotion} onChange={setReducedMotion} label={COPY.menu.reducedAnimations} />
         <Toggle checked={calmMode} onChange={setCalmMode} label={COPY.menu.calmMode} />
+        <Toggle checked={muted} onChange={setMuted} label={COPY.menu.mute} />
 
         <h3>{COPY.menu.controlsTitle}</h3>
         {[...COPY.hints.controls, ...COPY.menu.controlsMore].map((line) => (

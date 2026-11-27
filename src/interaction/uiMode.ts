@@ -10,6 +10,7 @@ export type UiMode =
   | 'burying'
   | 'resurrecting'
   | 'risen'
+  | 'intro'
   | 'paused';
 
 /** UI mode shown for a book phase. The book machine is the only writer of the three grave modes. */

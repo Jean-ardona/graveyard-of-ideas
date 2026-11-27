@@ -9,6 +9,7 @@ import { canStartResurrection } from '../interaction/uiMode';
 import type { UiMode } from '../interaction/uiMode';
 import { appStore } from '../store/appStore';
 import type { GraveyardStore } from '../store/graveyardStore';
+import { isIntroActive } from './introSession';
 import { toTombDescriptor } from '../world/tombLogic';
 import type { TombDescriptor } from '../world/tombLogic';
 
@@ -53,6 +54,7 @@ export function getHeldTombs(): readonly TombDescriptor[] {
 /** The UI mode the guards must see: `resurrecting` for the whole sequence, `paused` while the menu is open, `risen` while the book of the risen is out, else the book mode. */
 export function currentUiMode(): UiMode {
   if (isResurrecting()) return 'resurrecting';
+  if (isIntroActive()) return 'intro';
   if (menuMachine.isOpen()) return 'paused';
   return risenMachine.inputLocked() ? risenMachine.uiMode() : readingMachine.uiMode();
 }

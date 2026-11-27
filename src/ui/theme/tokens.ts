@@ -45,6 +45,8 @@ const color = {
 
 export const TOKENS = {
   color,
+  /** Warm gold of the guardian orb of the intro (cinematics only): a pale gold core and a gold glow. Not a UI color and never used as text. */
+  guardian: { core: '#fff1c2', glow: '#ffd27d' },
   /** Amber, for embers only (cinematics particles). */
   ember: { core: '#ffb347', glow: '#ff9f2e', spark: '#ffd27a' },
   /** Colors of the canvas pages of the book; `bookLook` re-exports them. */

@@ -61,6 +61,8 @@ export const COPY = {
     quality: 'Quality',
     qualityLevels: { low: 'Low', medium: 'Medium', high: 'High' },
     controlsTitle: 'Controls',
+    replayIntro: 'Replay intro',
+    mute: 'Mute sound',
     controlsMore: [
       'Press E when a prompt appears to open, read or write.',
       'Press M to open or close this menu. Esc closes it too.',
@@ -85,6 +87,17 @@ export const COPY = {
     bracketOpen: '[',
     bracketClose: ']',
     hint: 'mouse look · wasd move · esc release',
+  },
+  intro: {
+    skip: 'Skip',
+    skipLabel: 'Skip the intro (Escape)',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    muteLabel: 'Mute the voice',
+    unmuteLabel: 'Unmute the voice',
+    dialog: 'Welcome',
+    message: 'Welcome. Walk with WASD and look with the mouse. Press E when a prompt appears, and M for the menu.',
+    continue: 'Continue',
   },
   grimoire: {
     back: 'Back to the list',

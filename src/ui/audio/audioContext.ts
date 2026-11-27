@@ -8,19 +8,26 @@ function constructorOrNull(): AudioContextConstructor | null {
   return window.AudioContext ?? legacy ?? null;
 }
 
-/**
- * Creates the shared audio context on first use and resumes it. Call it from a user gesture:
- * browsers keep a context suspended until then. No sound plays yet. Never throws.
- */
-export function resumeAudio(): void {
+/** The shared audio context, created on first use. `null` when the browser has none or refuses one. Never throws. */
+export function getAudioContext(): AudioContext | null {
   try {
     if (context === null) {
       const Context = constructorOrNull();
-      if (Context === null) return;
+      if (Context === null) return null;
       context = new Context();
     }
-    if (context.state === 'suspended') void context.resume().catch(() => undefined);
+    return context;
   } catch {
     context = null;
+    return null;
   }
+}
+
+/**
+ * Creates the shared audio context on first use and resumes it. Call it from a user gesture:
+ * browsers keep a context suspended until then. Never throws.
+ */
+export function resumeAudio(): void {
+  const shared = getAudioContext();
+  if (shared !== null && shared.state === 'suspended') void shared.resume().catch(() => undefined);
 }

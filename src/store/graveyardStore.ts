@@ -64,6 +64,10 @@ export interface GraveyardState {
   setCalmMode: (calmMode: boolean) => void;
   /** Changes the saved reduced animations flag. Non-boolean values and no-op changes are ignored. */
   setReducedMotion: (reducedMotion: boolean) => void;
+  /** Saves that the guardian intro was started. Non-boolean values and no-op changes are ignored. */
+  setIntroSeen: (introSeen: boolean) => void;
+  /** Saves the sound mute. Non-boolean values and no-op changes are ignored. */
+  setMuted: (muted: boolean) => void;
 
   dismissWarning: () => void;
   setSaveError: (error: StorageError | null) => void;
@@ -170,6 +174,16 @@ export function createGraveyardStore(storage: StorageLike | null): GraveyardStor
         set({ data: { ...data, prefs: { ...data.prefs, reducedMotion } } });
       },
 
+      setMuted: (muted) => {
+        const { data } = get();
+        if (typeof muted !== 'boolean' || data.prefs.muted === muted) return;
+        set({ data: { ...data, prefs: { ...data.prefs, muted } } });
+      },
+      setIntroSeen: (introSeen) => {
+        const { data } = get();
+        if (typeof introSeen !== 'boolean' || data.prefs.introSeen === introSeen) return;
+        set({ data: { ...data, prefs: { ...data.prefs, introSeen } } });
+      },
       dismissWarning: () => set({ warning: null }),
       setSaveError: (error) => set({ saveError: error }),
     };

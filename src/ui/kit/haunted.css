@@ -1119,3 +1119,58 @@ textarea {
   text-transform: lowercase;
   color: var(--color-entrance-dim);
 }
+
+/* The guardian intro: a subtitle centered at the bottom, and Mute and Skip buttons that are always visible. */
+
+.intro-controls {
+  position: fixed;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: flex;
+  gap: var(--space-1);
+  z-index: 230;
+}
+
+.intro-subtitle {
+  position: fixed;
+  bottom: 11vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(46rem, 90vw);
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--color-mist);
+  /* A dark halo keeps it readable on the brightest part of the scene. */
+  text-shadow: 0 0 6px var(--color-night-900), 0 0 14px var(--color-night-900), 0 1px 2px var(--color-night-900);
+  pointer-events: none;
+  user-select: none;
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
+  z-index: 230;
+}
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 230;
+}
+
+.intro-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(460px, 92vw);
+  text-align: center;
+}
+
+.intro-message p {
+  margin: 0;
+}
