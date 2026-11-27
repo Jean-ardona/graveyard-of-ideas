@@ -81,6 +81,36 @@ textarea {
   border-radius: var(--radius-medium);
 }
 
+/* Shared button style: pale words in brackets with a soft glow. On a book page the buttons keep their ink look. */
+.kit-button {
+  padding: var(--space-0) var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-small);
+  font-family: var(--font-ui);
+  letter-spacing: 0.06em;
+}
+
+.kit-button::before {
+  content: '[ ';
+}
+
+.kit-button::after {
+  content: ' ]';
+}
+
+.kit-button:hover:not(:disabled) {
+  text-shadow: var(--glow-text);
+}
+
+.kit-button:focus-visible {
+  box-shadow: var(--glow-box);
+}
+
+.kit-choice-option {
+  font-family: var(--font-ui);
+}
+
 .kit-button:disabled {
   opacity: 0.6;
 }
@@ -105,6 +135,7 @@ textarea {
   color: var(--color-mist);
   border: 1px solid var(--color-button-border);
   border-radius: var(--radius-medium);
+  box-shadow: var(--glow-box);
 }
 
 /* The grimoire: a still panel, with no transition or animation. */
@@ -136,6 +167,7 @@ textarea {
 .grimoire-panel h2,
 .grimoire-panel h3 {
   margin: 0;
+  font-family: var(--font-title);
   font-weight: normal;
 }
 
@@ -165,7 +197,11 @@ textarea {
   padding: var(--space-0) var(--space-2);
   background: var(--color-night-800);
   color: var(--color-mist);
+  border: 1px solid var(--color-button-border);
   border-radius: var(--radius-small);
+  font-family: var(--font-ui);
+  letter-spacing: 0.05em;
+  text-shadow: var(--glow-text);
   pointer-events: none;
   user-select: none;
   transition: opacity 150ms ease-out;
@@ -640,6 +676,7 @@ textarea {
 .menu-panel h2,
 .menu-panel h3 {
   margin: 0;
+  font-family: var(--font-title);
   font-weight: normal;
 }
 
@@ -699,6 +736,9 @@ textarea {
 .plain-hint {
   margin: 0 0 var(--space-1);
   color: var(--color-ink-muted);
+}
+.plain-page .kit-button {
+  color: var(--color-ink);
 }
 .plain-line,
 .plain-error {
@@ -819,8 +859,14 @@ textarea {
   color: var(--color-parchment);
 }
 /* Buttons on a page: ink words with a thin rule (default and `ink`), plain words (`quiet`), a wax disc (`seal`). */
+.page-surface .kit-button::before,
+.page-surface .kit-button::after {
+  content: none;
+}
 .page-surface .kit-button {
   padding: var(--space-0) var(--space-1);
+  font-family: var(--font-body);
+  letter-spacing: normal;
   background: none;
   color: var(--color-ink);
   border: 0;
@@ -878,4 +924,198 @@ textarea {
 .page-surface .kit-choice-option[aria-checked='true'] {
   background: var(--color-parchment-aged);
   border-bottom-color: var(--color-ink);
+}
+
+/* The title screen: a translucent radial veil, a strong vignette and two slow fog layers over the live scene.
+   Transform and opacity only; no blur, no backdrop filter. */
+
+.entrance {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 250;
+  cursor: var(--cursor-pointer);
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+}
+
+.entrance[data-leaving='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entrance-veil,
+.entrance-vignette,
+.entrance-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.entrance-veil {
+  background: radial-gradient(ellipse at center, var(--color-veil-center) 0%, var(--color-veil-mid) 55%, var(--color-veil-edge) 100%);
+  opacity: 0.74;
+}
+
+.entrance-vignette {
+  box-shadow: inset 0 0 26vmax 10vmax var(--color-veil-edge);
+  opacity: 0.95;
+}
+
+.entrance-fog {
+  inset: -25%;
+  will-change: transform, opacity;
+}
+
+.entrance-fog-a {
+  background: var(--fog-a);
+  opacity: 0.55;
+  animation: entrance-drift-right 70s ease-in-out infinite alternate;
+}
+
+.entrance-fog-b {
+  background: var(--fog-b);
+  opacity: 0.5;
+  animation: entrance-drift-left 90s ease-in-out infinite alternate;
+}
+
+@keyframes entrance-drift-right {
+  from {
+    transform: translate3d(-6%, 2%, 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(6%, -2%, 0);
+    opacity: 0.65;
+  }
+}
+
+@keyframes entrance-drift-left {
+  from {
+    transform: translate3d(6%, -3%, 0);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate3d(-6%, 3%, 0);
+    opacity: 0.38;
+  }
+}
+
+.entrance[data-still='true'] .entrance-fog,
+.entrance[data-still='true'] .entrance-bracket {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrance-fog,
+  .entrance-bracket {
+    animation: none;
+    transition: none;
+  }
+}
+
+.entrance-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+
+.entrance-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  word-spacing: 0.35em;
+  color: var(--color-entrance-title);
+  text-shadow: var(--glow-soft);
+}
+
+.entrance-subtitle {
+  margin: 0;
+  font-weight: normal;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--color-entrance-muted);
+  opacity: 0.7;
+}
+
+.entrance-enter,
+.entrance-enter:hover:not(:disabled) {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 18vh;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  outline: none;
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-entrance-title);
+  text-shadow: none;
+  transition: color 200ms ease-out;
+}
+
+.entrance-enter::before,
+.entrance-enter::after {
+  content: none;
+}
+
+.entrance-enter:hover:not(:disabled),
+.entrance-enter:focus-visible {
+  color: var(--color-mist);
+}
+
+.entrance-enter:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.entrance-bracket {
+  display: inline-block;
+  font-weight: normal;
+  color: var(--color-entrance-muted);
+  transform: scale(0.8, 1.4);
+  transition: transform 220ms ease-out;
+}
+
+.entrance-bracket-open {
+  margin-right: 1em;
+}
+
+.entrance-bracket-close {
+  margin-left: 1em;
+}
+
+.entrance-enter:hover .entrance-bracket-open,
+.entrance-enter:focus-visible .entrance-bracket-open {
+  transform: translateX(-6px) scale(0.8, 1.4);
+}
+
+.entrance-enter:hover .entrance-bracket-close,
+.entrance-enter:focus-visible .entrance-bracket-close {
+  transform: translateX(6px) scale(0.8, 1.4);
+}
+
+.entrance-hint {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  color: var(--color-entrance-dim);
 }

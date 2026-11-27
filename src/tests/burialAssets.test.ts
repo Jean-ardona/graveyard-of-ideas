@@ -39,13 +39,13 @@ function materialsOf(root: THREE.Object3D): THREE.Material[] {
 }
 
 describe('burial glow color', () => {
-  it('is the revealGlow token, pale blue-white, never amber and never mist', () => {
-    expect(TOKENS.color.revealGlow).toBe('#e4eeff');
+  it('is the revealGlow token, pale teal-white, never amber and never mist', () => {
+    expect(TOKENS.color.revealGlow).toBe('#e0f2f4');
     expect(BURIAL_GLOW_COLOR).toBe(TOKENS.color.revealGlow);
     expect(BURIAL_GLOW_COLOR).not.toBe(TOKENS.color.mist);
     expect(isAmberHue(BURIAL_GLOW_COLOR)).toBe(false);
     const hue = hueOf(BURIAL_GLOW_COLOR);
-    expect(hue).toBeGreaterThanOrEqual(200);
+    expect(hue).toBeGreaterThanOrEqual(160);
     expect(hue).toBeLessThanOrEqual(250);
     const [r, g, b] = hexToRgb(BURIAL_GLOW_COLOR);
     expect(b).toBeGreaterThanOrEqual(r);

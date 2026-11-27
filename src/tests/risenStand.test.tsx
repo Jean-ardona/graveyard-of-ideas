@@ -85,7 +85,7 @@ describe('the stand of the risen', () => {
     expect(getColliders()).toContain(RISEN_STAND_COLLIDER);
     const item = getInteractables().find((candidate) => candidate.id === RISEN_STAND_ID);
     expect(item?.label).toBe(COPY.risen.promptLabel);
-    expect(`${COPY.prompts.key}${item?.label}`.replace('—', '-')).toBe(COPY.risen.prompt);
+    expect(`${COPY.prompts.key}${item?.label}`).toBe(COPY.risen.prompt.replace('E - ', COPY.prompts.key));
     remove();
     expect(getColliders()).toHaveLength(COLLIDERS.length);
     expect(getInteractables().some((candidate) => candidate.id === RISEN_STAND_ID)).toBe(false);

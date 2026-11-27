@@ -21,7 +21,7 @@ describe('themeCss', () => {
 
   it('round trips the real token map', () => {
     const map = tokenMap();
-    expect(map['color-night-900']).toBe('#0b1020');
+    expect(map['color-night-900']).toBe('#0a1519');
     expect(parseCssVars(tokensToCssVars(map))).toEqual(map);
   });
 

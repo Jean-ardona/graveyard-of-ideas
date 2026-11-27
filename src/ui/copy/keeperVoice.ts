@@ -74,9 +74,17 @@ export const COPY = {
     imported: 'The graveyard was replaced by the file.',
   },
   prompts: {
-    key: 'E — ',
+    key: '[ E ] ',
     resume: 'Click to resume',
     enterHut: "Enter the keeper's hut",
+  },
+  entrance: {
+    title: 'Graveyard of Ideas',
+    subtitle: 'Where unfinished projects rest.',
+    enter: 'Enter',
+    bracketOpen: '[',
+    bracketClose: ']',
+    hint: 'mouse look · wasd move · esc release',
   },
   grimoire: {
     back: 'Back to the list',

@@ -31,7 +31,7 @@ describe('lectern in the world', () => {
     expect(getColliders()).toContain(LECTERN_COLLIDER);
     const item = getInteractables().find((candidate) => candidate.id === LECTERN_ID);
     expect(item?.label).toBe(COPY.ritual.promptLabel);
-    expect(`${COPY.prompts.key}${item?.label}`.replace('—', '-')).toBe(COPY.ritual.prompt);
+    expect(`${COPY.prompts.key}${item?.label}`).toBe(COPY.ritual.prompt.replace('E - ', COPY.prompts.key));
     remove();
     expect(getColliders()).toHaveLength(COLLIDERS.length);
     expect(getInteractables().some((candidate) => candidate.id === LECTERN_ID)).toBe(false);

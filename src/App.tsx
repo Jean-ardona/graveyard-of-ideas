@@ -38,6 +38,8 @@ import GameMenu from './ui/menu/GameMenu';
 import { useMenuKeys } from './ui/menu/useMenuKeys';
 import { PlainBoundary, PlainMode } from './ui/plain';
 import { SummonLayer } from './ui/summon';
+import EntranceScreen from './ui/entrance/EntranceScreen';
+import { enterGraveyard, finishLeaving, holdsWorld, initialEntrance } from './ui/entrance/entranceState';
 
 /** Returns true if the browser can create a WebGL context. */
 function isWebGLAvailable(): boolean {
@@ -72,8 +74,10 @@ export default function App() {
   const risenOpen = useRisenPhase() !== 'closed';
   const menuOpen = useMenuOpen();
   const [plainOpen, setPlainOpen] = useState(false);
+  const [entrance, setEntrance] = useState(initialEntrance);
+  const titleHeld = holdsWorld(entrance);
   const busy = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen || plainOpen;
-  const inputLocked = busy || menuOpen;
+  const inputLocked = busy || menuOpen || titleHeld;
   const frozen = useSceneFrozen();
 
   useEffect(() => attachRitualSession(), []);
@@ -91,7 +95,11 @@ export default function App() {
 
   useReadingInput();
   useDemoProjectsKey();
-  useMenuKeys(webglOk && !plainOpen);
+  useMenuKeys(webglOk && !plainOpen && !titleHeld);
+
+  const osReducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const enterWorld = useCallback(() => setEntrance((phase) => enterGraveyard(phase, reducedMotion || osReducedMotion)), [reducedMotion, osReducedMotion]);
+  const leaveEntrance = useCallback(() => setEntrance(finishLeaving), []);
 
   const cycleQuality = useCallback(() => {
     appStore.getState().setQuality(nextQuality(appStore.getState().data.prefs.quality));
@@ -173,13 +181,14 @@ export default function App() {
         <QualityNotice message={ritualNotice ?? notice} />
         <PointerHud />
         <InteractionPrompt inputLocked={inputLocked} />
-        <ControlsHint />
+        {titleHeld ? null : <ControlsHint />}
         <BookReader />
         <RitualOverlay />
         <RisenBook />
         <SummonLayer />
-        <GameMenu available={!busy} onPlain={openPlain} />
+        <GameMenu available={!busy && !titleHeld} onPlain={openPlain} />
         {plainOpen ? <PlainMode onBack={closePlain} /> : null}
+        <EntranceScreen phase={entrance} reducedMotion={reducedMotion || osReducedMotion} onEnter={enterWorld} onGone={leaveEntrance} />
       </div>
     </PlainBoundary>
   );

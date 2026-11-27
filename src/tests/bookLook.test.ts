@@ -80,9 +80,9 @@ describe('cover border texture', () => {
     expect(size).toBeLessThanOrEqual(128);
     expect(pixels).toHaveLength(size * size * 4);
     const at = (x: number, y: number) => Array.from(pixels.slice((y * size + x) * 4, (y * size + x) * 4 + 4));
-    expect(at(0, 0)).toEqual([0x2d, 0x3f, 0x63, 255]);
-    expect(at(size / 2, BOOK_LOOK.borderInset)).toEqual([0x5f, 0x72, 0x98, 255]);
-    expect(at(size / 2, size / 2)).toEqual([0x2d, 0x3f, 0x63, 255]);
+    expect(at(0, 0)).toEqual([0x2b, 0x4a, 0x52, 255]);
+    expect(at(size / 2, BOOK_LOOK.borderInset)).toEqual([0x5f, 0x88, 0x90, 255]);
+    expect(at(size / 2, size / 2)).toEqual([0x2b, 0x4a, 0x52, 255]);
   });
 
   it('builds an sRGB data texture', () => {

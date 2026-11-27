@@ -9,8 +9,8 @@ import { COLORS } from '../world/config';
  */
 
 export const BOOK_LOOK = {
-  /** Pale blue-gray band of the page edges; clearly lighter than the cover. */
-  pageEdge: '#b7c0cf',
+  /** Pale teal-gray band of the page edges; clearly lighter than the cover. */
+  pageEdge: '#b7c9cf',
   /**
    * Leaf paper, ink, muted ink, field and button colors: one source with the HTML skin
    * (`TOKENS.leaf`), re-exported here for the canvas pages and the overlay.
@@ -19,9 +19,9 @@ export const BOOK_LOOK = {
   /** Emissive strength of the blank leaf and of the textured front face alike, so both render the same paper. */
   leafGlowIntensity: 0.4,
   /** One-line border drawn on the front board. */
-  coverBorder: '#5f7298',
+  coverBorder: '#5f8890',
   /** Emissive tint of the page edges and the cover border. */
-  rim: '#7f90b0',
+  rim: '#7f9ea8',
   pageEdgeRimIntensity: 0.14,
   coverRimIntensity: 0.08,
   borderTextureSize: 128,
