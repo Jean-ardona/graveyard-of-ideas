@@ -70,6 +70,25 @@
         "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
         "timestamp": 1795728286597
       }
+    ],
+    "13.9 Checkpoint - Cinematic rework (lean, manual checks on the target machine)": [
+      {
+        "executionId": "90ba8d49-4160-4b11-9d70-222acbe57671",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795729735766
+      },
+      {
+        "executionId": "90ba8d49-4160-4b11-9d70-222acbe57671",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795730623123
+      }
+    ],
+    "13. Cinematic rework (specter particles, camera paths, burial camera, page summon)": [
+      {
+        "executionId": "90ba8d49-4160-4b11-9d70-222acbe57671",
+        "chatSessionId": "sess_75ec8dbd-75a2-48c0-8438-f5cb07d47adc",
+        "timestamp": 1795730624881
+      }
     ]
   }
 }

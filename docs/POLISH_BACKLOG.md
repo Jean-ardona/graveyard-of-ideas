@@ -17,7 +17,7 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 
 ## Cinematic rework (scheduled: task 13 of `graveyard-core`)
 
-**Decision.** The flat outline-image specter is replaced by one `THREE.Points` of near-black particles with a pale-blue rim (400 on Low, 800 on High). The camera follows the specter and returns to the player. The burial camera dollies to about 3 m in front of the new tomb. The reveal glow is pale blue-white. Ritual pages and the resurrection dialog use a page summon animation with motes. Spec: design.md "Specter as particles", "Camera paths", "Burial camera", "Page summon animation" (Properties 81 to 95); tasks 13.1 to 13.9. This reworks the specter part of 7.2 and the camera turn of 6.2.1 without unchecking them.
+**Decision.** The old flat specter image is replaced by one `THREE.Points` of soft near-black particles (1200 on Low, 1800 on Medium, 2500 on High). The camera follows the specter and returns to the player. The burial camera dollies to about 3 m in front of the new tomb. The reveal glow is pale blue-white. Ritual pages and the resurrection dialog use a page summon animation with rising moonlight streams (task 14.4). Spec: design.md "Specter as particles", "Camera paths", "Burial camera", "Page summon animation" (Properties 81 to 95); tasks 13.1 to 13.9. This reworks the specter part of 7.2 and the camera turn of 6.2.1 without unchecking them.
 
 **Left for later (not scheduled).**
 - The burial dolly crosses the hut walls (the ritual starts inside the hut). Fix only if it looks wrong on the target machine: a short cut or fade at the wall.
@@ -29,9 +29,9 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 
 ## Page identity (scheduled: task 14 of `graveyard-core`)
 
-**Decision.** Summoned pages (ritual pages, the resurrection dialog, the pages of the book of the risen) look like aged paper and a manuscript: one procedural paper texture shared with the 3D leaves, irregular seeded torn edges, a larger title with a drawn ornament and an ink rule, small-caps labels, the ritual page counter as a Roman numeral in the margin, a margin hint in the keeper's voice, an ink-line field with ink that dries, a wax-seal "Seal the tomb" control and quiet ink words for Back and Cancel. The glow motes of the page summon are replaced by 400 to 800 parchment shards on the one canvas, with the paper condensing through a grain mask. Spec: design.md "Page identity (task 14)" (Properties 102 to 107); tasks 14.1 and 14.2, after 8.1, 9.1 and 9.2 and before 11.4.
+**Decision.** Summoned pages (ritual pages, the resurrection dialog, the pages of the book of the risen) look like aged paper and a manuscript: one procedural paper texture shared with the 3D leaves, irregular seeded torn edges, a larger title with a drawn ornament and an ink rule, small-caps labels, the ritual page counter as a Roman numeral in the margin, a margin hint in the keeper's voice, an ink-line field with ink that dries, a wax-seal "Seal the tomb" control and quiet ink words for Back and Cancel. The page summon draws rising moonlight streams along the page edges on the one canvas (the parchment shards and the grain mask of 14.2 were replaced in 14.3 and 14.4). Spec: design.md "Page identity (task 14)" (Properties 102 to 107); tasks 14.1 and 14.2, after 8.1, 9.1 and 9.2 and before 11.4.
 
-**For review.** Ember sparks at the corners of the resurrection dialog are the one place where ember colors appear outside the resurrection sequence (design open item R6 and P3). If rejected, one file and one scan exception are removed.
+**Closed.** The ember sparks on the resurrection dialog were rejected and removed in task 14.3 (design open item R6); ember colors appear only in `src/cinematics` and the theme.
 
 **Left for later (not scheduled).**
 - A drop cap on page titles (it splits the heading text node; the ornament and rule are used instead).
@@ -39,7 +39,7 @@ Ideas considered and deliberately left out of the current scope. None of them bl
 - Per-page paper variants (one paper is shared on purpose; a second seed would cost a second canvas).
 - Skinning the menu, the plain mode and the entrance panel like a page (they are not summoned pages).
 - A bake of the page shadow into the paper margin, only if the `drop-shadow` filter is too slow on the target machine.
-- Rendering the shards with `Points` or WebGL, only if 400 `drawImage` calls per frame are too slow on a 2D canvas.
+- Rendering the streams with `Points` or WebGL, only if the `drawImage` calls per frame (up to 800 at Low) are too slow on a 2D canvas.
 - A press animation for the Ctrl+Enter seal shortcut (the animation plays on the control's own activation only).
 
 ## Real-book leaf faces
