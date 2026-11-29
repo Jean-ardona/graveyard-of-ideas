@@ -12,7 +12,7 @@ import Lectern from './Lectern';
 import Quill from './Quill';
 import RisenStand from './RisenStand';
 import { useDisposable } from './geometryUtils';
-import Mist from './Mist';
+import MistWisps from './atmosphere/MistWisps';
 import Moon from './Moon';
 import Paths from './Paths';
 import MoonPool from './MoonPool';
@@ -58,7 +58,7 @@ export default function NightScene({
         <Stars count={preset.starCount} />
         <DeadTrees count={preset.treeCount} />
         <StonesAndBushes stoneCount={preset.stoneCount} />
-        <Mist layers={preset.mistLayers} />
+        <MistWisps quality={quality} />
       </Fragment>
       <Moon />
       <GroundMesh />

@@ -43,7 +43,7 @@ describe('quality presets', () => {
     for (let i = 1; i < QUALITY_LEVELS.length; i++) {
       const light = QUALITY_PRESETS[QUALITY_LEVELS[i - 1]!];
       const heavy = QUALITY_PRESETS[QUALITY_LEVELS[i]!];
-      for (const key of ['starCount', 'mistLayers', 'treeCount', 'stoneCount', 'fogFar'] as const) {
+      for (const key of ['starCount', 'treeCount', 'stoneCount', 'fogFar'] as const) {
         expect(light[key]).toBeLessThanOrEqual(heavy[key]);
       }
     }

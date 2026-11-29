@@ -64,13 +64,14 @@ function sample(grid: Lattice, u: number, v: number): number {
 }
 
 /** Several octaves of noise, each with twice the cells of the last and half its weight. */
-interface Fractal {
+export interface Fractal {
   readonly octaves: readonly Lattice[];
   readonly weights: readonly number[];
   readonly total: number;
 }
 
-function fractal(cellsX: number, cellsY: number, octaves: number, random: () => number): Fractal {
+/** Tileable fractal noise with octaves octaves, starting at cellsX by cellsY cells. */
+export function fractal(cellsX: number, cellsY: number, octaves: number, random: () => number): Fractal {
   const grids: Lattice[] = [];
   const weights: number[] = [];
   let weight = 1;
@@ -84,8 +85,8 @@ function fractal(cellsX: number, cellsY: number, octaves: number, random: () => 
   return { octaves: grids, weights, total };
 }
 
-/** Fractal noise in [0, 1]. */
-function fbm(noise: Fractal, u: number, v: number): number {
+/** Fractal noise in [0, 1] at (u, v) in tile units. */
+export function fbm(noise: Fractal, u: number, v: number): number {
   let sum = 0;
   for (let octave = 0; octave < noise.octaves.length; octave += 1) {
     sum += sample(noise.octaves[octave] as Lattice, u, v) * (noise.weights[octave] as number);

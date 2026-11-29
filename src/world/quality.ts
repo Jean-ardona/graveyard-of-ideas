@@ -5,7 +5,6 @@ import type { QualityLevel } from '../domain';
 export interface QualityPreset {
   pixelRatioCap: number;
   starCount: number;
-  mistLayers: number;
   treeCount: number;
   stoneCount: number;
   /** Reserved for future embers and smoke. */
@@ -20,7 +19,6 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
   low: {
     pixelRatioCap: 1,
     starCount: 60,
-    mistLayers: 2,
     treeCount: 6,
     stoneCount: 12,
     particleBudget: 60,
@@ -30,7 +28,6 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
   medium: {
     pixelRatioCap: 1.25,
     starCount: 110,
-    mistLayers: 4,
     treeCount: 9,
     stoneCount: 20,
     particleBudget: 150,
@@ -40,7 +37,6 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
   high: {
     pixelRatioCap: 1.5,
     starCount: 150,
-    mistLayers: 5,
     treeCount: 12,
     stoneCount: 28,
     particleBudget: 300,
