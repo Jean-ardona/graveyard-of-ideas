@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { BOOK_REST_FOOTPRINT } from '../book';
 import { COLORS } from './config';
 import { mergeParts, placed } from './geometryUtils';
+import { attachSurface } from './surface/surfaceLoader';
+import { SURFACE_TILE, withWorldUvs } from './surface/surfaceTextures';
 import type { TombShape } from './tombLogic';
 
 /** Geometry and material shared by every tomb. Created once, disposed once. */
@@ -80,21 +82,22 @@ export interface TombAssets {
 }
 
 export function createTombAssets(): TombAssets {
+  const tile = SURFACE_TILE.stone;
   const bodies: Record<TombShape, THREE.BufferGeometry> = {
-    rounded: createBody('rounded'),
-    rectangular: createBody('rectangular'),
-    worn: createBody('worn'),
-    cross: createBody('cross'),
+    rounded: withWorldUvs(createBody('rounded'), tile),
+    rectangular: withWorldUvs(createBody('rectangular'), tile),
+    worn: withWorldUvs(createBody('worn'), tile),
+    cross: withWorldUvs(createBody('cross'), tile),
   };
-  const plinth = box(
+  const plinth = withWorldUvs(box(
     PLINTH.width,
     PLINTH.topY - PLINTH.bottomY,
     PLINTH.depth,
     0,
     (PLINTH.topY + PLINTH.bottomY) / 2,
     PLINTH.backZ + PLINTH.depth / 2,
-  );
-  const slab = box(SLAB_WIDTH, SLAB_HEIGHT, SLAB_DEPTH, 0, SLAB_CENTER_Y, BODY_DEPTH / 2 + SLAB_DEPTH / 2);
+  ), tile);
+  const slab = withWorldUvs(box(SLAB_WIDTH, SLAB_HEIGHT, SLAB_DEPTH, 0, SLAB_CENTER_Y, BODY_DEPTH / 2 + SLAB_DEPTH / 2), tile);
   const namePlane = placed(new THREE.PlaneGeometry(NAME_PLANE.width, NAME_PLANE.height), [
     0,
     NAME_PLANE.centerY,
@@ -102,6 +105,8 @@ export function createTombAssets(): TombAssets {
   ]);
   const stone = new THREE.MeshStandardMaterial({ color: COLORS.stone, flatShading: true, roughness: 1 });
   const slabStone = new THREE.MeshStandardMaterial({ color: COLORS.stoneDark, flatShading: true, roughness: 1 });
+  // Both stones share one texture: generated at once, the stone photo once it has loaded.
+  const detachStone = attachSurface('stone', [stone, slabStone]);
 
   return {
     bodies,
@@ -113,6 +118,7 @@ export function createTombAssets(): TombAssets {
     dispose() {
       Object.values(bodies).forEach((geometry) => geometry.dispose());
       [plinth, slab, namePlane, stone, slabStone].forEach((resource) => resource.dispose());
+      detachStone();
     },
   };
 }

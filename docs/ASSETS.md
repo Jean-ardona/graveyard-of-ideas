@@ -58,3 +58,31 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 | `thunder-2` | Longer rumble (7 s) | Thunder cue |
 | `whisper-1` | Breathy syllables (2.6 s) | Whisper cue, in turn with `whisper-2` (spectres, task 11.7) |
 | `whisper-2` | Breathy syllables (3.2 s) | Whisper cue |
+### Surface textures (generated in code)
+- Origin: original. The stone, soil, path, plank and shingle textures are generated in code from tileable value noise (`src/world/surface/surfacePixels.ts`), from fixed seeds, when the scene starts. No image file, no third-party material, no license to track.
+- Weight: nothing is downloaded. Five 256 by 256 textures, about 1.7 MB of GPU memory with mipmaps.
+### Photo textures (ambientCG, CC0)
+- Source: ambientCG, https://ambientcg.com. Every asset there is released under CC0 1.0 (public domain); no attribution is required, and the asset ids are listed here anyway.
+- Downloaded as the 1K-JPG version; only the Color and NormalGL maps are kept. The files are shipped unmodified. At load they are scaled to 512 by 512 and the colour maps are graded in code (`src/world/surface/surfaceGrade.ts`): their colour is reduced and their brightness set, so the scene keeps its teal palette. The normal maps are used at Medium and High only.
+- Date added: 2026-11-27.
+
+| Asset | Page | Used for | License |
+|---|---|---|---|
+| Grass001 | https://ambientcg.com/view?id=Grass001 | The ground, with all its green taken out and darkened to near-black earth | CC0 1.0 |
+| PavingStones148 | https://ambientcg.com/view?id=PavingStones148 | The paths | CC0 1.0 |
+| Planks014 | https://ambientcg.com/view?id=Planks014 | The walls of the keeper's hut | CC0 1.0 |
+| Asphalt031 | https://ambientcg.com/view?id=Asphalt031 | The tombs and the gate | CC0 1.0 |
+| Paper006 | https://ambientcg.com/view?id=Paper006 | In `public/textures/paper`, not used yet | CC0 1.0 |
+
+| File | Size |
+|---|---|
+| `textures/ground/Grass001_1K-JPG_Color.jpg` | 1,764,300 bytes |
+| `textures/ground/Grass001_1K-JPG_NormalGL.jpg` | 2,338,245 bytes |
+| `textures/paper/Paper006_1K-JPG_Color.jpg` | 1,244,037 bytes |
+| `textures/paper/Paper006_1K-JPG_NormalGL.jpg` | 424,627 bytes |
+| `textures/path/PavingStones148_1K-JPG_Color.jpg` | 1,416,006 bytes |
+| `textures/path/PavingStones148_1K-JPG_NormalGL.jpg` | 1,976,750 bytes |
+| `textures/planks/Planks014_1K-JPG_Color.jpg` | 1,383,788 bytes |
+| `textures/planks/Planks014_1K-JPG_NormalGL.jpg` | 2,237,419 bytes |
+| `textures/stone/Asphalt031_1K-JPG_Color.jpg` | 855,584 bytes |
+| `textures/stone/Asphalt031_1K-JPG_NormalGL.jpg` | 2,010,745 bytes |

@@ -5,6 +5,8 @@ import { COPY } from '../ui/copy';
 import { COLORS, HUT_POSITION } from './config';
 import { createGlowTexture } from './glowTexture';
 import { useDisposable } from './geometryUtils';
+import { SURFACE_TILE, withWorldUvs } from './surface/surfaceTextures';
+import { useSurfaceMaterial } from './surface/useSurfaceMaterial';
 import { terrainHeight } from './terrain';
 
 const WIDTH = 5;
@@ -15,12 +17,28 @@ const DOOR_X = -0.9;
 const DOOR_HEIGHT = 1.0;
 const DOOR_REACH = 2.6;
 const ENTER_ACTION = 'enter-hut';
+const ROOF_RADIUS = 4.3;
+const ROOF_HEIGHT = 1.8;
+
+/** The walls, with world texture coordinates so the planks stand upright at their real size. */
+function createWallsGeometry(): THREE.BufferGeometry {
+  return withWorldUvs(new THREE.BoxGeometry(WIDTH, HEIGHT, DEPTH), SURFACE_TILE.planks);
+}
+
+/** The four-sided roof, mapped so the shingle rows run along the eaves. */
+function createRoofGeometry(): THREE.BufferGeometry {
+  return withWorldUvs(new THREE.ConeGeometry(ROOF_RADIUS, ROOF_HEIGHT, 4), SURFACE_TILE.shingles, 'roof');
+}
 
 /** Keeper's hut. Faces +z, toward the gate. The interior comes later. */
 export default function Hut() {
   const y = terrainHeight(HUT_POSITION.x, HUT_POSITION.z);
   const front = DEPTH / 2 + 0.03;
   const glow = useDisposable(createGlowTexture);
+  const walls = useDisposable(createWallsGeometry);
+  const roof = useDisposable(createRoofGeometry);
+  const wallMaterial = useSurfaceMaterial('planks', { color: COLORS.hutWall, flatShading: true, roughness: 1 });
+  const roofMaterial = useSurfaceMaterial('shingles', { color: COLORS.hutRoof, flatShading: true, roughness: 1 });
 
   useEffect(() => {
     const removeDoor = registerInteractable({
@@ -43,14 +61,8 @@ export default function Hut() {
 
   return (
     <group position={[HUT_POSITION.x, y, HUT_POSITION.z]}>
-      <mesh position={[0, HEIGHT / 2, 0]}>
-        <boxGeometry args={[WIDTH, HEIGHT, DEPTH]} />
-        <meshStandardMaterial color={COLORS.hutWall} flatShading roughness={1} />
-      </mesh>
-      <mesh position={[0, HEIGHT + 0.9, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[4.3, 1.8, 4]} />
-        <meshStandardMaterial color={COLORS.hutRoof} flatShading roughness={1} />
-      </mesh>
+      <mesh position={[0, HEIGHT / 2, 0]} geometry={walls} material={wallMaterial} />
+      <mesh position={[0, HEIGHT + ROOF_HEIGHT / 2, 0]} rotation={[0, Math.PI / 4, 0]} geometry={roof} material={roofMaterial} />
       <mesh position={[-0.9, 0.9, front]}>
         <boxGeometry args={[1, 1.8, 0.08]} />
         <meshStandardMaterial color={COLORS.ironDark} roughness={1} />

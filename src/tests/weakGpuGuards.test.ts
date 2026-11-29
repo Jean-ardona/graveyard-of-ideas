@@ -11,6 +11,7 @@ const SOURCES = import.meta.glob<string>(
     '../world/atmosphere/**/*.{ts,tsx}',
     '../cinematics/entrance/**/*.{ts,tsx}',
     '../cinematics/intro/**/*.{ts,tsx}',
+    '../world/surface/**/*.{ts,tsx}',
     '../ui/audio/**/*.{ts,tsx}',
     '../interaction/scareDirector.ts',
     '../ui/page/**/*.{ts,tsx}',
@@ -34,7 +35,7 @@ function withoutComments(source: string): string {
 
 /** Modules that talk to the browser or the GPU. Everything else that is a `.ts` file must stay pure. */
 function isAdapter(file: string): boolean {
-  return file.endsWith('.tsx') || /\/ui\/audio\/(audioContext|audioEngine|ambientEngine|gameSounds)\.ts$/.test(file) || /\/ui\/page\/paperTexture\.ts$/.test(file) || /\/cinematics\/intro\/(introRun|guardianOrb|introVoice)\.ts$/.test(file) || /\/ui\/summon\/(summonController|magicSprites)\.ts$/.test(file);
+  return file.endsWith('.tsx') || /\/ui\/audio\/(audioContext|audioEngine|ambientEngine|gameSounds)\.ts$/.test(file) || /\/ui\/page\/paperTexture\.ts$/.test(file) || /\/cinematics\/intro\/(introRun|guardianOrb|introVoice)\.ts$/.test(file) || /\/world\/surface\/(surfaceTextures|surfaceLoader|useSurfaceMaterial)\.ts$/.test(file) || /\/ui\/summon\/(summonController|magicSprites)\.ts$/.test(file);
 }
 
 /** Allocations written inside the callback of `useFrame` and other frame callbacks. */

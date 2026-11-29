@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { COLORS, PATHS } from './config';
 import { useDisposable } from './geometryUtils';
 import { samplePath } from './layout';
+import { SURFACE_TILE, withWorldUvs } from './surface/surfaceTextures';
+import { useSurfaceMaterial } from './surface/useSurfaceMaterial';
 import { terrainHeight } from './terrain';
 
 const LIFT = 0.07;
@@ -40,18 +42,15 @@ function createPathsGeometry(): THREE.BufferGeometry {
 }
 
 export default function Paths() {
-  const geometry = useDisposable(createPathsGeometry);
-  return (
-    <mesh geometry={geometry}>
-      <meshStandardMaterial
-        color={COLORS.path}
-        flatShading
-        roughness={1}
-        side={THREE.DoubleSide}
-        polygonOffset
-        polygonOffsetFactor={-2}
-        polygonOffsetUnits={-2}
-      />
-    </mesh>
-  );
+  const geometry = useDisposable(() => withWorldUvs(createPathsGeometry(), SURFACE_TILE.path));
+  const material = useSurfaceMaterial('path', {
+    color: COLORS.path,
+    flatShading: true,
+    roughness: 1,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  return <mesh geometry={geometry} material={material} />;
 }

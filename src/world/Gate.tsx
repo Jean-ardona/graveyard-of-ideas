@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { COLORS, GATE_POSITION } from './config';
 import { mergeParts, placed, useDisposable } from './geometryUtils';
+import { SURFACE_TILE, withWorldUvs } from './surface/surfaceTextures';
+import { useSurfaceMaterial } from './surface/useSurfaceMaterial';
 import { terrainHeight } from './terrain';
 
 const PILLAR_X = 4.5;
@@ -23,7 +25,7 @@ function createStoneGeometry(): THREE.BufferGeometry {
     parts.push(placed(new THREE.BoxGeometry(0.8, 0.25, 0.8), [x, PILLAR_HEIGHT + 0.62, 0]));
     parts.push(placed(new THREE.BoxGeometry(6.5, 1.2, 0.6), [side * (PILLAR_X + 4), 0.6, 0]));
   }
-  return mergeParts(parts);
+  return withWorldUvs(mergeParts(parts), SURFACE_TILE.stone);
 }
 
 /** Half-round iron arch, a crossbar and short bars joining them. */
@@ -44,12 +46,11 @@ function createIronGeometry(): THREE.BufferGeometry {
 export default function Gate() {
   const stone = useDisposable(createStoneGeometry);
   const iron = useDisposable(createIronGeometry);
+  const stoneMaterial = useSurfaceMaterial('stone', { color: COLORS.stone, flatShading: true, roughness: 1 });
   const y = terrainHeight(GATE_POSITION.x, GATE_POSITION.z);
   return (
     <group position={[GATE_POSITION.x, y, GATE_POSITION.z]}>
-      <mesh geometry={stone}>
-        <meshStandardMaterial color={COLORS.stone} flatShading roughness={1} />
-      </mesh>
+      <mesh geometry={stone} material={stoneMaterial} />
       <mesh geometry={iron}>
         <meshStandardMaterial color={COLORS.ironDark} roughness={0.8} metalness={0.3} />
       </mesh>
