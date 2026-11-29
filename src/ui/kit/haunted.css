@@ -1174,3 +1174,12 @@ textarea {
 .intro-message p {
   margin: 0;
 }
+
+/* The always-visible mute button, in the bottom right corner. */
+
+.mute-button {
+  position: fixed;
+  bottom: var(--space-1);
+  right: var(--space-1);
+  z-index: 100;
+}

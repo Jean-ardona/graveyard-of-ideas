@@ -43,6 +43,7 @@ import { useMenuKeys } from './ui/menu/useMenuKeys';
 import { PlainBoundary, PlainMode } from './ui/plain';
 import { SummonLayer } from './ui/summon';
 import IntroOverlay from './ui/intro/IntroOverlay';
+import MuteButton from './ui/audio/MuteButton';
 import EntranceScreen from './ui/entrance/EntranceScreen';
 import { enterGraveyard, finishLeaving, holdsWorld, initialEntrance } from './ui/entrance/entranceState';
 
@@ -204,6 +205,7 @@ export default function App() {
         <RisenBook />
         <SummonLayer />
         <IntroOverlay />
+        {titleHeld || introActive ? null : <MuteButton />}
         <GameMenu available={!busy && !titleHeld} onPlain={openPlain} />
         {plainOpen ? <PlainMode onBack={closePlain} /> : null}
         <EntranceScreen phase={entrance} reducedMotion={reducedMotion || osReducedMotion} onEnter={enterWorld} onGone={leaveEntrance} />

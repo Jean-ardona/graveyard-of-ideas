@@ -99,6 +99,12 @@ export const COPY = {
     message: 'Welcome. Walk with WASD and look with the mouse. Press E when a prompt appears, and M for the menu.',
     continue: 'Continue',
   },
+  audio: {
+    mute: 'Mute',
+    unmute: 'Unmute',
+    muteLabel: 'Mute sound',
+    unmuteLabel: 'Unmute sound',
+  },
   grimoire: {
     back: 'Back to the list',
     resting: 'Resting',

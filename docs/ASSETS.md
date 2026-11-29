@@ -42,3 +42,19 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 - License and terms: <résumé de ce que dit ElevenLabs pour ton plan>, terms checked on <date>: https://elevenlabs.io/terms
 - Attribution: "Voice generated with ElevenLabs" (credits screen/README)
 - Used for: guardian intro cinematic, subtitled
+
+### Ambient sounds (generated in code)
+- Origin: original. Every ambient sound is generated in code from filtered noise and envelopes (`src/ui/audio/soundSynthesis.ts`), from a fixed seed, when it is first needed. There is no sound file, no third-party material and no license to track.
+- Weight: nothing is downloaded; the samples live in memory (about 3 MB in total once built, at 48 kHz).
+- Starts silent: nothing is created or played before the first click on the title screen. The mute (menu, intro screen and the corner button) silences all of it.
+- Replacing one: set `file` on its entry in `src/ui/audio/audioCatalog.ts` to a URL under `/audio/` and add the file to `public/audio/` with a row below (file, source tool, date, terms). A file that is missing or cannot be decoded falls back to the generated sound, silently. The total of recorded ambient files must stay within 1.5 MB.
+
+| Sound id | What it is | Played when |
+|---|---|---|
+| `wind` | Low rumble and mid hush, seamless 10 second loop | From the first click, for good; its strength is set by `setWindStrength` |
+| `pageTurn` | Short soft rustle (0.5 s) | A page of an open book starts to turn |
+| `emberCrackle` | Sparse pops that fade in and out (4.3 s) | The resurrection runs; stopped at once if it is skipped |
+| `thunder-1` | Crack and rolling rumble (5.5 s) | Thunder cue, in turn with `thunder-2` (lightning, task 11.8) |
+| `thunder-2` | Longer rumble (7 s) | Thunder cue |
+| `whisper-1` | Breathy syllables (2.6 s) | Whisper cue, in turn with `whisper-2` (spectres, task 11.7) |
+| `whisper-2` | Breathy syllables (3.2 s) | Whisper cue |

@@ -1,5 +1,6 @@
 import { appStore, useAppStore } from '../../store/appStore';
 import { getAudioContext } from './audioContext';
+import { masterLevel } from './audioMix';
 
 /**
  * The small, shared core of the sound: one master gain on the audio context that every sound routes
@@ -7,6 +8,9 @@ import { getAudioContext } from './audioContext';
  * and travels with an export. It only changes the loudness: a muted sound still plays, so timings never
  * depend on it. Later sound (music, ambience, effects) plugs into `getMasterGain` and `routeElement`.
  */
+
+/** Time constant of the mute ramp in seconds: the gain is settled in about 0.1 s, with no click. */
+const MUTE_RAMP = 0.03;
 
 let master: GainNode | null = null;
 let unsubscribe: (() => void) | null = null;
@@ -21,7 +25,7 @@ export function isMuted(): boolean {
 /** Saves the mute and applies it at once to everything playing. */
 export function setMuted(muted: boolean): void {
   appStore.getState().setMuted(muted);
-  applyMute();
+  applyMute(true);
 }
 
 /** Whether sound is muted, for components. */
@@ -29,9 +33,15 @@ export function useMuted(): boolean {
   return useAppStore((state) => state.data.prefs.muted);
 }
 
-function applyMute(): void {
+/** Applies the saved mute to the master gain (with a short ramp when `ramp` is set) and to elements that play on their own. */
+function applyMute(ramp: boolean): void {
   const muted = isMuted();
-  if (master !== null) master.gain.value = muted ? 0 : 1;
+  if (master !== null) {
+    const level = masterLevel(muted);
+    const context = getAudioContext();
+    if (ramp && context !== null && typeof master.gain.setTargetAtTime === 'function') master.gain.setTargetAtTime(level, context.currentTime, MUTE_RAMP);
+    else master.gain.value = level;
+  }
   unrouted.forEach((element) => {
     element.muted = muted;
   });
@@ -52,8 +62,8 @@ export function getMasterGain(): GainNode | null {
     master = null;
     return null;
   }
-  applyMute();
-  unsubscribe = appStore.subscribe(applyMute);
+  applyMute(false);
+  unsubscribe = appStore.subscribe(() => applyMute(true));
   return master;
 }
 

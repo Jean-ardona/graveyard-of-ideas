@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { requestPointer } from '../../interaction/pointerLock';
-import { resumeAudio } from '../audio/audioContext';
+import { startAmbient } from '../audio/ambientEngine';
 import { COPY } from '../copy';
 import { Button } from '../kit';
 import { fadeMs, isEnterKey, type EntrancePhase } from './entranceState';
@@ -22,7 +22,7 @@ export default function EntranceScreen({ phase, reducedMotion, onEnter, onGone }
   const enter = (): void => {
     if (phase !== 'title') return;
     requestPointer();
-    resumeAudio();
+    startAmbient();
     onEnter();
   };
 
@@ -34,7 +34,7 @@ export default function EntranceScreen({ phase, reducedMotion, onEnter, onGone }
       if (event.target instanceof HTMLElement && event.target.closest('button') !== null) return;
       event.preventDefault();
       requestPointer();
-      resumeAudio();
+      startAmbient();
       onEnter();
     };
     window.addEventListener('keydown', onKeyDown);
