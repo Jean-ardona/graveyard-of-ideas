@@ -39,7 +39,7 @@ beforeEach(() => {
         lineTo: vi.fn(),
         closePath: vi.fn(),
         stroke: vi.fn(),
-      }) as unknown as CanvasRenderingContext2D,
+      }) as never,
   );
   controller = createSummonController();
 });

@@ -149,7 +149,7 @@ describe('putting a photo on materials', () => {
       const data = { data: grassPhoto(SURFACE_FILE_SIZE * SURFACE_FILE_SIZE), width: SURFACE_FILE_SIZE, height: SURFACE_FILE_SIZE };
       const context = { drawImage: vi.fn(), getImageData: vi.fn(() => data), putImageData: vi.fn() };
       contexts.push(context);
-      return context as unknown as CanvasRenderingContext2D;
+      return context as never;
     });
   });
 

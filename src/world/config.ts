@@ -50,6 +50,8 @@ export const COLORS = {
   mist: '#7fa8b0',
   /** The pale mist that rises from the ground in the distance (see tmosphere/groundFog.ts). */
   groundMist: '#5a7f86',
+  /** Old bone, pale and a little grimy under the moon. */
+  bone: '#9aa8a5',
   windowGlow: '#b0e0e0',
   moonPool: '#9dc8d0',
   star: '#e0f2f4',

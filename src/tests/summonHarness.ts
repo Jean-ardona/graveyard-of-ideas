@@ -75,7 +75,7 @@ export function installFrameClock(): FrameClock {
   const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now);
   const contextSpy = vi
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
-    .mockImplementation(() => context as unknown as CanvasRenderingContext2D);
+    .mockImplementation(() => context as never);
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback): number => {
     requests += 1;
     nextId += 1;

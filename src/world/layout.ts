@@ -45,7 +45,8 @@ function distance(ax: number, az: number, bx: number, bz: number): number {
   return Math.hypot(ax - bx, az - bz);
 }
 
-function distanceToPaths(x: number, z: number): number {
+/** Distance from (x, z) to the nearest point of a path's centre line (sampled every half metre or so). */
+export function distanceToPaths(x: number, z: number): number {
   let best = Infinity;
   for (const samples of SAMPLED_PATHS) {
     for (const p of samples) best = Math.min(best, distance(x, z, p.x, p.z));

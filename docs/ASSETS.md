@@ -86,3 +86,14 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 | `textures/planks/Planks014_1K-JPG_NormalGL.jpg` | 2,237,419 bytes |
 | `textures/stone/Asphalt031_1K-JPG_Color.jpg` | 855,584 bytes |
 | `textures/stone/Asphalt031_1K-JPG_NormalGL.jpg` | 2,010,745 bytes |
+
+### Bones model (Fab, CC BY 4.0)
+- Source: a human skeleton model from Fab, https://www.fab.com (source file `sm_human_skeleton.fbx`, as converted by Fab to glTF). Page: https://www.fab.com/listings/b3b80a03-58b6-4125-b1ef-0b8508f12ed6. Author: Salt Lake Manor.
+- License: Creative Commons Attribution (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), as stated on the Fab listing. Attribution is required, and is given here and in the README credits.
+- Changes made (as CC BY asks): only four parts are kept (the skull with its jaw, the rib cage, the pelvis and one femur); the texture coordinates are removed (the model has no texture); every mesh is simplified to about 1 percent of its triangles (1,513,308 to 8,588) with meshoptimizer, by `scripts/reduce-skeleton.mjs`. In the game each part is recoloured to the palette, laid on the ground, partly buried and repeated.
+- The unreduced source (`scene.gltf` and `scene.bin`, 57 MB) is not shipped: it was moved out of the repository, to `GRAVEHARD-source-assets/fab-human-skeleton` next to it.
+- Date added: 2026-11-28.
+
+| File | Size | Triangles |
+|---|---|---|
+| `models/bones.glb` | 206,480 bytes | 8,588 (skull 3,440, rib cage 2,322, pelvis 2,158, femur 668) |
