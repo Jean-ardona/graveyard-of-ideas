@@ -461,7 +461,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - All earlier tests pass; `tsc` strict has no errors.
     - _Requirements: 12.2, 13.3_
 
-  - [ ] 11.7 D3. Distant spectres (after 11.6)
+  - [x] 11.7 D3. Distant spectres (after 11.6)
     - Scope: pure `src/world/atmosphere/spectres.ts` (`spectrePath`, `spectreOpacity`, constants `SPECTRE_NEAR` 3 m, `SPECTRE_FAR` 7 m, `SPECTRE_MAX_OPACITY` 0.35, `SPECTRE_MAX_SPEED`, `WHISPER_COOLDOWN`) and `SpectreDrift.tsx` (3 to 5 translucent sprites, one shared canvas-generated texture, one `SpriteMaterial` each, depth write off). Paths loop through the fixed slot anchors, so they do not depend on how many projects rest. A spectre fades out before it gets close; it never approaches the player and never interacts. A whisper cue may be queued when one becomes visible, at most once per `WHISPER_COOLDOWN`. Add the step to `AtmosphereDriver`. Not the resurrection specter of 7.2.
     - Files: new `src/world/atmosphere/spectres.ts`, `SpectreDrift.tsx`; `AtmosphereDriver.tsx`; tests `src/tests/spectres.test.ts`, `spectreDrift.test.tsx`.
     - Requirements: 12.3, 13.2, 13.3
@@ -475,7 +475,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - All earlier tests pass; `tsc` strict has no errors.
     - _Requirements: 12.3, 13.2, 13.3_
 
-  - [ ] 11.8 D4. Lightning (after 11.7; existing light only, low flash rate)
+  - [x] 11.8 D4. Lightning (after 11.7; existing light only, low flash rate)
     - Scope: calm mode and reduced animations disable every flash. Pure `src/world/atmosphere/lightning.ts` (`createLightning`, `stepLightning`, `lightningMultiplier`, `thunderDelaySeconds`, `thunderGain`; constants `MIN_INTERVAL` 25 s, typical gap 25 to 70 s, `MAX_BOOST` 0.6, rise 0.06 s, fall 0.45 s, `FLASH_SECONDS`) and `LightningDriver.tsx`. No new light and no post-processing: the driver multiplies the intensity of the existing moon and ambient lights and writes the exact base value back when the flash ends. One smooth pulse per event, no double flicker. `allowed` is `comfort.flashes && uiMode === 'exploring'`; nothing is scheduled in `entrance`, `reading` or during any sequence, and a flash in progress ends with multiplier exactly 1 when `allowed` becomes false. A thunder cue is queued with the delay from the strike distance.
     - Files: new `src/world/atmosphere/lightning.ts`, `LightningDriver.tsx`; `AtmosphereDriver.tsx`; tests `src/tests/lightning.test.ts`, `lightningDriver.test.tsx`.
     - Requirements: 12.4, 13.1, 13.3
@@ -502,7 +502,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - All earlier tests pass; `tsc` strict has no errors.
     - _Requirements: 12.5, 13.3_
 
-  - [ ] 11.10 D6. Camera shake scare director (after 11.9; last atmosphere step)
+  - [x] 11.10 D6. Camera shake scare director (after 11.9; last atmosphere step)
     - Scope: never while a book is open, with a cooldown; calm mode and reduced animations disable every shake. Pure `src/interaction/scareDirector.ts` (`createScareState`, `stepScare`, `shakeEnvelope`; constants: duration 2 to 3 s, `COOLDOWN` 45 s, eligible after 10 to 30 s of walking, peak 0.012 rad, at most 3 Hz, ramps 0.4 s) and `ShakeApplier.tsx`. The director never owns the camera: it writes a pitch and roll offset that `PlayerController` adds after writing yaw and pitch from the look state (assignment, not accumulation; `applyLook` never sees the offset). All of these must hold on every step or the moment ends in that step with an offset of exactly zero: UI mode `exploring`, book phase `closed`, no sequence or cinematic running, `comfort.shakes`. A moment starts only while walking and ramps out in 0.4 s if the player stops. It may queue a whisper cue.
     - Files: new `src/interaction/scareDirector.ts`, `ShakeApplier.tsx`; `src/interaction/PlayerController.tsx`, `AtmosphereDriver.tsx` or the interaction root (mount); tests `src/tests/scareDirector.test.ts`, `player.test.ts` (offset applied by assignment).
     - Requirements: 12.6, 13.1, 13.3
@@ -516,7 +516,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - All earlier tests pass; `tsc` strict has no errors.
     - _Requirements: 12.6, 13.1, 13.3_
 
-  - [ ] 11.11 Checkpoint - Haunted experience layer
+  - [x] 11.11 Checkpoint - Haunted experience layer
     - Ensure all tests pass, ask the user if questions arise.
     - Check that `docs/KIRO_LOG.md` has a Low-quality measurement row for each of 11.4 to 11.10 and that `docs/KIRO_PLAYBOOK.md` lists P56 to P76.
 

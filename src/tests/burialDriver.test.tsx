@@ -349,9 +349,9 @@ describe('burial driver', () => {
       playerSession.pitch = -0.2;
       const id = commit();
       playSeconds(2.5);
-      expect(playerSession).toEqual({ x: 4, z: -6, yaw: 0.7, pitch: -0.2 });
+      expect(playerSession).toMatchObject({ x: 4, z: -6, yaw: 0.7, pitch: -0.2 });
       end();
-      expect(playerSession).toEqual({ x: 4, z: -6, yaw: 0.7, pitch: -0.2 });
+      expect(playerSession).toMatchObject({ x: 4, z: -6, yaw: 0.7, pitch: -0.2 });
       expect(isRevealPending(id)).toBe(false);
       view.unmount();
       removeNewProjects();

@@ -31,6 +31,8 @@ export const CLEARING = { minX: -14, maxX: 14, minZ: 13.5, maxZ: 22.5 } as const
 /** Direction from the origin toward the moon; the moonlight shares it. */
 export const MOON_DIRECTION = { x: -0.35, y: 0.5, z: -0.8 } as const;
 export const MOON_DISTANCE = 100;
+/** Resting intensity of the ambient light and of the moonlight. Lightning multiplies these and writes them back exactly. */
+export const LIGHT_BASE = { ambient: 0.9, moon: 1 } as const;
 
 export const COLORS = {
   sky: '#15292f',

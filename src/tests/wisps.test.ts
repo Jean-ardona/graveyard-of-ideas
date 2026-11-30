@@ -80,8 +80,8 @@ describe('mist wisps', () => {
             expect(before.glow[index]).toBeLessThan(0.002);
             expect(after.glow[index]).toBeLessThan(0.002);
           } else {
-            // A slow drift: well under a metre a second.
-            expect(moved).toBeLessThanOrEqual(0.12 * Math.max(dt, 1e-9) * 10 + 1e-6);
+            // A slow drift: well under a metre a second. 4e-6 covers the float32 rounding of two positions.
+            expect(moved).toBeLessThanOrEqual(0.12 * Math.max(dt, 1e-9) * 10 + 4e-6);
           }
         }
       }),

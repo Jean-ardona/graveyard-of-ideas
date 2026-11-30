@@ -20,6 +20,7 @@ vi.mock('@react-three/fiber', () => ({
 import PlayerController from '../interaction/PlayerController';
 import { claimCamera, releaseCamera } from '../interaction/cameraOverride';
 import { playerSession } from '../interaction/playerSession';
+import { removeAppliedShake, shakeOffset } from '../interaction/shakeOffset';
 import { terrainHeight } from '../world/terrain';
 import { resolveCollisions } from '../interaction/collision';
 import { MAX_LOOK_DELTA, MAX_PITCH, applyLook } from '../interaction/playerLook';
@@ -436,5 +437,78 @@ describe('camera override in the player controller', () => {
     expect(camera.position.y).toBeCloseTo(terrainHeight(pose.x, pose.z) + EYE_HEIGHT);
     expect(camera.rotation.y).toBeCloseTo(pose.yaw);
     expect(camera.rotation.x).toBeCloseTo(pose.pitch);
+  });
+});
+
+describe('shake offset in the player controller', () => {
+  afterEach(() => {
+    cleanup();
+    releaseCamera();
+    shakeOffset.pitch = 0;
+    shakeOffset.roll = 0;
+    shakeOffset.appliedPitch = 0;
+    shakeOffset.appliedRoll = 0;
+    rig.frame = null;
+  });
+  function mount(): THREE.PerspectiveCamera {
+    const camera = new THREE.PerspectiveCamera();
+    rig.camera = camera;
+    rig.canvas = document.createElement('canvas');
+    render(createElement(PlayerController));
+    return camera;
+  }
+  function frame(): void {
+    if (!rig.frame) throw new Error('the controller did not register a frame callback');
+    rig.frame({}, 0.016);
+  }
+  it('adds the offset to pitch and roll by assignment, so it never builds up and never reaches the look state', () => {
+    const camera = mount();
+    frame();
+    const look = { yaw: playerSession.yaw, pitch: playerSession.pitch };
+    shakeOffset.pitch = 0.01;
+    shakeOffset.roll = -0.008;
+    for (let i = 0; i < 5; i += 1) frame();
+    expect(camera.rotation.x).toBeCloseTo(look.pitch + 0.01, 12);
+    expect(camera.rotation.z).toBeCloseTo(-0.008, 12);
+    expect(camera.rotation.y).toBeCloseTo(look.yaw, 12);
+    expect({ yaw: playerSession.yaw, pitch: playerSession.pitch }).toEqual(look);
+    shakeOffset.pitch = 0;
+    shakeOffset.roll = 0;
+    frame();
+    expect(camera.rotation.x).toBeCloseTo(look.pitch, 12);
+    expect(camera.rotation.z).toBe(0);
+  });
+
+  it('leaves a claimed camera alone', () => {
+    const camera = mount();
+    frame();
+    camera.rotation.set(0.3, 0.4, 0);
+    claimCamera();
+    shakeOffset.pitch = 0.01;
+    shakeOffset.roll = 0.01;
+    frame();
+    expect(camera.rotation.x).toBeCloseTo(0.3, 12);
+    expect(camera.rotation.z).toBe(0);
+  });
+
+  it('takes the applied shake back out of the camera, so a book captures the unshaken pose', () => {
+    const camera = mount();
+    frame();
+    const unshaken = camera.rotation.clone();
+    shakeOffset.pitch = 0.012;
+    shakeOffset.roll = 0.012;
+    frame();
+    expect(camera.rotation.x).not.toBeCloseTo(unshaken.x, 6);
+    removeAppliedShake(camera.rotation);
+    expect(camera.rotation.x).toBeCloseTo(unshaken.x, 12);
+    expect(camera.rotation.z).toBeCloseTo(unshaken.z, 12);
+    removeAppliedShake(camera.rotation);
+    expect(camera.rotation.x).toBeCloseTo(unshaken.x, 12);
+  });
+
+  it('records whether the player is walking', () => {
+    mount();
+    frame();
+    expect(playerSession.walking).toBe(false);
   });
 });

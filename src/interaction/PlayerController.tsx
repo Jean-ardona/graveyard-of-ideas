@@ -10,6 +10,7 @@ import { playerSession } from './playerSession';
 import { canWalk } from './inputLock';
 import { lookRequest } from './lookRequest';
 import { getPointerMode } from './pointerLock';
+import { shakeOffset } from './shakeOffset';
 import { usePlayerInput } from './usePlayerInput';
 
 /**
@@ -41,10 +42,13 @@ export default function PlayerController({
       state.look.pitch = lookRequest.pitch;
       lookRequest.pending = false;
     }
+    let walking = false;
     if (canWalk(enabled, inputLocked, getPointerMode())) {
+      const axes = keysToAxes(state.keys);
+      walking = axes.forward !== 0 || axes.strafe !== 0;
       position.current = stepPlayer(
         position.current,
-        keysToAxes(state.keys),
+        axes,
         state.look.yaw,
         state.fast,
         clampDelta(rawDelta),
@@ -55,9 +59,13 @@ export default function PlayerController({
     }
     const { x, z } = position.current;
     if (!isCameraClaimed()) {
+      // The shake is added by assignment after the look, never fed back into the look state.
+      shakeOffset.appliedPitch = shakeOffset.pitch;
+      shakeOffset.appliedRoll = shakeOffset.roll;
       camera.position.set(x, terrainHeight(x, z) + EYE_HEIGHT, z);
-      camera.rotation.set(state.look.pitch, state.look.yaw, 0);
+      camera.rotation.set(state.look.pitch + shakeOffset.pitch, state.look.yaw, shakeOffset.roll);
     }
+    playerSession.walking = walking;
     playerSession.x = x;
     playerSession.z = z;
     playerSession.yaw = state.look.yaw;

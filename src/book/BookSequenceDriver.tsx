@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Quaternion, Vector3 } from 'three';
 import type { Camera, Mesh, Object3D } from 'three';
 import type { Project } from '../domain';
+import { removeAppliedShake } from '../interaction/shakeOffset';
 import { getPointerMode, releasePointer, requestPointer, subscribePointerMode } from '../interaction/pointerLock';
 import { appStore } from '../store/appStore';
 import { backBoardAngle } from './backClose';
@@ -69,6 +70,7 @@ const READING_Z = -READING_POSE.distance;
  */
 function captureReadingPose(handle: BookHandle, camera: Camera): void {
   const { root } = handle;
+  removeAppliedShake(camera.rotation);
   basePosition.copy(root.position);
   baseQuaternion.copy(root.quaternion);
   baseScale = root.scale.x;

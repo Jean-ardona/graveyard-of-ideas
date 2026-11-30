@@ -1,10 +1,12 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
+import type * as THREE from 'three';
 import { createBookAssets } from '../book';
 import type { QualityLevel } from '../domain';
-import { COLORS, FOG, MOON_DIRECTION } from './config';
+import { COLORS, FOG, LIGHT_BASE, MOON_DIRECTION } from './config';
 import type { QualityPreset } from './quality';
 import PlayerController from '../interaction/PlayerController';
 import InteractionController from '../interaction/InteractionController';
+import ShakeApplier from '../interaction/ShakeApplier';
 import DeadTrees from './DeadTrees';
 import Gate from './Gate';
 import Hut from './Hut';
@@ -13,6 +15,8 @@ import Quill from './Quill';
 import RisenStand from './RisenStand';
 import { useDisposable } from './geometryUtils';
 import AtmosphereDriver from './atmosphere/AtmosphereDriver';
+import { MODULE_ENABLED } from './atmosphere/budget';
+import LightningDriver from './atmosphere/LightningDriver';
 import MistWisps from './atmosphere/MistWisps';
 import BoneField from './BoneField';
 import GroundCover from './atmosphere/GroundCover';
@@ -49,15 +53,19 @@ export default function NightScene({
   inputLocked = false,
 }: NightSceneProps) {
   const bookAssets = useDisposable(createBookAssets);
+  const ambientLight = useRef<THREE.AmbientLight>(null);
+  const moonLight = useRef<THREE.DirectionalLight>(null);
   return (
     <>
       <color attach="background" args={[COLORS.sky]} />
       <fog attach="fog" args={[COLORS.fog, FOG.near, preset.fogFar]} />
-      <ambientLight color={COLORS.ambient} intensity={0.9} />
+      <ambientLight ref={ambientLight} color={COLORS.ambient} intensity={LIGHT_BASE.ambient} />
       <hemisphereLight args={[COLORS.moonlight, COLORS.hemiGround, 0.5]} />
-      <directionalLight color={COLORS.moonlight} intensity={1} position={MOONLIGHT_POSITION} />
+      <directionalLight ref={moonLight} color={COLORS.moonlight} intensity={LIGHT_BASE.moon} position={MOONLIGHT_POSITION} />
+      {MODULE_ENABLED.lightning ? <LightningDriver ambientRef={ambientLight} moonRef={moonLight} /> : null}
       <PlayerController enabled={playerEnabled} inputLocked={inputLocked} />
       <InteractionController enabled={playerEnabled && !inputLocked} />
+      {MODULE_ENABLED.scares ? <ShakeApplier /> : null}
       <Fragment key={quality}>
         <Stars count={preset.starCount} />
         <DeadTrees count={preset.treeCount} />

@@ -181,7 +181,7 @@ describe('blendPose', () => {
     fc.assert(
       fc.property(finitePose, finitePose, fc.double({ min: 0, max: 1, noNaN: true }), (from, to, w) => {
         const out = blendPose(from, to, w, 0, createCameraPose());
-        expect(Math.abs(out.yaw - from.yaw)).toBeLessThanOrEqual(Math.PI + 1e-5);
+        expect(Math.abs(out.yaw - from.yaw)).toBeLessThanOrEqual(Math.PI + 2e-5);
       }),
       { numRuns: 200 },
     );

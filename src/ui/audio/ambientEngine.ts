@@ -129,7 +129,7 @@ function isGentle(): boolean {
   return !comfortFlags(appStore.getState().data.prefs).flashes;
 }
 
-function playSound(id: SoundId): void {
+function playSound(id: SoundId, volume = 1): void {
   if (!started) return;
   const spec = soundSpec(id);
   if (spec === undefined) return;
@@ -137,7 +137,7 @@ function playSound(id: SoundId): void {
   void loadBuffer(id).then((buffer) => {
     if (!started || buffer === null || (generations.get(id) ?? 0) !== generation) return;
     const level = cueGain({ base: spec.baseGain, gentleScale: spec.gentleScale, gentle: isGentle(), unlocked: started });
-    connect(buffer, id, level, false);
+    connect(buffer, id, level * volume, false);
   });
 }
 
@@ -155,12 +155,12 @@ function stopSound(id: SoundId): void {
   }
 }
 
-function onCue(cue: CueName): void {
+function onCue(cue: CueName, gain = 1): void {
   const variants = CUE_SOUNDS[cue];
   const turn = turns.get(cue) ?? 0;
   turns.set(cue, turn + 1);
   const id = variants[turn % variants.length];
-  if (id !== undefined) playSound(id);
+  if (id !== undefined) playSound(id, Number.isFinite(gain) ? Math.max(0, Math.min(1, gain)) : 1);
 }
 
 function applyWind(): void {

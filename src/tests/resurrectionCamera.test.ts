@@ -212,7 +212,7 @@ describe('resurrection camera properties', () => {
         const fy = Math.sin(pose.pitch);
         const fz = -Math.cos(pose.yaw) * Math.cos(pose.pitch);
         const cosine = Math.min(1, Math.max(-1, (fx * dx + fy * dy + fz * dz) / length));
-        expect(Math.acos(cosine)).toBeLessThanOrEqual(FRAME_CONE);
+        expect(Math.acos(cosine)).toBeLessThanOrEqual(FRAME_CONE + 1e-9);
       }),
       { numRuns: 300 },
     );

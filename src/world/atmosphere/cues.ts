@@ -8,7 +8,8 @@
 /** Sounds the world asks for. Looped and state-driven sounds (wind, page turns, embers) are not cues. */
 export type CueName = 'thunder' | 'whisper';
 
-export type CueListener = (cue: CueName) => void;
+/** gain is a volume factor in (0, 1] that a cue may carry (thunder does); a cue without one plays at full volume. */
+export type CueListener = (cue: CueName, gain?: number) => void;
 
 const listeners = new Set<CueListener>();
 
@@ -20,9 +21,10 @@ export function subscribeCues(listener: CueListener): () => void {
   };
 }
 
-/** Announces a cue to every listener. Does nothing when there is none. */
-export function emitCue(cue: CueName): void {
-  listeners.forEach((listener) => listener(cue));
+/** Announces a cue to every listener. Does nothing when there is none. A cue without a gain reaches listeners with one argument. */
+export function emitCue(cue: CueName, gain?: number): void {
+  if (gain === undefined) listeners.forEach((listener) => listener(cue));
+  else listeners.forEach((listener) => listener(cue, gain));
 }
 
 /** How many listeners there are. For tests and diagnostics. */
