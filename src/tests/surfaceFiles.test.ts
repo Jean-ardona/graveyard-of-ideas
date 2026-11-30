@@ -112,7 +112,9 @@ describe('photo texture files', () => {
   it('has every listed photo on disk, under /textures/, with its ambientCG row in the assets log', () => {
     for (const [kind, file] of Object.entries(SURFACE_FILES)) {
       for (const url of [file.color, file.normal].filter((value): value is string => value !== undefined)) {
-        expect(url, kind).toMatch(/^\/textures\/[a-z]+\/[A-Za-z0-9]+_1K-JPG_(Color|NormalGL)\.jpg$/);
+        expect(url, kind).toMatch(/^\/textures\/[a-z]+\/[A-Za-z0-9]+_1K-JPG_(Color|NormalGL|NormalDX)\.jpg$/);
+        // The file name says which kind of normal map it is.
+        if (url === file.normal) expect(url.endsWith(file.normalConvention === 'dx' ? '_NormalDX.jpg' : '_NormalGL.jpg'), url).toBe(true);
         expect(existsSync(join(ROOT, 'public', ...url.split('/').filter(Boolean))), url).toBe(true);
       }
       expect(ASSETS, kind).toContain(file.asset);
@@ -199,6 +201,9 @@ describe('putting a photo on materials', () => {
       expect(path.normalMap, quality).toBeInstanceOf(THREE.CanvasTexture);
       expect(path.normalMap?.colorSpace, quality).toBe(THREE.NoColorSpace);
       expect(path.normalScale.x, quality).toBe(SURFACE_FILES.path?.normalScale);
+      // The path's normal map is the DirectX kind: its y is flipped back.
+      expect(SURFACE_FILES.path?.normalConvention).toBe('dx');
+      expect(path.normalScale.y, quality).toBe(-(SURFACE_FILES.path?.normalScale ?? 0));
       detach();
     }
   });

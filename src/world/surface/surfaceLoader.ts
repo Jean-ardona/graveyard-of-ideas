@@ -108,7 +108,8 @@ export function attachSurface(kind: SurfaceKind, materials: readonly THREE.MeshS
         material.map = map;
         if (normalMap !== null) {
           material.normalMap = normalMap;
-          material.normalScale.set(file.normalScale, file.normalScale);
+          // A DirectX normal map has its green channel the other way up: a negative y scale turns it back.
+          material.normalScale.set(file.normalScale, file.normalConvention === 'dx' ? -file.normalScale : file.normalScale);
         }
         material.needsUpdate = true;
       }

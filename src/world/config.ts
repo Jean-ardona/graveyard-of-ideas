@@ -58,6 +58,8 @@ export const COLORS = {
   deadGrass: '#8a9180',
   /** Thorny vines: dark, a little lighter than the tree bark so they read against the ground. */
   vine: '#2c3a3a',
+  /** Dull moss in the gaps between the paving stones. */
+  moss: '#2e4a3c',
   windowGlow: '#b0e0e0',
   moonPool: '#9dc8d0',
   star: '#e0f2f4',

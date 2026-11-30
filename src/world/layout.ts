@@ -32,14 +32,15 @@ export function createRandom(seed: number): () => number {
 }
 
 /** Smooth centerline of a path as evenly spaced points. */
-export function samplePath(path: PathDef): PathPoint[] {
+export function samplePath(path: PathDef, count: number = PATH_SAMPLE_COUNT): PathPoint[] {
   const curve = new THREE.CatmullRomCurve3(
     path.points.map((p) => new THREE.Vector3(p.x, 0, p.z)),
   );
-  return curve.getSpacedPoints(PATH_SAMPLE_COUNT).map((v) => ({ x: v.x, z: v.z }));
+  return curve.getSpacedPoints(count).map((v) => ({ x: v.x, z: v.z }));
 }
 
-const SAMPLED_PATHS = PATHS.map(samplePath);
+// Not `PATHS.map(samplePath)`: map would pass the index as the sample count.
+const SAMPLED_PATHS = PATHS.map((path) => samplePath(path));
 
 function distance(ax: number, az: number, bx: number, bz: number): number {
   return Math.hypot(ax - bx, az - bz);
