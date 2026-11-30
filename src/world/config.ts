@@ -25,6 +25,8 @@ export const PLAYER_START = { x: 0, z: 31 } as const;
 
 export const GATE_POSITION = { x: 0, z: 24 } as const;
 export const HUT_POSITION = { x: 0, z: -16 } as const;
+/** The open ground just inside the gate, before the first tombs, on both sides of the main road. */
+export const CLEARING = { minX: -14, maxX: 14, minZ: 13.5, maxZ: 22.5 } as const;
 
 /** Direction from the origin toward the moon; the moonlight shares it. */
 export const MOON_DIRECTION = { x: -0.35, y: 0.5, z: -0.8 } as const;
@@ -52,6 +54,10 @@ export const COLORS = {
   groundMist: '#5a7f86',
   /** Old bone, pale and a little grimy under the moon. */
   bone: '#9aa8a5',
+  /** Dead grass, silver-grey under the moon; the blades are darker at the root (vertex colours). */
+  deadGrass: '#8a9180',
+  /** Thorny vines: dark, a little lighter than the tree bark so they read against the ground. */
+  vine: '#2c3a3a',
   windowGlow: '#b0e0e0',
   moonPool: '#9dc8d0',
   star: '#e0f2f4',

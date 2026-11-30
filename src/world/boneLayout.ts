@@ -1,6 +1,6 @@
 import type { QualityLevel } from '../domain/types';
 import { atmosphereBudget } from './atmosphere/budget';
-import { GRAVE_SLOTS, HUT_POSITION, TERRAIN_SIZE } from './config';
+import { CLEARING, GRAVE_SLOTS, HUT_POSITION, TERRAIN_SIZE } from './config';
 import { createRandom, distanceToPaths } from './layout';
 
 /**
@@ -48,7 +48,7 @@ export const PATH_CLEARANCE = 1.9;
 export const PATH_EDGE_REACH = 3.6;
 /** Nothing within this distance of the hut, nor beyond this line towards the gate. */
 export const HUT_CLEARANCE = 4.8;
-export const GATE_LINE_Z = 20.5;
+export const GATE_LINE_Z = CLEARING.maxZ;
 /** Within this distance of a slot, the half facing out from the tomb is kept free for reading. */
 export const TOMB_FRONT_REACH = 3;
 /** Centres of two piles are at least this far apart; bones of one pile spread this far from its centre. */
@@ -68,6 +68,16 @@ export function boneCounts(quality: QualityLevel): Record<BoneKind, number> {
     ribcage: Math.max(1, Math.round(skulls / 4)),
     pelvis: Math.max(1, Math.round(skulls / 4)),
   };
+}
+
+/** How many of the piles lie in the clearing inside the gate: a few, so the way in is not empty. */
+export function clearingPileCount(quality: QualityLevel): number {
+  return Math.max(2, Math.round(atmosphereBudget(quality).skulls / 4));
+}
+
+/** True when (x, z) is inside the clearing. */
+export function inClearing(x: number, z: number): boolean {
+  return x >= CLEARING.minX && x <= CLEARING.maxX && z >= CLEARING.minZ && z <= CLEARING.maxZ;
 }
 
 /** True when (x, z) is in front of a tomb slot, close enough to be in the reading spot. */
@@ -116,31 +126,35 @@ function dealPiles(counts: Readonly<Record<BoneKind, number>>, random: () => num
 }
 
 /**
- * Lays out the bones for the given counts. Every bone that fits is placed; with the real graveyard every
- * one fits. Deterministic for a seed.
+ * Lays out the bones for the given counts. The first `clearingPiles` piles lie in the clearing inside the
+ * gate (anywhere free there), the others along the paths and among the tombs. Every bone that fits is
+ * placed; with the real graveyard every one fits. Deterministic for a seed.
  */
-export function placeBones(counts: Readonly<Record<BoneKind, number>>, seed = 71): BonePlacement[] {
+export function placeBones(counts: Readonly<Record<BoneKind, number>>, seed = 71, clearingPiles = 0): BonePlacement[] {
   const random = createRandom(seed);
   const half = TERRAIN_SIZE / 2 - EDGE_MARGIN;
   const centres: Array<{ x: number; z: number }> = [];
   const placements: BonePlacement[] = [];
-  for (const pile of dealPiles(counts, random)) {
+  dealPiles(counts, random).forEach((pile, pileIndex) => {
+    const inTheClearing = pileIndex < clearingPiles;
     let centre: { x: number; z: number } | null = null;
     for (let attempt = 0; attempt < 600 && centre === null; attempt += 1) {
-      const x = (random() * 2 - 1) * half;
-      const z = (random() * 2 - 1) * half;
-      if (isPileSpot(x, z) && centres.every((other) => Math.hypot(x - other.x, z - other.z) >= PILE_SPACING)) centre = { x, z };
+      const x = inTheClearing ? CLEARING.minX + random() * (CLEARING.maxX - CLEARING.minX) : (random() * 2 - 1) * half;
+      const z = inTheClearing ? CLEARING.minZ + random() * (CLEARING.maxZ - CLEARING.minZ) : (random() * 2 - 1) * half;
+      const fits = inTheClearing ? isBoneSpotFree(x, z) : isPileSpot(x, z);
+      if (fits && centres.every((other) => Math.hypot(x - other.x, z - other.z) >= PILE_SPACING)) centre = { x, z };
     }
-    if (centre === null) continue;
-    centres.push(centre);
+    if (centre === null) return;
+    const pileCentre = centre;
+    centres.push(pileCentre);
     const inPile: Array<{ x: number; z: number }> = [];
     for (const kind of pile) {
       for (let attempt = 0; attempt < 60; attempt += 1) {
         // The skull lies at the centre of its pile; the other bones are scattered around it.
         const radius = kind === 'skull' && inPile.length === 0 ? 0 : 0.3 + random() * (PILE_RADIUS - 0.3);
         const angle = random() * Math.PI * 2;
-        const x = centre.x + Math.cos(angle) * radius;
-        const z = centre.z + Math.sin(angle) * radius;
+        const x = pileCentre.x + Math.cos(angle) * radius;
+        const z = pileCentre.z + Math.sin(angle) * radius;
         if (!isBoneSpotFree(x, z) || inPile.some((other) => Math.hypot(x - other.x, z - other.z) < BONE_SPACING)) continue;
         inPile.push({ x, z });
         const [low, high] = SINK[kind];
@@ -156,6 +170,6 @@ export function placeBones(counts: Readonly<Record<BoneKind, number>>, seed = 71
         break;
       }
     }
-  }
+  });
   return placements;
 }

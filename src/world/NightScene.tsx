@@ -14,6 +14,8 @@ import RisenStand from './RisenStand';
 import { useDisposable } from './geometryUtils';
 import MistWisps from './atmosphere/MistWisps';
 import BoneField from './BoneField';
+import GroundCover from './atmosphere/GroundCover';
+import TombVines from './TombVines';
 import Moon from './Moon';
 import Paths from './Paths';
 import MoonPool from './MoonPool';
@@ -61,6 +63,8 @@ export default function NightScene({
         <StonesAndBushes stoneCount={preset.stoneCount} />
         <MistWisps quality={quality} />
         <BoneField quality={quality} />
+        <GroundCover quality={quality} />
+        <TombVines quality={quality} />
       </Fragment>
       <Moon />
       <GroundMesh />

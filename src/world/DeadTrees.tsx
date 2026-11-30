@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { COLORS } from './config';
 import { mergeParts, placed, useDisposable } from './geometryUtils';
 import Instances from './Instances';
-import { TREE_PLACEMENTS } from './scenery';
+import { CLEARING_TREE_PLACEMENTS, TREE_PLACEMENTS } from './scenery';
 
 /** Bare trunk with three crooked branches, merged into one geometry. */
 function createDeadTreeGeometry(): THREE.BufferGeometry {
@@ -22,8 +22,12 @@ function createDeadTreeGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/** The graveyard trees, and half as many small ones in the clearing inside the gate, in one draw call. */
 export default function DeadTrees({ count }: { count: number }) {
   const geometry = useDisposable(createDeadTreeGeometry);
-  const placements = useMemo(() => TREE_PLACEMENTS.slice(0, count), [count]);
+  const placements = useMemo(
+    () => [...TREE_PLACEMENTS.slice(0, count), ...CLEARING_TREE_PLACEMENTS.slice(0, Math.ceil(count / 2))],
+    [count],
+  );
   return <Instances geometry={geometry} color={COLORS.wood} placements={placements} />;
 }

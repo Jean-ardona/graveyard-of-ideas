@@ -58,6 +58,42 @@ function distanceToSlots(x: number, z: number): number {
   return Math.min(...GRAVE_SLOTS.map((s) => distance(x, z, s.x, s.z)));
 }
 
+/** A rectangle on the ground. */
+export interface Zone {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/**
+ * Picks count random spots inside zone, at least ules.path from every path's centre line and
+ * ules.slot from every grave slot, and spacing apart from each other.
+ */
+export function scatterInZone(
+  count: number,
+  seed: number,
+  zone: Zone,
+  rules: { path: number; slot: number },
+  spacing: number,
+  scaleRange: readonly [number, number],
+): Placement[] {
+  const random = createRandom(seed);
+  const placed: Placement[] = [];
+  for (let attempt = 0; attempt < count * 200 && placed.length < count; attempt++) {
+    const x = zone.minX + random() * (zone.maxX - zone.minX);
+    const z = zone.minZ + random() * (zone.maxZ - zone.minZ);
+    const rotation = random() * Math.PI * 2;
+    const scale = scaleRange[0] + random() * (scaleRange[1] - scaleRange[0]);
+    const free =
+      distanceToPaths(x, z) >= rules.path &&
+      distanceToSlots(x, z) >= rules.slot &&
+      placed.every((p) => distance(x, z, p.x, p.z) >= spacing);
+    if (free) placed.push({ x, z, rotation, scale });
+  }
+  return placed;
+}
+
 export interface ClearanceRules {
   slot: number;
   path: number;

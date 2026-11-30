@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { QualityLevel } from '../domain/types';
 import { BONES_URL, buildBoneMeshes, extractBoneGeometries } from './boneAssets';
 import type { BoneGeometries, BoneMeshes } from './boneAssets';
-import { boneCounts, placeBones } from './boneLayout';
+import { boneCounts, clearingPileCount, placeBones } from './boneLayout';
 import { COLORS } from './config';
 import { useDisposable } from './geometryUtils';
 import { terrainHeight } from './terrain';
@@ -20,7 +20,7 @@ const gltfLoader: ModelLoader = (url) => new GLTFLoader().loadAsync(url);
  * no message. The counts come from the atmosphere budget of the quality.
  */
 export default function BoneField({ quality, loadModel = gltfLoader }: { quality: QualityLevel; loadModel?: ModelLoader }) {
-  const placements = useMemo(() => placeBones(boneCounts(quality)), [quality]);
+  const placements = useMemo(() => placeBones(boneCounts(quality), undefined, clearingPileCount(quality)), [quality]);
   const material = useDisposable(() => new THREE.MeshStandardMaterial({ color: COLORS.bone, roughness: 0.85 }));
   const [built, setBuilt] = useState<BoneMeshes | null>(null);
 
