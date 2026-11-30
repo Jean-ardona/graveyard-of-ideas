@@ -129,12 +129,22 @@ describe('resurrection camera properties', () => {
         expect(writeResurrectionCamera(u, player, tomb, out)).toBe(out);
         for (const field of FIELDS) expect(Number.isFinite(out[field]), field).toBe(true);
         expect(Math.abs(out.pitch)).toBeLessThanOrEqual(MAX_POSE_PITCH);
-        expect(Object.is(out.x, finiteOr(player.x, 0))).toBe(true);
-        expect(Object.is(out.y, finiteOr(player.y, 0))).toBe(true);
-        expect(Object.is(out.z, finiteOr(player.z, 0))).toBe(true);
+        // The camera stays exactly at the player's position. `===`, not `Object.is`: a blend from -0 to -0 gives
+        // +0 (-0 + 0 is +0), which is the same position; `Object.is` alone tells them apart.
+        expect(out.x === finiteOr(player.x, 0)).toBe(true);
+        expect(out.y === finiteOr(player.y, 0)).toBe(true);
+        expect(out.z === finiteOr(player.z, 0)).toBe(true);
       }),
       { numRuns: 300 },
     );
+  });
+
+  it('keeps a player at -0 at the same place as the camera follows (the case Property 86 once found)', () => {
+    const out = createCameraPose();
+    const player = { x: 0, y: -0, z: 0, yaw: 0, pitch: 0 };
+    writeResurrectionCamera(3.1434555694052576e-162, player, { x: 0, z: 0, groundY: 0, heading: 0 }, out);
+    expect(out.y === player.y).toBe(true);
+    expect(out.x === player.x && out.z === player.z).toBe(true);
   });
 
   it('Feature: graveyard-core, Property 87: The resurrection camera has no jump and returns to the player pose', () => {
