@@ -523,7 +523,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
 - [ ] 12. Book design pass
     Design: section F of "Haunted experience layer" in design.md and "Book design pass (after task 7)" in docs/POLISH_BACKLOG.md. The sigil tasks 12.1 and 12.2 now run after 11.11 (see "Order after task 13"). Scheduled after task 7 and the cinematic rework so the book structure and the ember dissolve of 7.2 are frozen before the book is dressed. Only the per-project sigil is scheduled here; the other items of the backlog stay unscheduled.
 
-  - [ ] 12.1 F. Pure sigil function
+  - [x] 12.1 F. Pure sigil function
     - Scope: pure `src/book/sigil.ts` (`SigilStroke`, `SigilSpec`, `hashId` FNV-1a 32 bit, `sigilFor(projectId)`). One outer ring, a `fold`-fold motif (3 to 8) repeated by rotation, and an inner mark, all derived from `hashId(projectId)` through `mulberry32`, with 6 to 14 strokes and every point inside the unit disc. The sigil depends on the id alone, so it is the same after the project is buried again.
     - Files: new `src/book/sigil.ts`, export in `src/book/index.ts`; test `src/tests/sigil.test.ts`.
     - Requirements: 10.4

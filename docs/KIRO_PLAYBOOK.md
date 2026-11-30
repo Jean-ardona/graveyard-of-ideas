@@ -90,7 +90,7 @@ Run order: tasks 11.1 (P58), 11.2 (P56, P57) and 11.3 (P63, P65, P75) are the fo
 - P66 Wind is bounded and continuous (design 57, task 11.6): unit direction, strength in [0, 1], changes proportional to the time step.
 - P67 Leaves stay in the graveyard (design 58, task 11.6): positions finite and inside the bounds, count constant, zero `dt` changes nothing.
 - P68 Spectre paths are continuous, bounded and harmless (design 59, task 11.7): speed limit, opacity cap 0.35, opacity 0 below the near distance, non-decreasing in the distance.
-- P69 Lightning respects the flash limits (design 60, task 11.8): minimum interval, at most one flash per second, multiplier in [1, 1.6] and exactly 1 outside a flash, nothing starts when not allowed.
+- P69 Lightning respects the flash limits (design 60, task 11.8): minimum interval, at most one flash per second, multiplier in [1, 1 + MAX_BOOST] (MAX_BOOST was 0.6, raised to 4 after the first look) and exactly 1 outside a flash, nothing starts when not allowed.
 - P70 Thunder follows the flash by the distance delay (design 61, task 11.8): delay `min(distance / 343, 12)`, never before the flash, gain in [0.05, 0.6] and non-increasing.
 - P71 Skull placements avoid obstacles (design 62, task 11.9): exact count, inside the bounds, outside every obstacle, minimum spacing, deterministic.
 - P72 Scare moments happen only where allowed (design 63, task 11.10): zero offset unless exploring, book closed, no sequence and shakes enabled; starts only while walking.

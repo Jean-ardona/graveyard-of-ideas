@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { Book, BOOK_REST_FOOTPRINT, openBook } from '../book';
-import type { BookAssets } from '../book';
+import type { BookAssets, SigilAtlas } from '../book';
 import {
   isInFrontOfTomb,
   playerSession,
@@ -30,6 +30,8 @@ interface TombProps {
   descriptor: TombDescriptor;
   assets: TombAssets;
   bookAssets: BookAssets;
+  /** Gives the book its own sigil on the cover. */
+  sigils?: SigilAtlas;
   /** The tomb is kept only for a running resurrection: it keeps its body and collider but offers no prompt. */
   retiring: boolean;
 }
@@ -39,7 +41,7 @@ interface TombProps {
  * book lying on it, and the name engraved on its face. Geometry and materials (stone and book) are shared;
  * only the name texture and its material belong to this tomb and are disposed with it.
  */
-function Tomb({ descriptor, assets, bookAssets, retiring }: TombProps) {
+function Tomb({ descriptor, assets, bookAssets, sigils, retiring }: TombProps) {
   const { id, title, label, x, z, rotation, lean, shape } = descriptor;
   const slabRef = useRef<THREE.Mesh>(null);
   const openProgress = useRef(0);
@@ -99,7 +101,7 @@ function Tomb({ descriptor, assets, bookAssets, retiring }: TombProps) {
         <mesh geometry={assets.bodies[shape]} material={assets.stone} />
         <mesh geometry={assets.plinth} material={assets.stone} />
         <group position={BOOK_POSITION}>
-          <Book id={id} assets={bookAssets} />
+          <Book id={id} assets={bookAssets} sigils={sigils} />
         </group>
         <mesh ref={slabRef} geometry={assets.slab} material={assets.slabStone} />
         <mesh geometry={assets.namePlane} material={nameMaterial} />

@@ -8,8 +8,8 @@ export const MIN_INTERVAL = 25;
 /** The gap to the next flash is drawn between these two, in seconds. */
 export const GAP_MIN = 25;
 export const GAP_MAX = 70;
-/** The multiplier of a flash peaks at `1 + MAX_BOOST`. */
-export const MAX_BOOST = 0.6;
+/** The light multiplier of a flash peaks at `1 + MAX_BOOST`: five times the resting light, so it is plainly seen. */
+export const MAX_BOOST = 4;
 /** Seconds up to the peak, and seconds back down. */
 export const RISE_SECONDS = 0.06;
 export const FALL_SECONDS = 0.45;

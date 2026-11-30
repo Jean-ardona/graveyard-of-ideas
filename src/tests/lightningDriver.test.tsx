@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { cueListenerCount, emitCue, subscribeCues } from '../world/atmosphere/cues';
 import { LIGHT_BASE } from '../world/config';
-import { writeLights } from '../world/atmosphere/LightningDriver';
+import * as THREE from 'three';
+import { writeLights, writeSky } from '../world/atmosphere/LightningDriver';
+import { COLORS } from '../world/config';
+import { MAX_BOOST } from '../world/atmosphere/lightning';
 import { createLightning, stepLightning } from '../world/atmosphere/lightning';
 import { mulberry32 } from '../world/atmosphere/rng';
 
@@ -52,6 +55,20 @@ describe('lightning driver', () => {
     writeLights(null, null, 1.2);
     writeLights(ambient, { intensity: 0 }, 1);
     expect(ambient.intensity).toBe(LIGHT_BASE.ambient);
+  });
+
+  it('tints the sky and fog toward pale blue at the peak and restores their exact colors at multiplier 1', () => {
+    const sky = new THREE.Color(COLORS.sky);
+    const fogColor = new THREE.Color(COLORS.fog);
+    const scene = { background: new THREE.Color(COLORS.sky), fog: { color: new THREE.Color(COLORS.fog) } };
+    writeSky(scene, sky, fogColor, 1 + MAX_BOOST);
+    expect((scene.background as THREE.Color).b).toBeGreaterThan(sky.b);
+    expect((scene.background as THREE.Color).r).toBeGreaterThan(sky.r + 0.1);
+    expect(scene.fog.color.r).toBeGreaterThan(fogColor.r + 0.1);
+    writeSky(scene, sky, fogColor, 1);
+    expect((scene.background as THREE.Color).equals(sky)).toBe(true);
+    expect(scene.fog.color.equals(fogColor)).toBe(true);
+    writeSky({ background: null, fog: null }, sky, fogColor, 3);
   });
 
   it('restores the lights on unmount and keeps the cue listeners clean', () => {

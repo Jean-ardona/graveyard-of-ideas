@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { createSigilAtlas } from '../book';
 import type { BookAssets } from '../book';
 import { useAppStore } from '../store/appStore';
 import Tomb from './Tomb';
@@ -17,9 +18,12 @@ import { useDisposable } from './geometryUtils';
 export default function Tombs({ bookAssets }: { bookAssets: BookAssets }) {
   const projects = useAppStore((state) => state.data.projects);
   const assets = useDisposable(createTombAssets);
+  const sigils = useDisposable(createSigilAtlas);
   const held = useHeldTombs();
   const descriptors = useMemo(() => withHeldTombs(toTombDescriptors(projects), held), [projects, held]);
 
+  // Painting is idempotent and finishes before the books build their covers, so a new book shows its sigil at once.
+  useMemo(() => sigils.sync(descriptors.map((descriptor) => descriptor.id)), [sigils, descriptors]);
   return (
     <>
       {descriptors.map((descriptor) => (
@@ -28,6 +32,7 @@ export default function Tombs({ bookAssets }: { bookAssets: BookAssets }) {
           descriptor={descriptor}
           assets={assets}
           bookAssets={bookAssets}
+          sigils={sigils}
           retiring={held.some((tomb) => tomb.id === descriptor.id)}
         />
       ))}

@@ -54,5 +54,9 @@ export {
   setLeafProject,
   syncLeafTextures,
 } from './leafTextureLayer';
+export { hashId, sigilFor } from './sigil';
+export type { SigilSpec, SigilStroke } from './sigil';
+export { SIGIL_ATLAS, SIGIL_CAPACITY, createSigilAtlas, drawSigilTile, tileRect } from './sigilTexture';
+export type { SigilAtlas, SigilCover, SigilDrawing, SigilSurface, SigilSurfaceFactory } from './sigilTexture';
 export { INITIAL_CROSSFADE, crossfadeSeconds, overlayWanted, stepCrossfade } from './pageCrossfade';
 export type { CrossfadeInput, CrossfadeState } from './pageCrossfade';

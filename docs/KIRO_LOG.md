@@ -789,3 +789,9 @@ Open decisions: the specter part of 7.2 is reworked by tasks 13.2 to 13.5 (prope
 | 11.10 | target | Low | camera shake: frame rate, comfort of the shake | pending the user |
 
 - **Full run and fixes:** the first full run had four failures. One was mine: playerSession gained a walking field in 11.10, so urialDriver.test.tsx now compares the pose with 	oMatchObject. Three were rounding edges in tests I did not touch, found by new random inputs: cameraPose (yaw turn 1 ulp over pi + 1e-5, now 2e-5), esurrectionCamera Property 88 (cone angle 3e-16 over the limit, now plus 1e-9) and wisps (float32 rounding of two positions, bound 1e-6 now 4e-6). Only the tolerances changed. Second full run: 133 test files pass, and `tsc -b` has no errors.
+
+## Lightning made visible (after the first look at 11.8)
+- **Problem:** the user did not notice the flash. The peak was 1.6 times the light, and the sky is a flat color that lights never change, so only the dim ground brightened.
+- **Change:** `MAX_BOOST` went from 0.6 to 4 (peak 5 times the ambient and moon light), and `writeSky` tints the sky and the fog toward pale blue-white (#bcd4ff, up to 55 percent) in step with the flash, restoring their exact colors at multiplier 1 and on unmount. Timing, rate limit (25 s), single pulse, calm-mode and reduced-animation switch-off are unchanged, so there is still no flicker.
+- **Tests:** the bounds use `MAX_BOOST`, so they follow; a new test checks the sky and fog tint and exact restore. Lightning, driver and weak-GPU guard tests pass, `tsc -b` clean.
+- **Manual check pending the user:** whether a 5 times flash is comfortable and reads as lightning. Tune `MAX_BOOST` in `lightning.ts` and `SKY_STRENGTH` in `LightningDriver.tsx`.
