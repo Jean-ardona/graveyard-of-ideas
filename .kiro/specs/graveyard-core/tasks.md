@@ -1,4 +1,4 @@
-﻿# Implementation Plan
+# Implementation Plan
 
 ## Overview
 Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, property-tested), then persistence, then the 3D world, tombs and books, then the foundation of the haunted skin, the keeper's voice and the comfort code (tasks 11.1 to 11.3), then the grimoire and burial (which use only that skin and voice), the resurrection sequence, and the cinematic rework (task 13). After task 13 the order is: the book of the risen (8.1), the menu (9.1), the plain mode (9.2), page identity (tasks 14.1 to 14.4: aged paper, manuscript look, a magic transition of particles and moonlight, then rising streams that stay at a calm reading level while a page is open, with the 3D scene paused; the shard formation of 14.2 is superseded by 14.3 and the intro motion of 14.3 by 14.4), the entrance and atmosphere steps with their checkpoint (tasks 11.4 to 11.11), the sigil tasks (12.1, 12.2) and polish (10.1 to 10.3). Each top-level task is meant to be run in its own Kiro session and committed separately.
@@ -447,7 +447,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
       - Task 10.3 is closed by this task. All earlier tests pass; `tsc` strict has no errors.
     - _Requirements: 12.1, 13.1, 13.3_
 
-  - [ ] 11.6 D2. Drifting leaves and wind (after 11.5)
+  - [x] 11.6 D2. Drifting leaves and wind (after 11.5)
     - Scope: pure `src/world/atmosphere/wind.ts` (`windAt`) and `leaves.ts` (`createLeafState`, `stepLeaves`, structure of arrays allocated once), `LeafField.tsx` (one `InstancedMesh`, one small shared geometry and material, no shadows, one reused `Object3D`, `instanceMatrix.needsUpdate` once per frame), and the single `AtmosphereDriver.tsx` (one `useFrame`, calls the enabled steps in the order of D, reads UI mode, book phase and comfort flags from module selectors, no React state per frame). Leaf count from `atmosphereBudget`; speed from `motionScale`. Feed `windAt` strength into the wind loop gain of 11.5.
     - Files: new `src/world/atmosphere/wind.ts`, `leaves.ts`, `LeafField.tsx`, `AtmosphereDriver.tsx`; `src/App.tsx` or the world root (mount), `src/ui/audio/audioMix.ts` wiring; tests `src/tests/wind.test.ts`, `leaves.test.ts`, `leafField.test.tsx`.
     - Requirements: 12.2, 13.3

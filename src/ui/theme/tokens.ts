@@ -25,8 +25,8 @@ const color = {
   /** Wax of the seal button. Wine hue, never amber, never used as text. */
   wax: '#6b1d3a',
   waxHighlight: '#a33a5c',
-  /** Specter particle body (near-black). Never used as text. */
-  specterBody: '#07070b',
+  /** Specter smoke body (full black). Never used as text. */
+  specterBody: '#000000',
   /** Pale blue-white of the burial reveal glow and the book tint. Never amber, never used as text. */
   revealGlow: '#e0f2f4',
   /** Colors of the rising page streams (see `magicColors.ts`). Never amber, never used as text. */

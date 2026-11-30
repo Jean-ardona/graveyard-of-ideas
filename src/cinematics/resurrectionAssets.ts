@@ -5,7 +5,7 @@ import type { EmberField } from './resurrectionVisuals';
 import type { QualityLevel } from '../domain/types';
 import { createSpecterBuffers, createSpecterSeeds } from './specterParticles';
 import type { SpecterBuffers, SpecterSeeds } from './specterParticles';
-import { SpecterPoints } from './specterPoints';
+import { SpecterSmoke } from './specterSmoke';
 import { SPECTER_BUDGET } from './specterTimings';
 
 /**
@@ -26,8 +26,8 @@ export interface ResurrectionAssets {
   readonly emberPoints: THREE.Points;
   readonly emberPositions: THREE.BufferAttribute;
   readonly emberColors: THREE.BufferAttribute;
-  /** The specter particles, or null when the sequence is instant. */
-  readonly specter: SpecterPoints | null;
+  /** The specter smoke, or null when the sequence is instant. */
+  readonly specter: SpecterSmoke | null;
   /** Seeds and buffers of the specter, allocated once; null when the sequence is instant. */
   readonly specterSeeds: SpecterSeeds | null;
   readonly specterBuffers: SpecterBuffers | null;
@@ -58,11 +58,11 @@ export function createResurrectionAssets(quality: QualityLevel, instant = false)
 
   const specterSeeds = instant ? null : createSpecterSeeds(SPECTER_BUDGET[quality]);
   const specterBuffers = instant ? null : createSpecterBuffers(SPECTER_BUDGET[quality]);
-  const specter = specterBuffers === null ? null : new SpecterPoints(specterBuffers, quality);
+  const specter = specterBuffers === null ? null : new SpecterSmoke(specterBuffers, quality);
 
   const group = new THREE.Group();
   group.add(emberPoints);
-  if (specter !== null) group.add(specter.points);
+  if (specter !== null) group.add(specter.object);
 
   return {
     group,

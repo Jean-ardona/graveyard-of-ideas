@@ -85,7 +85,7 @@ describe('skipping the resurrection', () => {
         expect(BOOK_PARTS.every((name) => !handle.parts[name].visible)).toBe(true);
         expect(run.progress.groupBTime).toBe(GROUP_B_TOTAL);
         expect(run.progress.specterTime).toBe(SPECTER_TOTAL);
-        expect(run.assets.specter?.points.visible).toBe(false);
+        expect(run.assets.specter?.object.visible).toBe(false);
         // The camera is back at the player's own pose and handed back to the controller.
         expectCameraAtPlayer();
         expect(isCameraClaimed()).toBe(false);
@@ -121,10 +121,10 @@ describe('skipping the resurrection', () => {
     expect(scene.children).toHaveLength(children);
     // Ember geometry and specter geometry, each once.
     expect(geometry).toHaveBeenCalledTimes(2);
-    // Ember and specter points materials plus one clone for every material slot of the book.
+    // Ember and specter smoke materials plus one clone for every material slot of the book.
     expect(material).toHaveBeenCalledTimes(2 + originals.length);
-    // The glow texture of the embers (no 2D context here, so the specter has no dot texture).
-    expect(texture).toHaveBeenCalledTimes(1);
+    // The glow texture of the embers and the cloud texture of the smoke.
+    expect(texture).toHaveBeenCalledTimes(2);
     const restored = BOOK_PARTS.flatMap((name) => {
       const found: THREE.Material[] = [];
       handle.parts[name].traverse((o) => {

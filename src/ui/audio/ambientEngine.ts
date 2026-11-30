@@ -1,6 +1,6 @@
 import { comfortFlags } from '../../domain/comfort';
 import { appStore } from '../../store/appStore';
-import { subscribeCues } from '../../world/atmosphere/cues';
+import { subscribeCues, subscribeWind } from '../../world/atmosphere/cues';
 import type { CueName } from '../../world/atmosphere/cues';
 import { CUE_SOUNDS, soundSpec } from './audioCatalog';
 import type { SoundId, SoundSpec } from './audioCatalog';
@@ -187,11 +187,11 @@ export function startAmbient(): void {
   if (started) return;
   if (getAudioContext() === null || getMasterGain() === null) return;
   started = true;
-  detachers = [subscribeCues(onCue), attachGameSounds({ play: playSound, stop: stopSound })];
+  detachers = [subscribeCues(onCue), subscribeWind(setWindStrength), attachGameSounds({ play: playSound, stop: stopSound })];
   startWind();
 }
 
-/** Sets how strong the wind is, in [0, 1]. A bad number counts as 0. The wind of 11.6 calls this. */
+/** Sets how strong the wind is, in [0, 1]. A bad number counts as 0. The wind of the atmosphere driver calls this through the wind channel of the cue queue. */
 export function setWindStrength(strength: number): void {
   windStrength = clamp01(Number.isFinite(strength) ? strength : 0);
   applyWind();

@@ -9,7 +9,7 @@
 /** Loudness of the wind loop at full strength, against 1 for the voice. */
 export const WIND_BASE_GAIN = 0.3;
 
-/** Wind strength until the wind of 11.6 provides one. */
+/** Wind strength until the atmosphere driver publishes one. */
 export const DEFAULT_WIND_STRENGTH = 0.6;
 
 function clamp01(value: number): number {

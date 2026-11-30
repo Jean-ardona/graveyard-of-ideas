@@ -12,6 +12,7 @@ import Lectern from './Lectern';
 import Quill from './Quill';
 import RisenStand from './RisenStand';
 import { useDisposable } from './geometryUtils';
+import AtmosphereDriver from './atmosphere/AtmosphereDriver';
 import MistWisps from './atmosphere/MistWisps';
 import BoneField from './BoneField';
 import GroundCover from './atmosphere/GroundCover';
@@ -62,6 +63,7 @@ export default function NightScene({
         <DeadTrees count={preset.treeCount} />
         <StonesAndBushes stoneCount={preset.stoneCount} />
         <MistWisps quality={quality} />
+        <AtmosphereDriver quality={quality} />
         <BoneField quality={quality} />
         <GroundCover quality={quality} />
         <TombVines quality={quality} />

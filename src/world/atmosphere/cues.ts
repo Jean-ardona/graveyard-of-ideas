@@ -29,3 +29,28 @@ export function emitCue(cue: CueName): void {
 export function cueListenerCount(): number {
   return listeners.size;
 }
+
+export type WindListener = (strength: number) => void;
+const windListeners = new Set<WindListener>();
+/** Steps of the published wind strength: a change smaller than one step is not announced. */
+const WIND_STEPS = 50;
+let publishedWind = -1;
+/** Starts listening to the wind strength. The listener is called at once when a strength is known. Returns the function that stops. */
+export function subscribeWind(listener: WindListener): () => void {
+  windListeners.add(listener);
+  if (publishedWind >= 0) listener(publishedWind);
+  return () => {
+    windListeners.delete(listener);
+  };
+}
+/** Announces the wind strength (in [0, 1]) to the wind listeners, only when it moved by a whole step. Allocates nothing. */
+export function publishWind(strength: number): void {
+  const level = Number.isFinite(strength) ? Math.round(Math.max(0, Math.min(1, strength)) * WIND_STEPS) / WIND_STEPS : 0;
+  if (level === publishedWind) return;
+  publishedWind = level;
+  windListeners.forEach((listener) => listener(level));
+}
+/** Forgets the published wind. For tests. */
+export function resetWind(): void {
+  publishedWind = -1;
+}

@@ -33,7 +33,7 @@ import type { ResurrectionRun } from '../cinematics/resurrectionRun';
 import { BOOK_PARTS } from '../cinematics/resurrectionTimeline';
 import { RESURRECTION_BUDGET } from '../cinematics/resurrectionVisuals';
 import * as VISUALS from '../cinematics/resurrectionVisuals';
-import { GROUP_B_TOTAL, SPECTER_BUDGET, SPECTER_MAX_PARTICLES, SPECTER_TOTAL } from '../cinematics/specterTimings';
+import { GROUP_B_TOTAL, SPECTER_BUDGET, SPECTER_MAX_PUFFS, SPECTER_TOTAL } from '../cinematics/specterTimings';
 import { isCameraClaimed, releaseCamera } from '../interaction/cameraOverride';
 import { playerSession } from '../interaction/playerSession';
 import { isAmberHue } from '../ui/theme/colorMath';
@@ -269,10 +269,10 @@ describe('resurrection run', () => {
     expect(scene.children).toHaveLength(children);
     // Ember geometry and specter geometry.
     expect(geometry).toHaveBeenCalledTimes(2);
-    // The ember and specter points materials, plus one clone for every material slot of the book.
+    // The ember and specter smoke materials, plus one clone for every material slot of the book.
     expect(material).toHaveBeenCalledTimes(2 + meshCount);
-    // The glow texture of the embers (no 2D context here, so the specter has no dot texture).
-    expect(texture).toHaveBeenCalledTimes(1);
+    // The glow texture of the embers and the cloud texture of the smoke.
+    expect(texture).toHaveBeenCalledTimes(2);
     const restored = BOOK_PARTS.flatMap((name) => meshesOf(handle.parts[name]).map((mesh) => mesh.material));
     expect(restored).toEqual(originals);
   });
@@ -304,22 +304,23 @@ describe('resurrection sources', () => {
     }
   });
 
-  it('draws the specter as one Points object, hidden before group B opens and after the end', () => {
+  it('draws the specter smoke as one instanced mesh, hidden before group B opens and after the end', () => {
     const run = start();
     const specter = run.assets.specter;
     expect(specter).not.toBeNull();
     expect(run.assets.group.children).toHaveLength(2);
-    expect(run.assets.group.children.every((child) => child instanceof THREE.Points)).toBe(true);
+    expect(run.assets.group.children.filter((child) => child instanceof THREE.Points)).toHaveLength(1);
+    expect(run.assets.group.children.filter((child) => child instanceof THREE.Mesh)).toHaveLength(1);
     let shownBeforeGroupB = false;
     let shownDuringGroupB = false;
     const done = play(run, 20, 0.05, () => {
-      if (specter!.points.visible && run.progress.groupBTime === 0) shownBeforeGroupB = true;
-      if (specter!.points.visible && run.progress.specterTime > 0) shownDuringGroupB = true;
+      if (specter!.object.visible && run.progress.groupBTime === 0) shownBeforeGroupB = true;
+      if (specter!.object.visible && run.progress.specterTime > 0) shownDuringGroupB = true;
     });
     expect(done).toBe(true);
     expect(shownBeforeGroupB).toBe(false);
     expect(shownDuringGroupB).toBe(true);
-    expect(specter!.points.visible).toBe(false);
+    expect(specter!.object.visible).toBe(false);
     run.dispose();
   });
 
@@ -331,7 +332,7 @@ describe('resurrection sources', () => {
       return count;
     });
     expect(counts).toEqual([SPECTER_BUDGET.low, SPECTER_BUDGET.medium, SPECTER_BUDGET.high]);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(SPECTER_MAX_PARTICLES);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(SPECTER_MAX_PUFFS);
   });
 
   it('has no trace of the old flat specter, smoke sprites or their step names', () => {
