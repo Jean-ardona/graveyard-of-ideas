@@ -218,3 +218,109 @@ export function wrappedSlots(occupied: readonly number[], quality: QualityLevel)
 export function tombVinePath(_shape: TombShape, mirrored: boolean): TombVinePoint[] {
   return TOMB_VINE_PATH.map((point) => ({ ...point, x: mirrored ? -point.x : point.x }));
 }
+
+/**
+ * The gate vines, in the frame of the gate (origin on the ground between the pillars, +z toward the player at
+ * the start, pillars at x = ±4.5, shafts 1.2 m wide from 0.6 m up, the iron crossbar along x at 3.9 m).
+ * - The left pillar: a thick vine rises from the ground by the passage, steps over the plinth, winds up the
+ *   shaft twice and runs along the crossbar wrapped around it, with two tendrils hanging from the bar.
+ * - The broken right pillar: a thinner vine winds once up its lower half.
+ * - A creeper crosses the ground over the fallen cap stone in front of the right pillar.
+ */
+export const GATE_PILLAR_HALF = 0.6;
+/** Distance of a vine from the pillar axis, on each face: the shaft half width plus room for the tube. */
+const GATE_WRAP = 0.7;
+const CROSSBAR = { y: 3.9, radius: 0.12 } as const;
+
+/**
+ * Points winding around a square pillar at `cx`, `cz`: a rounded square (a superellipse) at `half` from
+ * the axis, rising from `y0` to `y1` over `turns`, from angle `start` (0 is +x, π/2 is +z).
+ */
+export function squareSpiral(cx: number, cz: number, half: number, y0: number, y1: number, turns: number, start: number): Point3[] {
+  const count = Math.max(2, Math.round(turns * 16));
+  const points: Point3[] = [];
+  for (let index = 0; index <= count; index += 1) {
+    const t = index / count;
+    const angle = start + t * turns * Math.PI * 2;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    points.push({
+      x: cx + half * Math.sign(c) * Math.abs(c) ** 0.25,
+      y: y0 + (y1 - y0) * t,
+      z: cz + half * Math.sign(s) * Math.abs(s) ** 0.25,
+    });
+  }
+  return points;
+}
+
+/** Points winding around the crossbar from `x0` to `x1`, `turns` times, starting below the bar. */
+export function crossbarHelix(x0: number, x1: number, turns: number): Point3[] {
+  const count = Math.max(2, Math.round(turns * 8));
+  const points: Point3[] = [];
+  for (let index = 0; index <= count; index += 1) {
+    const t = index / count;
+    const angle = -Math.PI / 2 + t * turns * Math.PI * 2;
+    points.push({ x: x0 + (x1 - x0) * t, y: CROSSBAR.y + CROSSBAR.radius * Math.sin(angle), z: CROSSBAR.radius * Math.cos(angle) });
+  }
+  return points;
+}
+
+function gateVines(): Vine[] {
+  const left = -4.5;
+  const right = 4.5;
+  // Root by the passage, over the plinth steps (1.9 m wide to 0.3 m, 1.6 m wide to 0.6 m), then around the shaft.
+  const leftClimb: Point3[] = [
+    { x: -3.25, y: -0.02, z: 1.25 },
+    { x: -3.48, y: 0.33, z: 1.0 },
+    { x: -3.66, y: 0.64, z: 0.84 },
+    ...squareSpiral(left, 0, GATE_WRAP, 0.78, 3.72, 1.875, Math.PI / 4),
+    ...crossbarHelix(left + GATE_WRAP + 0.04, -1.9, 5),
+  ];
+  const hangers: VineStrand[] = [
+    {
+      points: [
+        { x: -2.45, y: 3.8, z: 0.11 },
+        { x: -2.4, y: 3.55, z: 0.14 },
+        { x: -2.47, y: 3.28, z: 0.12 },
+        { x: -2.42, y: 3.08, z: 0.13 },
+      ],
+      radiusStart: 0.012,
+      radiusEnd: 0.004,
+      thorns: false,
+    },
+    {
+      points: [
+        { x: -3.35, y: 3.8, z: -0.1 },
+        { x: -3.3, y: 3.6, z: -0.13 },
+        { x: -3.36, y: 3.42, z: -0.12 },
+      ],
+      radiusStart: 0.01,
+      radiusEnd: 0.004,
+      thorns: false,
+    },
+  ];
+  const rightClimb: Point3[] = [
+    { x: 3.25, y: -0.02, z: 1.2 },
+    { x: 3.48, y: 0.33, z: 0.98 },
+    { x: 3.66, y: 0.64, z: 0.84 },
+    ...squareSpiral(right, 0, GATE_WRAP, 0.78, 2.5, 1.1, (3 * Math.PI) / 4),
+  ];
+  // Over the fallen cap stone (its top is at most 0.34 m up, around x 5.9, z 1.6).
+  const creeper: Point3[] = [
+    { x: 4.95, y: -0.02, z: 1.12 },
+    { x: 5.3, y: 0.06, z: 1.32 },
+    { x: 5.6, y: 0.38, z: 1.48 },
+    { x: 5.95, y: 0.42, z: 1.62 },
+    { x: 6.3, y: 0.3, z: 1.78 },
+    { x: 6.62, y: 0.04, z: 1.95 },
+    { x: 6.95, y: -0.02, z: 2.15 },
+  ];
+  return [
+    [{ points: leftClimb, radiusStart: 0.04, radiusEnd: 0.009, thorns: true }, ...hangers],
+    [{ points: rightClimb, radiusStart: 0.03, radiusEnd: 0.007, thorns: true }],
+    [{ points: creeper, radiusStart: 0.026, radiusEnd: 0.006, thorns: true }],
+  ];
+}
+
+/** The gate vines, in gate space. Fixed: the gate never changes. */
+export const GATE_VINES: readonly Vine[] = gateVines();

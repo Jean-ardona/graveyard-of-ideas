@@ -146,10 +146,16 @@ export const PLAYER_RADIUS = 0.35;
 const GATE_PILLAR_X = 4.5;
 const GATE_WALL_X = 8.5;
 
-const GATE_COLLIDERS: readonly BoxCollider[] = [-1, 1].flatMap((side) => [
-  { x: side * GATE_PILLAR_X, z: GATE_POSITION.z, halfWidth: 0.95, halfDepth: 0.95, rotation: 0 },
-  { x: side * GATE_WALL_X, z: GATE_POSITION.z, halfWidth: 3.25, halfDepth: 0.3, rotation: 0 },
-]);
+/** The cap stone that fell from the broken right pillar, lying in front of it (see `Gate.tsx`). */
+const FALLEN_CAP: BoxCollider = { x: GATE_PILLAR_X + 1.4, z: GATE_POSITION.z + 1.6, halfWidth: 0.8, halfDepth: 0.8, rotation: 0.5 };
+
+const GATE_COLLIDERS: readonly BoxCollider[] = [
+  ...[-1, 1].flatMap((side) => [
+    { x: side * GATE_PILLAR_X, z: GATE_POSITION.z, halfWidth: 0.95, halfDepth: 0.95, rotation: 0 },
+    { x: side * GATE_WALL_X, z: GATE_POSITION.z, halfWidth: 3.25, halfDepth: 0.3, rotation: 0 },
+  ]),
+  FALLEN_CAP,
+];
 
 const HUT_COLLIDER: BoxCollider = {
   x: HUT_POSITION.x,
