@@ -41,8 +41,8 @@ describe('bookLook colors', () => {
     expect(luminance(BOOK_LOOK.pageEdge)).toBeGreaterThanOrEqual(2 * luminance(COLORS.bookCover));
   });
 
-  it('never has less blue than red', () => {
-    for (const hex of LOOK_COLORS) {
+  it('never has less blue than red, except the ivory paper of the pages', () => {
+    for (const hex of LOOK_COLORS.filter((color) => color !== TOKENS.color.bookPaper)) {
       const { r, b } = new THREE.Color(hex);
       expect(b, hex).toBeGreaterThanOrEqual(r);
     }

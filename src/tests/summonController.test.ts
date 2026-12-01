@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import ts from 'typescript';
 import { magicCount } from '../ui/summon/pageMagic';
-import { getPageOpen, setPageOpen } from '../ui/summon/pageOpenSignal';
 import { createSummonController } from '../ui/summon/summonController';
 import type { SummonController } from '../ui/summon/summonController';
 import { installFrameClock } from './summonHarness';
@@ -85,13 +84,11 @@ function withLayer(): { controller: SummonController; layer: HTMLCanvasElement }
 beforeEach(() => {
   clock = installFrameClock();
   element = page();
-  setPageOpen(false);
 });
 
 afterEach(() => {
   clock.restore();
   document.body.replaceChildren();
-  setPageOpen(false);
   vi.restoreAllMocks();
 });
 
@@ -561,23 +558,6 @@ describe('summonController streams', () => {
     expect(controller.isSessionOpen()).toBe(false);
     expect(clock.pending()).toBe(0);
     controller.closeSession();
-  });
-
-  it('writes the page-open signal: true from the intro, false when the outro begins and at the end', () => {
-    const { controller } = withLayer();
-    expect(getPageOpen()).toBe(false);
-    controller.start(element, 'full', 'summon', 'low');
-    expect(getPageOpen()).toBe(true);
-    run(INTRO_MS + 300);
-    expect(getPageOpen()).toBe(true);
-    controller.start(element, 'full', 'dismiss', 'low');
-    expect(getPageOpen()).toBe(false);
-    run(OUTRO_MS + 100);
-    expect(getPageOpen()).toBe(false);
-    controller.start(element, 'full', 'summon', 'low');
-    expect(getPageOpen()).toBe(true);
-    controller.closeSession();
-    expect(getPageOpen()).toBe(false);
   });
 
   it('takes the skip first when closing during the intro, so the outro starts from the reading level', () => {

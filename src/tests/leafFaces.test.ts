@@ -85,7 +85,12 @@ describe('leaf face properties', () => {
           const expected = [
             page.title ?? '',
             page.subtitle ?? '',
-            ...page.fields.flatMap((field) => [field.label, field.value]),
+            // An empty field shows its hint instead of a value.
+            ...page.fields.flatMap((field) => {
+              // A single-line field drops line breaks, as the browser does.
+              const shown = field.multiline ? field.value : field.value.replace(/[\r\n]/g, '');
+              return [field.label, shown === '' ? field.placeholder : shown];
+            }),
             page.resurrectButton?.label ?? '',
             pageCaption(j),
           ].join('');
@@ -256,14 +261,14 @@ describe('leaf faces', () => {
     expect(faces.map((face) => textOf(face.front)).join('')).not.toMatch(/GOALMARK|EPITAPHMARK|NOTESMARK/);
   });
 
-  it('clips a long title to three lines with an ellipsis and a field to five lines', () => {
+  it('clips a long title to three lines with an ellipsis and a field to its rows', () => {
     const long = Array.from({ length: 80 }, (_, i) => `word${i}`).join(' ');
     const lines = wrapText(long, 0.86, PAGE_METRICS.titleSize, 'title', measure, 3, true);
     expect(lines).toHaveLength(3);
     expect(lines[2]?.endsWith('…')).toBe(true);
     const [, second] = leafFaces({ ...project, description: long }, true, measure);
     const body = second.front.filter((op) => op.kind === 'text' && op.text.startsWith('word'));
-    expect(body).toHaveLength(5);
+    expect(body).toHaveLength(PAGE_METRICS.multilineRows);
   });
 
   it('wraps greedily at spaces, on paragraph breaks and inside a word that is too wide', () => {

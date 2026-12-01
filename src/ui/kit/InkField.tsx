@@ -146,7 +146,12 @@ export default function InkField({
   const charClass = (item: InkChar): string => (!still && item.id >= freshFrom ? 'ink-char ink-in' : 'ink-char');
 
   return (
-    <div className={multiline ? 'ink-field ink-field-multiline' : 'ink-field'} data-still={still ? 'true' : 'false'} style={DRY_STYLE}>
+    <div
+      className={multiline ? 'ink-field ink-field-multiline' : 'ink-field'}
+      data-still={still ? 'true' : 'false'}
+      data-empty={value === '' ? 'true' : 'false'}
+      style={DRY_STYLE}
+    >
       {multiline ? (
         <textarea
           {...rest}

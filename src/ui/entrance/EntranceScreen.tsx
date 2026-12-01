@@ -63,6 +63,7 @@ export default function EntranceScreen({ phase, reducedMotion, onEnter, onGone }
       <div className="entrance-veil" aria-hidden="true" />
       <div className="entrance-fog entrance-fog-a" aria-hidden="true" />
       <div className="entrance-fog entrance-fog-b" aria-hidden="true" />
+      <div className="entrance-scrim" aria-hidden="true" />
       <div className="entrance-vignette" aria-hidden="true" />
       <div className="entrance-content">
         <h1 id="entrance-title" className="entrance-title">

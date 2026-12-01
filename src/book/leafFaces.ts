@@ -9,8 +9,10 @@ import { PAGE_COUNT } from './pageTurn';
  * the same ops serve the HTML overlay and a texture of any pixel size.
  */
 
-export type FontRole = 'title' | 'body';
-export type TextTone = 'ink' | 'muted' | 'button';
+/** Headings (Grenze Gotisch), text (Fondamento) and hints (Fondamento Italic). */
+export type FontRole = 'title' | 'body' | 'italic';
+/** `hint` is the faint placeholder of an empty field. */
+export type TextTone = 'ink' | 'muted' | 'hint' | 'button';
 /** Width of `text` at font `size`, in page-width units. The canvas adapter passes `ctx.measureText`. */
 export type TextMeasure = (text: string, size: number, font: FontRole) => number;
 
@@ -23,6 +25,8 @@ export type DrawOp =
       /** Top of the line box. */
       y: number;
       size: number;
+      /** Line height as a multiple of `size`; the text is centered in its line box. */
+      lineHeight: number;
       font: FontRole;
       align: 'left' | 'center';
       tone: TextTone;
@@ -40,7 +44,8 @@ export const PAGE_REFERENCE_WIDTH_PX = 480;
 
 const px = (pixels: number): number => pixels / PAGE_REFERENCE_WIDTH_PX;
 
-const PADDING_X = 0.07;
+/** The text sits inside the ruled frame of the paper (see `bookPaper.ts`). */
+const PADDING_X = 0.1;
 
 /**
  * Page layout in page-width units, shared by the overlay (value times the page width in pixels) and
@@ -49,29 +54,36 @@ const PADDING_X = 0.07;
 export const PAGE_METRICS = {
   /** Height of the page face in page widths (inner leaf height over inner leaf width). */
   height: 0.37 / 0.276,
-  paddingTop: 0.06,
+  paddingTop: 0.1,
   paddingX: PADDING_X,
   /** The overlay's 12 percent margin is relative to the content width. */
   titleMarginTop: 0.12 * (1 - 2 * PADDING_X),
-  titleMarginBottom: px(12),
-  titleSize: px(30),
-  titleLineHeight: 1.2,
+  titleMarginBottom: px(10),
+  titleSize: px(38),
+  titleLineHeight: 1.15,
   titleMaxLines: 3,
-  bodySize: px(16),
-  bodyLineHeight: 1.2,
-  buttonSize: px(15),
-  captionSize: px(13),
-  captionMarginTop: px(16),
+  /** Field headings, in the title font. */
+  labelSize: px(27),
+  labelLineHeight: 1.1,
+  bodySize: px(19),
+  bodyLineHeight: 1.3,
+  buttonSize: px(21),
+  captionSize: px(16),
+  /** Distance from the bottom edge of the page to the bottom of the caption line. */
+  captionBottom: 0.075,
   fieldGap: px(14),
-  labelGap: px(4),
-  fieldPaddingX: px(8),
-  fieldPaddingY: px(6),
-  fieldBorder: px(1),
-  fieldRadius: px(3),
-  buttonPaddingX: px(14),
-  buttonPaddingY: px(6),
-  /** Lines a multiline field shows, like a textarea with `rows=5`. */
-  multilineRows: 5,
+  labelGap: px(2),
+  /** Fields have no box: the text is written on the paper. */
+  fieldPaddingX: 0,
+  fieldPaddingY: px(2),
+  fieldBorder: 0,
+  fieldRadius: 0,
+  buttonPaddingX: px(16),
+  buttonPaddingY: px(5),
+  /** The button is a double ink rule: two lines of this width with one line of gap. */
+  buttonBorder: px(1),
+  /** Lines a multiline field shows, like a textarea with `rows=4`. */
+  multilineRows: 4,
 } as const;
 
 const CONTENT_WIDTH = 1 - 2 * PADDING_X;
@@ -166,7 +178,17 @@ function addLines(ops: DrawOp[], lines: string[], y: number, style: LineStyle): 
   const step = style.size * style.lineHeight;
   lines.forEach((text, i) => {
     if (text === '') return;
-    ops.push({ kind: 'text', text, x: style.x, y: y + i * step, size: style.size, font: style.font, align: style.align, tone: style.tone });
+    ops.push({
+      kind: 'text',
+      text,
+      x: style.x,
+      y: y + i * step,
+      size: style.size,
+      lineHeight: style.lineHeight,
+      font: style.font,
+      align: style.align,
+      tone: style.tone,
+    });
   });
   return y + lines.length * step;
 }
@@ -181,35 +203,53 @@ function addTitle(ops: DrawOp[], title: string, y: number, measure: TextMeasure)
 
 function addSubtitle(ops: DrawOp[], subtitle: string, y: number, measure: TextMeasure): number {
   const m = PAGE_METRICS;
-  const lines = wrapText(subtitle, CONTENT_WIDTH, m.bodySize, 'body', measure, m.titleMaxLines, false);
-  const style: LineStyle = { x: 0.5, size: m.bodySize, font: 'body', align: 'center', tone: 'ink', lineHeight: m.bodyLineHeight };
+  const lines = wrapText(subtitle, CONTENT_WIDTH, m.bodySize, 'italic', measure, m.titleMaxLines, false);
+  const style: LineStyle = { x: 0.5, size: m.bodySize, font: 'italic', align: 'center', tone: 'muted', lineHeight: m.bodyLineHeight };
   return addLines(ops, lines, y, style);
 }
 
 function addField(ops: DrawOp[], spec: PageDescriptor['fields'][number], y: number, measure: TextMeasure): number {
   const m = PAGE_METRICS;
-  const body: LineStyle = { x: m.paddingX, size: m.bodySize, font: 'body', align: 'left', tone: 'ink', lineHeight: m.bodyLineHeight };
-  const boxTop = addLines(ops, [spec.label], y, body) + m.labelGap;
+  const label: LineStyle = { x: m.paddingX, size: m.labelSize, font: 'title', align: 'left', tone: 'ink', lineHeight: m.labelLineHeight };
+  // The heading wraps like the HTML label does, should it ever be wider than the page.
+  const labelLines = wrapLines(spec.label, CONTENT_WIDTH, m.labelSize, 'title', measure);
+  const boxTop = addLines(ops, labelLines, y, label) + m.labelGap;
   const rows = spec.multiline ? m.multilineRows : 1;
   const boxHeight = rows * m.bodySize * m.bodyLineHeight + 2 * (m.fieldPaddingY + m.fieldBorder);
   ops.push({ kind: 'box', x: m.paddingX, y: boxTop, w: CONTENT_WIDTH, h: boxHeight, role: 'field' });
   const inset = m.fieldBorder + m.fieldPaddingX;
+  const textTop = boxTop + m.fieldBorder + m.fieldPaddingY;
+  const body: LineStyle = { x: m.paddingX + inset, size: m.bodySize, font: 'body', align: 'left', tone: 'ink', lineHeight: m.bodyLineHeight };
   // A single-line input drops line breaks from its value, as the browser does.
   const value = spec.multiline ? spec.value : spec.value.replace(/[\r\n]/g, '');
-  const lines = wrapText(value, CONTENT_WIDTH - 2 * inset, m.bodySize, 'body', measure, rows, false);
-  addLines(ops, lines, boxTop + m.fieldBorder + m.fieldPaddingY, { ...body, x: m.paddingX + inset });
+  if (value === '') {
+    // An empty field shows its faint hint, on one line, as the browser shows a placeholder.
+    const hint = wrapText(spec.placeholder, CONTENT_WIDTH - 2 * inset, m.bodySize, 'italic', measure, 1, true);
+    addLines(ops, hint, textTop, { ...body, font: 'italic', tone: 'hint' });
+  } else {
+    addLines(ops, wrapText(value, CONTENT_WIDTH - 2 * inset, m.bodySize, 'body', measure, rows, false), textTop, body);
+  }
   return boxTop + boxHeight + m.fieldGap;
 }
 
 function addButton(ops: DrawOp[], label: string, y: number, measure: TextMeasure): number {
   const m = PAGE_METRICS;
-  const inset = m.fieldBorder + m.buttonPaddingX;
-  const width = Math.min(CONTENT_WIDTH, measure(label, m.buttonSize, 'body') + 2 * inset);
-  const height = m.buttonSize * m.bodyLineHeight + 2 * (m.buttonPaddingY + m.fieldBorder);
-  ops.push({ kind: 'box', x: m.paddingX, y, w: width, h: height, role: 'button' });
-  const style: LineStyle = { x: m.paddingX + inset, size: m.buttonSize, font: 'body', align: 'left', tone: 'button', lineHeight: m.bodyLineHeight };
-  addLines(ops, [label], y + m.fieldBorder + m.buttonPaddingY, style);
+  const edge = 3 * m.buttonBorder;
+  const inset = edge + m.buttonPaddingX;
+  const width = Math.min(CONTENT_WIDTH, measure(label, m.buttonSize, 'title') + 2 * inset);
+  const height = m.buttonSize * m.bodyLineHeight + 2 * (m.buttonPaddingY + edge);
+  // Centered on the page, as the overlay centers it.
+  const x = 0.5 - width / 2;
+  ops.push({ kind: 'box', x, y, w: width, h: height, role: 'button' });
+  const style: LineStyle = { x: 0.5, size: m.buttonSize, font: 'title', align: 'center', tone: 'button', lineHeight: m.bodyLineHeight };
+  addLines(ops, [label], y + edge + m.buttonPaddingY, style);
   return y + height;
+}
+
+/** Top of the caption line: it sits at the bottom of the page, whatever is above it. */
+export function captionTop(): number {
+  const m = PAGE_METRICS;
+  return m.height - m.captionBottom - m.captionSize * m.bodyLineHeight;
 }
 
 function pageOps(page: PageDescriptor, pageIndex: number, measure: TextMeasure): DrawOp[] {
@@ -219,9 +259,9 @@ function pageOps(page: PageDescriptor, pageIndex: number, measure: TextMeasure):
   if (page.title !== undefined) y = addTitle(ops, page.title, y, measure);
   if (page.subtitle !== undefined) y = addSubtitle(ops, page.subtitle, y, measure);
   for (const spec of page.fields) y = addField(ops, spec, y, measure);
-  if (page.resurrectButton !== undefined) y = addButton(ops, page.resurrectButton.label, y, measure);
-  const caption: LineStyle = { x: 0.5, size: m.captionSize, font: 'body', align: 'center', tone: 'muted', lineHeight: m.bodyLineHeight };
-  addLines(ops, [pageCaption(pageIndex)], y + m.captionMarginTop, caption);
+  if (page.resurrectButton !== undefined) addButton(ops, page.resurrectButton.label, y, measure);
+  const caption: LineStyle = { x: 0.5, size: m.captionSize, font: 'italic', align: 'center', tone: 'muted', lineHeight: m.bodyLineHeight };
+  addLines(ops, [pageCaption(pageIndex)], captionTop(), caption);
   return ops;
 }
 

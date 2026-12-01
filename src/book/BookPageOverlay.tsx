@@ -4,11 +4,11 @@ import type { Project, ResurrectInput } from '../domain';
 import { useAppStore } from '../store/appStore';
 import { COPY, errorMessage } from '../ui/copy';
 import { Button } from '../ui/kit';
-import { BOOK_BODY_STACK, BOOK_FONT_STACK } from './bookFonts';
+import { BOOK_BODY_STACK, BOOK_FONT_STACK, BOOK_ITALIC_STACK } from './bookFonts';
 import { BOOK_LOOK } from './bookLook';
 import { layoutPages } from './bookPageLayout';
 import FieldEditor from './FieldEditor';
-import { PAGE_METRICS, PAGE_REFERENCE_WIDTH_PX, pageCaption } from './leafFaces';
+import { PAGE_METRICS, PAGE_REFERENCE_WIDTH_PX, captionTop, pageCaption } from './leafFaces';
 import { reportOverlayOpaque } from './leafTextureLayer';
 import { crossfadeSeconds } from './pageCrossfade';
 import { mirrorPageRect, usePageRect } from './pageRect';
@@ -34,6 +34,7 @@ function scaled(value: number, width: number): string {
 
 function contentStyle(width: number, fadeSeconds: number): CSSProperties {
   return {
+    position: 'relative',
     boxSizing: 'border-box',
     width: '100%',
     height: '100%',
@@ -48,6 +49,7 @@ function contentStyle(width: number, fadeSeconds: number): CSSProperties {
     color: BOOK_LOOK.leafInk,
     fontFamily: BOOK_BODY_STACK,
     fontSize: scaled(M.bodySize, width),
+    lineHeight: M.bodyLineHeight,
     /** Fades the page in the moment it mounts, as soon as the cover is open (see index.html). */
     animation: fadeSeconds === 0 ? 'none' : `book-page-fade-in ${fadeSeconds}s ease-out`,
   };
@@ -69,21 +71,37 @@ function titleStyle(width: number): CSSProperties {
   };
 }
 
+/** The resurrection button: a double ink rule around words in the title font, centered (see `.book-button`). */
 function buttonStyle(width: number): CSSProperties {
   return {
+    display: 'block',
+    margin: '0 auto',
+    maxWidth: '100%',
     padding: `${scaled(M.buttonPaddingY, width)} ${scaled(M.buttonPaddingX, width)}`,
-    background: BOOK_LOOK.buttonFill,
-    color: BOOK_LOOK.buttonText,
-    border: `${scaled(M.fieldBorder, width)} solid ${BOOK_LOOK.buttonBorder}`,
-    borderRadius: scaled(M.fieldRadius, width),
-    fontFamily: BOOK_BODY_STACK,
+    borderWidth: scaled(3 * M.buttonBorder, width),
+    fontFamily: BOOK_FONT_STACK,
     fontSize: scaled(M.buttonSize, width),
+    lineHeight: M.bodyLineHeight,
+  };
+}
+
+function captionStyle(width: number): CSSProperties {
+  return {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: scaled(captionTop(), width),
+    margin: 0,
+    textAlign: 'center',
+    fontFamily: BOOK_ITALIC_STACK,
+    fontSize: scaled(M.captionSize, width),
+    lineHeight: M.bodyLineHeight,
+    color: BOOK_LOOK.leafMuted,
   };
 }
 
 /** The Close button is window furniture, not part of the page, so its size does not follow the page. */
 const CLOSE_STYLE: CSSProperties = {
-  ...buttonStyle(PAGE_REFERENCE_WIDTH_PX),
   position: 'fixed',
   top: '16px',
   right: '16px',
@@ -197,7 +215,9 @@ export default function BookPageOverlay({ project, onResurrect }: BookPageOverla
           }}
         >
           {page.title !== undefined && <h2 style={titleStyle(pageWidth)}>{page.title}</h2>}
-          {page.subtitle !== undefined && <p style={{ textAlign: 'center', margin: 0 }}>{page.subtitle}</p>}
+          {page.subtitle !== undefined && (
+            <p style={{ textAlign: 'center', margin: 0, fontFamily: BOOK_ITALIC_STACK, color: BOOK_LOOK.leafMuted }}>{page.subtitle}</p>
+          )}
           {page.fields.map((spec) => (
             <FieldEditor
               key={`${project.id}-${spec.field}`}
@@ -208,7 +228,12 @@ export default function BookPageOverlay({ project, onResurrect }: BookPageOverla
             />
           ))}
           {page.resurrectButton !== undefined && (
-            <Button disabled={page.resurrectButton.disabled} onClick={pressResurrect} style={buttonStyle(pageWidth)}>
+            <Button
+              className="book-button"
+              disabled={page.resurrectButton.disabled}
+              onClick={pressResurrect}
+              style={buttonStyle(pageWidth)}
+            >
               {page.resurrectButton.label}
             </Button>
           )}
@@ -217,20 +242,12 @@ export default function BookPageOverlay({ project, onResurrect }: BookPageOverla
               {errorMessage('invalid_next_action')}
             </p>
           )}
-          <p
-            style={{
-              textAlign: 'center',
-              fontSize: scaled(M.captionSize, pageWidth),
-              margin: `${scaled(M.captionMarginTop, pageWidth)} 0 0`,
-              color: BOOK_LOOK.leafMuted,
-            }}
-          >
-            {pageCaption(pageIndex)}
-          </p>
+          <p style={captionStyle(pageWidth)}>{pageCaption(pageIndex)}</p>
         </div>
       </div>
       <Button
         onClick={closeBook}
+        keyHint={COPY.keys.back}
         data-testid="book-close-button"
         style={{ ...CLOSE_STYLE, opacity: backDrag ? 0 : 1, pointerEvents: backDrag ? 'none' : 'auto' }}
       >

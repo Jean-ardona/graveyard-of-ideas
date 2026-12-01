@@ -50,12 +50,26 @@ const ERRORS: Record<DomainErrorCode | StorageErrorCode, string> = {
 };
 
 export const COPY = {
+  /** Keys shown as small key caps next to the buttons and prompts they trigger. */
+  keys: {
+    menu: 'M',
+    back: 'Esc',
+    navigate: '↑ ↓',
+    select: 'Enter',
+  },
   menu: {
     calmMode: 'Calm mode',
-    open: 'Menu (M)',
-    dialog: 'The keeper\'s menu',
-    title: 'Menu',
+    open: 'Menu',
+    dialog: 'The keeper\'s ledger',
+    title: 'The Keeper\'s Ledger',
+    subtitle: 'Everything the keeper writes down for you.',
     close: 'Close the menu',
+    navigate: 'Navigate',
+    select: 'Select',
+    sectionsLabel: 'Ledger sections',
+    comfortHint: 'How the night looks and sounds.',
+    controlsHint: 'How to walk the grounds.',
+    dataHint: 'Keep a copy of the graveyard, or bring one back.',
     comfortTitle: 'Comfort',
     reducedAnimations: 'Reduced animations',
     quality: 'Quality',
@@ -76,9 +90,8 @@ export const COPY = {
     imported: 'The graveyard was replaced by the file.',
   },
   prompts: {
-    key: '[ E ] ',
+    key: 'E',
     resume: 'Click to resume',
-    enterHut: "Enter the keeper's hut",
   },
   entrance: {
     title: 'Graveyard of Ideas',
@@ -127,6 +140,13 @@ export const COPY = {
     idea: 'The idea in one line',
     nextAction: 'Realistic next action',
     smallerVersion: 'A smaller version (optional)',
+    /** Faint hints in an empty field, so the page shows where to write. */
+    placeholders: {
+      abandonReason: 'Write why it stopped…',
+      description: 'Write the idea in one line…',
+      nextAction: 'Write one small step…',
+      reducedVersion: 'Write a lighter version…',
+    },
     descriptionEmpty: 'The first page cannot be left empty. Your last saved words are kept.',
   },
   resurrection: {

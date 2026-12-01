@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BOOK_BODY_STACK, BOOK_FONT_STACK, ensureBookFont } from '../book/bookFonts';
+import { BOOK_BODY_STACK, BOOK_FONT_FAMILIES, BOOK_FONT_STACK, BOOK_ITALIC_STACK, ensureBookFont } from '../book/bookFonts';
 
 const FONT_DIR = '/public/fonts/im-fell-english/';
 const FONT_FILES = Object.keys(import.meta.glob('/public/fonts/im-fell-english/*'));
+const BOOK_FONT_FILES = Object.keys(import.meta.glob(['/public/fonts/grenze-gotisch/*', '/public/fonts/fondamento/*']));
+const BOOK_FILES: [string, string][] = [
+  ['Grenze Gotisch', '/fonts/grenze-gotisch/GrenzeGotisch-VariableFont_wght.ttf'],
+  ['Fondamento', '/fonts/fondamento/Fondamento-Regular.ttf'],
+  ['Fondamento Italic', '/fonts/fondamento/Fondamento-Italic.ttf'],
+];
 const raw = import.meta.glob<string>(['/index.html', '/docs/ASSETS.md'], {
   query: '?raw',
   import: 'default',
@@ -46,17 +52,25 @@ describe('bookFonts', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps the fallback stack ending in generic serif', () => {
-    expect(BOOK_FONT_STACK).toBe(
-      "'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif",
-    );
-    expect(BOOK_FONT_STACK.endsWith('serif')).toBe(true);
+  it('names the heading, text and hint families first, with fallbacks ending in generic serif', () => {
+    expect(BOOK_FONT_STACK.startsWith("'Grenze Gotisch',")).toBe(true);
+    expect(BOOK_BODY_STACK.startsWith("'Fondamento',")).toBe(true);
+    expect(BOOK_ITALIC_STACK.startsWith("'Fondamento Italic',")).toBe(true);
+    for (const stack of [BOOK_FONT_STACK, BOOK_BODY_STACK, BOOK_ITALIC_STACK]) {
+      expect(stack.endsWith('serif')).toBe(true);
+      expect(stack).not.toBe('serif');
+    }
   });
 
-  it('has a legible body stack that ends in generic serif and is not the bare keyword', () => {
-    expect(BOOK_BODY_STACK).not.toBe('serif');
-    expect(BOOK_BODY_STACK.endsWith('serif')).toBe(true);
-    expect(BOOK_BODY_STACK).not.toContain('IM Fell');
+  it('ships every book family as a local file declared in index.html and logged in docs/ASSETS.md', () => {
+    for (const [family, file] of BOOK_FILES) {
+      expect(BOOK_FONT_FILES).toContain(`/public${file}`);
+      expect(html).toContain(`font-family: '${family}'`);
+      expect(html).toContain(`url('${file}')`);
+      expect(assets).toContain(file.split('/').pop() as string);
+    }
+    expect(BOOK_FONT_FILES).toContain('/public/fonts/grenze-gotisch/OFL.txt');
+    expect(BOOK_FONT_FILES).toContain('/public/fonts/fondamento/OFL.txt');
   });
 
   it('resolves when document.fonts is missing', async () => {
@@ -64,13 +78,13 @@ describe('bookFonts', () => {
     await expect(ensureBookFont()).resolves.toBeUndefined();
   });
 
-  it('resolves silently when the load rejects, with one load call', async () => {
+  it('resolves silently when the load rejects, with one load call per book family', async () => {
     const load = vi.fn(() => Promise.reject(new Error('network')));
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     setFonts({ load });
     await expect(ensureBookFont()).resolves.toBeUndefined();
-    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(BOOK_FONT_FAMILIES.length);
     expect(log).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
   });

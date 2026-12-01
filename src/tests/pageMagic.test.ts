@@ -28,7 +28,7 @@ import type { PagePose } from '../ui/summon/pageSummon';
 import { STREAM_LOOK, SUMMON_TIMINGS } from '../ui/summon/summonTimings';
 import { MAGIC_CAP } from '../world/atmosphere/budget';
 
-const SOURCES = import.meta.glob<string>(['../ui/summon/pageMagic.ts', '../ui/summon/summonTimings.ts', '../interaction/sceneFreeze.ts'], {
+const SOURCES = import.meta.glob<string>(['../ui/summon/pageMagic.ts', '../ui/summon/summonTimings.ts', '../interaction/frameDelta.ts'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -161,7 +161,7 @@ describe('stream state timeline', () => {
 
 describe('page magic is pure and allocation free', () => {
   it('imports no React, Three.js, DOM, store or timers, never calls Math.random and has no color literal', () => {
-    for (const name of ['pageMagic.ts', 'summonTimings.ts', 'sceneFreeze.ts']) {
+    for (const name of ['pageMagic.ts', 'summonTimings.ts', 'frameDelta.ts']) {
       const code = withoutComments(sourceOf(name));
       expect(code, name).not.toBe('');
       expect(code, name).not.toMatch(/from\s+['"](react|react-dom|three|zustand|@react-three\/[^'"]*)['"]/);

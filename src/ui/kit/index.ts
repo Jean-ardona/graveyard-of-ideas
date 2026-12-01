@@ -3,6 +3,7 @@ export { default as Choice } from './Choice';
 export { default as Field } from './Field';
 export { default as FileButton } from './FileButton';
 export { default as InkField } from './InkField';
+export { default as KeyCap } from './KeyCap';
 export { default as MenuList } from './MenuList';
 export type { MenuItem } from './MenuList';
 export { default as PageSurface } from './PageSurface';

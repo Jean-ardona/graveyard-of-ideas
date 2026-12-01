@@ -15,7 +15,10 @@ import {
 } from '../book/leafTextureLayer';
 import { createPageTurnState } from '../book/pageTurn';
 
-vi.mock('../ui/page/paperTexture', () => ({ getPaperCanvas: () => null }));
+vi.mock('../book/bookPaper', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../book/bookPaper')>()),
+  getBookPaper: () => null,
+}));
 const PROJECT: PageProject = {
   title: 'The Clockwork Orchard',
   description: 'Trees that tell the time',
@@ -34,7 +37,7 @@ interface Rig {
   /** For every drawing call: whether the first leaf showed its texture at that moment. */
   shownAtDraw: boolean[];
   resolveFont: () => void;
-  options: { createCanvas: () => HTMLCanvasElement; loadFont: () => Promise<void> };
+  options: { createCanvas: () => HTMLCanvasElement; loadFont: () => Promise<void>; loadPaper: () => Promise<void> };
 }
 
 function rig(): Rig {
@@ -62,7 +65,9 @@ function rig(): Rig {
     };
     return { width: 0, height: 0, getContext: () => context } as unknown as HTMLCanvasElement;
   };
-  return { meshes, shared, shownAtDraw, resolveFont, options: { createCanvas, loadFont: () => font } };
+  // The paper photo never arrives here, so only the font triggers a redraw.
+  const loadPaper = (): Promise<void> => new Promise<void>(() => undefined);
+  return { meshes, shared, shownAtDraw, resolveFont, options: { createCanvas, loadFont: () => font, loadPaper } };
 }
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));

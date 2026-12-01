@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * - idle: Pointer Lock not requested yet; walking works, a click requests the lock.
+ * - idle: Pointer Lock not requested yet; walking is off until the first lock or fallback.
  * - locked: mouse movement turns the view; walking works.
  * - lost: the lock was lost (Escape, focus loss); walking is off and a resume overlay shows.
  * - released: the cursor was freed on purpose (menus, books); walking and look are off.
@@ -11,7 +11,7 @@ export type PointerMode = 'idle' | 'locked' | 'lost' | 'released' | 'fallback';
 
 /** Whether the player may walk in this mode. */
 export function allowsMovement(mode: PointerMode): boolean {
-  return mode === 'idle' || mode === 'locked' || mode === 'fallback';
+  return mode === 'locked' || mode === 'fallback';
 }
 
 /** Mode after the browser reports a Pointer Lock change on the canvas. */

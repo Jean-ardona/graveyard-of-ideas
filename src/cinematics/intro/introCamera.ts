@@ -62,6 +62,30 @@ export function writeIntroCamera(schedule: IntroSchedule, elapsed: number, playe
   return blendPose(FROM, TO, smoothstep(travelFraction(schedule, elapsed)), INTRO_ARC_HEIGHT, out);
 }
 
+/**
+ * The slow float of the guardian around its path, in meters: a bob and a sway made of a few slow sines at
+ * unrelated rates, so it never looks like a loop. The camera looks at the places, not at the orb, so the
+ * float shows on screen.
+ */
+export const GUARDIAN_DRIFT = { bob: 0.13, sway: 0.1 } as const;
+
+const TAU = Math.PI * 2;
+
+/**
+ * Adds the float at `elapsed` seconds to `out`, scaled by `amount` (the presence: 0 before the guardian has
+ * gathered and once it has gone, so the start and the end are exactly on the path). Returns `out`. Finite
+ * for any input; never moves the point by more than `bob * 1.3` up or down and `sway * 1.35` sideways.
+ */
+export function writeGuardianDrift(elapsed: number, amount: number, out: Point3): Point3 {
+  const t = finiteOr(elapsed, 0);
+  const k = Math.max(0, Math.min(1, finiteOr(amount, 0)));
+  const { bob, sway } = GUARDIAN_DRIFT;
+  out.x += k * sway * (Math.sin(TAU * 0.21 * t) + 0.35 * Math.sin(TAU * 0.53 * t + 1.3));
+  out.y += k * bob * (Math.sin(TAU * 0.32 * t) + 0.3 * Math.sin(TAU * 0.71 * t + 0.4));
+  out.z += k * sway * 0.8 * Math.cos(TAU * 0.17 * t + 0.7);
+  return out;
+}
+
 function anchorOf(stop: IntroStop, start: Point3, anchors: IntroAnchors): Point3 {
   return stop === 'player' ? start : anchors[stop];
 }

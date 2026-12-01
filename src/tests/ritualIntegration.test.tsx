@@ -34,6 +34,7 @@ import type { GraveyardStore, StorageLike } from '../store';
 import { appStore } from '../store/appStore';
 import { emptyData } from '../store/persistence';
 import { COPY } from '../ui/copy';
+import { lockPointerForTest } from './lockedPointer';
 import RitualOverlay from '../ui/ritual/RitualOverlay';
 import { GRAVE_SLOTS } from '../world/config';
 import { toTombDescriptor } from '../world/tombLogic';
@@ -89,11 +90,14 @@ async function reload(storage: StorageLike) {
   return { store: stores.createGraveyardStore(storage), machine: machines.ritualMachine, flags, tombs };
 }
 
+let unlockPointer: () => void;
 beforeEach(() => {
+  unlockPointer = lockPointerForTest();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => null) as never);
 });
 
 afterEach(() => {
+  unlockPointer();
   cleanup();
   detachers.splice(0).forEach((detach) => detach());
   resetRevealPending();

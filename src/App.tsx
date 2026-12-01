@@ -16,10 +16,7 @@ import { useIntroPhase } from './cinematics/introSession';
 import { launchIntro } from './cinematics/introLaunch';
 import { introVoice } from './cinematics/intro/introVoice';
 import { useResurrecting } from './cinematics/resurrectionSession';
-import FreezeBridge from './interaction/FreezeBridge';
 import { closeMenuForPlain, useMenuOpen } from './interaction/menuSession';
-import { frameloopFor } from './interaction/sceneFreeze';
-import { useSceneFrozen } from './interaction/useSceneFrozen';
 import { requestPointer } from './interaction/pointerLock';
 import { attachRisenSession, useRisenPhase } from './interaction/risenSession';
 import { attachRitualSession, useRitualNotice, useRitualPhase } from './interaction/ritualSession';
@@ -85,7 +82,6 @@ export default function App() {
   const introActive = useIntroPhase() !== 'idle';
   const busy = useReadingPhase() !== 'closed' || ritualPhase !== 'idle' || resurrecting || risenOpen || plainOpen || introActive;
   const inputLocked = busy || menuOpen || titleHeld;
-  const frozen = useSceneFrozen();
 
   useEffect(() => attachRitualSession(), []);
   useEffect(() => attachRisenSession(), []);
@@ -184,9 +180,7 @@ export default function App() {
             camera={{ fov: 60, near: 0.1, far: 200 }}
             style={{ width: '100%', height: '100%' }}
             onCreated={watchCanvas}
-            frameloop={frameloopFor(frozen)}
           >
-            <FreezeBridge frozen={frozen} />
             <NightScene preset={preset} quality={quality} inputLocked={inputLocked} />
             <BookSequenceDriver />
             <BurialDriver />

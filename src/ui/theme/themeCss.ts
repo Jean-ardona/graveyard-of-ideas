@@ -15,6 +15,7 @@ export function tokenMap(): TokenMap {
   for (const [name, value] of Object.entries(TOKENS.font)) map[`font-${kebab(name)}`] = value;
   for (const [name, value] of Object.entries(TOKENS.glow)) map[`glow-${kebab(name)}`] = value;
   for (const [name, value] of Object.entries(TOKENS.fog)) map[`fog-${kebab(name)}`] = value;
+  for (const [name, value] of Object.entries(TOKENS.book)) map[`book-${kebab(name)}`] = value;
   TOKENS.space.forEach((value, index) => (map[`space-${index}`] = `${value}px`));
   for (const [name, value] of Object.entries(TOKENS.radius)) map[`radius-${kebab(name)}`] = `${value}px`;
   for (const [name, value] of Object.entries(TOKENS.cursor)) map[`cursor-${kebab(name)}`] = value;

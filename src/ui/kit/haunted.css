@@ -70,6 +70,96 @@ textarea {
   cursor: var(--cursor-grabbing);
 }
 
+/* Book pages: text written on the paper. No box around a field; an empty one shows a faint hint on ruled
+   lines, and focus darkens the rules or draws one under a filled field. Sizes are set inline from the page metrics. */
+
+.kit-field.book-field {
+  --book-line: 1.3em;
+  display: block;
+  margin: 0;
+  background: none;
+  background-image: none;
+  color: var(--color-ink);
+  caret-color: var(--color-ink-fresh);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.kit-field.book-field::-webkit-scrollbar {
+  display: none;
+}
+
+.kit-field.book-field::placeholder {
+  font-family: var(--font-book-italic);
+  color: var(--color-ink-muted);
+  opacity: 0.55;
+}
+
+.kit-field.book-field:placeholder-shown {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--book-rule-clear) 0,
+    var(--book-rule-clear) calc(var(--book-line) - 1px),
+    var(--book-rule) calc(var(--book-line) - 1px),
+    var(--book-rule) var(--book-line)
+  );
+  background-repeat: repeat;
+  background-attachment: local;
+}
+
+.kit-field.book-field:placeholder-shown:focus {
+  --book-rule: var(--book-rule-focus);
+}
+
+.kit-field.book-field:focus,
+.kit-field.book-field:focus-visible {
+  outline: none;
+}
+
+.kit-field.book-field:not(:placeholder-shown):focus {
+  box-shadow: 0 1px 0 var(--book-rule-focus);
+}
+
+.book-field-label {
+  color: var(--color-ink);
+}
+
+.book-field-error {
+  color: var(--color-danger-parchment);
+}
+
+.kit-button.book-button {
+  display: block;
+  text-transform: none;
+  background: none;
+  color: var(--color-ink);
+  border-style: double;
+  border-color: var(--color-ink);
+  border-radius: 0;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+
+.kit-button.book-button::before,
+.kit-button.book-button::after {
+  content: none;
+}
+
+.kit-button.book-button:hover:not(:disabled) {
+  text-shadow: none;
+  background: var(--book-rule);
+}
+
+.kit-button.book-button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
 /* Kit components */
 
 .kit-button,
@@ -81,22 +171,22 @@ textarea {
   border-radius: var(--radius-medium);
 }
 
-/* Shared button style: pale words in brackets with a soft glow. On a book page the buttons keep their ink look. */
+/* Shared button style, as in a game menu: small spaced capitals, a key cap when a key does the same thing,
+   and a soft glow on hover. On a page (book, ritual, plain pages) the buttons keep their ink look. */
 .kit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: var(--space-0) var(--space-1);
   background: none;
   border: 0;
   border-radius: var(--radius-small);
   font-family: var(--font-ui);
-  letter-spacing: 0.06em;
-}
-
-.kit-button::before {
-  content: '[ ';
-}
-
-.kit-button::after {
-  content: ' ]';
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  transition: color 150ms ease-out, text-shadow 150ms ease-out;
 }
 
 .kit-button:hover:not(:disabled) {
@@ -105,6 +195,33 @@ textarea {
 
 .kit-button:focus-visible {
   box-shadow: var(--glow-box);
+}
+
+/* A small boxed key: "[Esc] Close the book", "[E] Open", "[M] Menu". */
+.kit-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 var(--space-0);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-small);
+  background: var(--color-night-900);
+  color: var(--color-mist);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: none;
+  text-shadow: none;
+  box-shadow: inset 0 -1px 0 var(--color-button-border);
+}
+
+.kit-prompt .kit-key {
+  margin-right: var(--space-1);
+  vertical-align: middle;
 }
 
 .kit-choice-option {
@@ -649,7 +766,7 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-/* The menu: a night panel over the scene, with a small button in the top right corner. */
+/* The menu button in the top right corner. */
 
 .menu-button {
   position: fixed;
@@ -658,44 +775,292 @@ textarea {
   z-index: 100;
 }
 
-.menu-layer {
+/* The ledger: a full-screen game menu. A shade darkens the left side where the text sits and leaves the
+   night visible on the right. A fixed 8 px grid: 64 px outer margin, 48 px between the columns. */
+
+.ledger {
+  --ledger-margin: 64px;
+  --ledger-nav-width: 280px;
   position: fixed;
   inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 56px 0 var(--space-5);
+  z-index: 240;
+  color: var(--color-mist);
+}
+
+.ledger-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--fog-ledger);
+  pointer-events: none;
+}
+
+.ledger-head,
+.ledger-body,
+.ledger-foot {
+  position: relative;
+}
+
+.ledger-head {
+  padding: 0 var(--ledger-margin);
+  margin-bottom: 40px;
+}
+
+.ledger-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+  text-shadow: var(--glow-text);
+}
+
+.ledger-subtitle {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: var(--color-entrance-dim);
+}
+
+.ledger-body {
+  display: grid;
+  grid-template-columns: var(--ledger-nav-width) minmax(0, 520px);
+  column-gap: 48px;
+  align-items: start;
+  min-height: 0;
+}
+
+.ledger-nav,
+.ledger-tabs,
+.ledger-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.ledger-actions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-button-border);
+  margin-left: var(--ledger-margin);
+}
+
+/* Each entry starts at the screen edge, so the selected frame runs off the left side as in a game menu. */
+.kit-button.ledger-entry {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 var(--ledger-margin);
+  border: 0;
+  border-radius: 0;
+  font-size: 0.95rem;
+  color: var(--color-entrance-muted);
+  text-align: left;
+}
+
+.ledger-actions .kit-button.ledger-entry {
+  min-height: 40px;
+  margin-left: calc(-1 * var(--ledger-margin));
+  font-size: 0.82rem;
+  color: var(--color-entrance-dim);
+}
+
+.kit-button.ledger-entry:hover:not(:disabled) {
+  color: var(--color-mist);
+}
+
+.kit-button.ledger-entry[aria-selected='true'] {
+  color: var(--color-mist);
+  background: var(--fog-ledger-selected);
+  /* A thin frame on the top, right and bottom; the left side runs off the screen. */
+  box-shadow: inset 0 1px 0 var(--color-focus), inset -1px 0 0 var(--color-focus), inset 0 -1px 0 var(--color-focus);
+  text-shadow: var(--glow-text);
+}
+
+.kit-button.ledger-entry:focus-visible {
+  outline: none;
+  box-shadow: inset 0 1px 0 var(--color-focus), inset -1px 0 0 var(--color-focus), inset 0 -1px 0 var(--color-focus);
+}
+
+.ledger-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 100%;
+  overflow-y: auto;
+  padding-top: 10px;
+}
+
+.ledger-content-hint {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-style: normal;
+  color: var(--color-entrance-dim);
+}
+
+.ledger-row,
+.ledger .kit-toggle {
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 240;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border-bottom: 1px solid var(--color-night-700);
 }
 
-.menu-panel {
-  width: min(520px, 92vw);
-  max-height: 88vh;
-  overflow-y: auto;
+.ledger-row-label,
+.ledger .kit-toggle {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-entrance-muted);
 }
 
-.menu-panel h2,
-.menu-panel h3 {
+/* The switch puts its label first and its knob at the end of the row. */
+.ledger .kit-toggle {
+  flex-direction: row-reverse;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  text-align: left;
+}
+
+.ledger .kit-toggle:hover {
+  color: var(--color-mist);
+}
+
+.ledger .kit-toggle-knob {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 18px;
+}
+
+.ledger .kit-toggle-knob::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-mist);
+  transition: transform 150ms ease-out;
+}
+
+.ledger .kit-toggle[aria-checked='true'] .kit-toggle-knob::after {
+  transform: translateX(18px);
+  background: var(--color-night-900);
+}
+
+.ledger .kit-choice {
+  gap: 0;
+}
+
+.ledger .kit-choice-option {
+  min-width: 76px;
+  padding: var(--space-0) var(--space-2);
+  border-radius: 0;
+  background: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-entrance-muted);
+}
+
+.ledger .kit-choice-option + .kit-choice-option {
+  border-left: 0;
+}
+
+.ledger .kit-choice-option[aria-checked='true'] {
+  background: var(--color-focus);
+  color: var(--color-night-900);
+}
+
+.ledger-line {
   margin: 0;
-  font-family: var(--font-title);
-  font-weight: normal;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-night-700);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-entrance-muted);
 }
 
-.menu-panel h3 {
-  margin-top: var(--space-3);
-  margin-bottom: var(--space-1);
+.ledger .menu-data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.menu-panel p {
-  margin: var(--space-0) 0;
+.ledger .menu-data p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-entrance-muted);
 }
 
-.menu-header,
+.ledger-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ledger-margin);
+}
+
+.ledger-keys {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.ledger-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--color-entrance-muted);
+}
+
+.kit-button.ledger-close {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-entrance-muted);
+}
+
+.kit-button.ledger-close:hover:not(:disabled) {
+  color: var(--color-mist);
+}
+
+@media (max-width: 760px) {
+  .ledger {
+    --ledger-margin: var(--space-4);
+    --ledger-nav-width: 200px;
+  }
+
+  .ledger-body {
+    column-gap: var(--space-3);
+  }
+}
+
+/* Export and import rows, in the ledger and on the plain pages. */
+
 .menu-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .menu-confirm {
@@ -739,6 +1104,11 @@ textarea {
 }
 .plain-page .kit-button {
   color: var(--color-ink);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  border-bottom: 1px solid var(--color-ink);
+  border-radius: 0;
 }
 .plain-line,
 .plain-error {
@@ -769,47 +1139,65 @@ textarea {
   flex-direction: column;
   max-height: var(--page-max-height);
 }
-/* The paper, behind the content. */
+/* The paper, behind the content: the same washed Paper006 as the book, with a double ink frame inside the
+   torn edge (the edge moves in by at most 3 percent of each side, the frame sits at 4.5 and 5.5 percent). */
 .page-sheet {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: var(--color-parchment);
-  background-image: var(--paper-image, none);
-  background-size: 100% 100%;
+  background-color: var(--color-book-paper);
+  background-image: var(--book-paper-image, none);
+  background-size: cover;
+  box-shadow: inset 0 0 48px var(--color-book-paper-edge);
+}
+.page-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 4.5% 5.5%;
+  border: 4px double var(--book-frame);
+  pointer-events: none;
+}
+.page-surface {
+  font-family: var(--font-book-body);
+  font-size: 1.1rem;
+  line-height: 1.35;
 }
 .page-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-5) var(--space-5) var(--space-2);
+  padding: 9% 10% var(--space-2);
 }
 .page-numeral {
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-3);
-  color: var(--color-ink);
+  top: calc(4.5% + var(--space-1));
+  right: calc(5.5% + var(--space-2));
+  font-family: var(--font-book-title);
+  font-size: 1.1rem;
+  color: var(--color-ink-muted);
   user-select: none;
   pointer-events: none;
 }
 .page-margin-hint {
   margin: 0;
-  padding: var(--space-0) var(--space-4) var(--space-1);
+  padding: var(--space-1) 10% 7.5%;
+  font-family: var(--font-book-italic);
+  font-size: 1rem;
   color: var(--color-ink-muted);
   text-align: center;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
   user-select: none;
 }
 .page-head {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   text-align: center;
 }
 .page-title {
   margin: 0;
-  font-size: 1.6rem;
+  font-family: var(--font-book-title);
+  font-size: 2.3rem;
+  line-height: 1.1;
   font-weight: normal;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 .page-flourish {
   display: block;
@@ -839,51 +1227,128 @@ textarea {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Headings of the fields and sections, in the book heading font. */
 .page-surface label,
+.page-surface h3,
+.page-surface h4,
 .resurrect-label {
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
+  font-family: var(--font-book-title);
+  font-size: 1.5rem;
+  font-weight: normal;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--color-ink);
+}
+/* Hints, empty states and quiet lines, in the book italic. */
+.ritual-hint,
+.resurrect-hint,
+.risen-hint,
+.risen-empty {
+  font-family: var(--font-book-italic);
 }
 .page-surface :focus-visible {
   outline-color: var(--color-ink);
 }
-/* Ink line fields: no box, only a thin line under the text. The real control stays in place. */
+/* Fields written on the paper, as in the book: no box. An empty field shows ruled lines, darker with focus;
+   a filled one shows one faint line under it while focused. The real control stays in place. */
 .page-surface .kit-field,
 .page-surface .ink-field {
+  --book-line: 1.35em;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--color-ink);
   border-radius: 0;
+  font-size: 1.15rem;
+}
+.page-surface .ink-control,
+.page-surface .ink-mirror {
+  padding: 2px 0;
+  font-family: var(--font-book-body);
+  font-size: inherit;
+  line-height: 1.35;
 }
 .page-surface .ink-control {
-  color: var(--color-parchment);
+  color: var(--book-rule-clear);
+  caret-color: var(--color-ink-fresh);
 }
-/* Buttons on a page: ink words with a thin rule (default and `ink`), plain words (`quiet`), a wax disc (`seal`). */
+.page-surface .ink-control:focus-visible {
+  outline: none;
+}
+.page-surface .ink-field[data-empty='true'],
+.page-surface .kit-field:placeholder-shown {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--book-rule-clear) 0,
+    var(--book-rule-clear) calc(var(--book-line) - 1px),
+    var(--book-rule) calc(var(--book-line) - 1px),
+    var(--book-rule) var(--book-line)
+  );
+  background-position: 0 2px;
+}
+.page-surface .ink-field[data-empty='true']:focus-within,
+.page-surface .kit-field:placeholder-shown:focus {
+  --book-rule: var(--book-rule-focus);
+}
+.page-surface .ink-field[data-empty='false']:focus-within,
+.page-surface .kit-field:not(:placeholder-shown):focus {
+  box-shadow: 0 1px 0 var(--book-rule-focus);
+}
+/* Buttons on a page, as in the book: a double ink frame (`ink`), italic words (`quiet`), a wax disc (`seal`),
+   and plain written lines for the rows of a list (no tone). */
 .page-surface .kit-button::before,
 .page-surface .kit-button::after {
   content: none;
 }
 .page-surface .kit-button {
   padding: var(--space-0) var(--space-1);
-  font-family: var(--font-body);
+  font-family: var(--font-book-body);
+  font-size: 1.1rem;
   letter-spacing: normal;
+  text-transform: none;
   background: none;
   color: var(--color-ink);
   border: 0;
-  border-bottom: 1px solid var(--color-ink);
   border-radius: 0;
+  text-shadow: none;
+}
+.page-surface .kit-button:hover:not(:disabled) {
+  text-shadow: none;
+  background: var(--book-rule);
+}
+.page-surface .kit-button:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.page-surface .kit-tone-ink {
+  padding: var(--space-0) var(--space-3);
+  font-family: var(--font-book-title);
+  font-size: 1.3rem;
+  border: 4px double var(--color-ink);
 }
 .page-surface .kit-tone-quiet {
+  font-family: var(--font-book-italic);
   color: var(--color-ink-muted);
-  border-bottom: 0;
 }
 .page-surface .kit-tone-quiet:hover:not(:disabled) {
+  background: none;
+  color: var(--color-ink);
   text-decoration: underline;
 }
 .page-surface .kit-tone-seal {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  font-family: var(--font-book-title);
+  font-size: 1.3rem;
+}
+.page-surface .kit-tone-seal:hover:not(:disabled) {
+  background: none;
+}
+.page-surface .kit-button.risen-row {
+  display: block;
+  width: 100%;
+  padding: var(--space-1) var(--space-0);
+  border-bottom: 1px solid var(--book-rule);
 }
 .page-surface .kit-seal-disc {
   width: 1.5rem;
@@ -914,15 +1379,25 @@ textarea {
     box-shadow: inset 0 0 0 3px var(--color-wax-highlight);
   }
 }
+/* Section tabs on a page (the risen ribbon): headings, the chosen one underlined with a double rule. */
+.page-surface .kit-choice {
+  gap: var(--space-3);
+}
 .page-surface .kit-choice-option {
+  padding: 0 var(--space-0);
   background: none;
-  color: var(--color-ink);
+  font-family: var(--font-book-title);
+  font-size: 1.35rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-ink-muted);
   border: 0;
-  border-bottom: 1px solid var(--color-ink-muted);
+  border-bottom: 4px double var(--book-rule-clear);
   border-radius: 0;
 }
 .page-surface .kit-choice-option[aria-checked='true'] {
-  background: var(--color-parchment-aged);
+  background: none;
+  color: var(--color-ink);
   border-bottom-color: var(--color-ink);
 }
 
@@ -956,14 +1431,22 @@ textarea {
   pointer-events: none;
 }
 
+/* Light enough that the green world shows through; the scrim darkens only the band behind the texts. */
 .entrance-veil {
-  background: radial-gradient(ellipse at center, var(--color-veil-center) 0%, var(--color-veil-mid) 55%, var(--color-veil-edge) 100%);
-  opacity: 0.74;
+  background: radial-gradient(ellipse at center, var(--color-veil-center) 0%, var(--color-veil-mid) 60%, var(--color-veil-edge) 100%);
+  opacity: 0.3;
+}
+
+.entrance-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--fog-scrim);
 }
 
 .entrance-vignette {
-  box-shadow: inset 0 0 26vmax 10vmax var(--color-veil-edge);
-  opacity: 0.95;
+  box-shadow: inset 0 0 18vmax 3vmax var(--color-veil-edge);
+  opacity: 0.8;
 }
 
 .entrance-fog {
@@ -1024,45 +1507,49 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   text-align: center;
 }
 
+/* Cinzel Decorative with tight tracking: the swash capitals carry the look, the halo makes it glow. */
 .entrance-title {
   margin: 0;
   font-family: var(--font-title);
-  font-size: clamp(2rem, 6vw, 4.25rem);
+  font-size: clamp(2.4rem, 6.6vw, 5rem);
   font-weight: normal;
-  letter-spacing: 0.05em;
-  word-spacing: 0.35em;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  word-spacing: 0.08em;
   color: var(--color-entrance-title);
-  text-shadow: var(--glow-soft);
+  text-shadow: var(--glow-title);
 }
 
 .entrance-subtitle {
-  margin: 0;
-  font-weight: normal;
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  letter-spacing: 0.02em;
   color: var(--color-entrance-muted);
-  opacity: 0.7;
+  text-shadow: 0 1px 3px var(--color-veil-edge);
 }
 
 .entrance-enter,
 .entrance-enter:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
-  margin-top: 18vh;
-  padding: var(--space-1) var(--space-2);
+  margin-top: 14vh;
+  padding: var(--space-1) var(--space-3);
   border: 0;
   outline: none;
-  font-size: 1.6rem;
-  letter-spacing: 0.2em;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-entrance-title);
-  text-shadow: none;
-  transition: color 200ms ease-out;
+  text-shadow: var(--glow-enter);
+  transition: text-shadow 220ms ease-out, color 220ms ease-out;
 }
 
 .entrance-enter::before,
@@ -1073,6 +1560,7 @@ textarea {
 .entrance-enter:hover:not(:disabled),
 .entrance-enter:focus-visible {
   color: var(--color-mist);
+  text-shadow: var(--glow-enter-hover);
 }
 
 .entrance-enter:focus-visible {
@@ -1084,26 +1572,25 @@ textarea {
   display: inline-block;
   font-weight: normal;
   color: var(--color-entrance-muted);
-  transform: scale(0.8, 1.4);
   transition: transform 220ms ease-out;
 }
 
 .entrance-bracket-open {
-  margin-right: 1em;
+  margin-right: 0.35em;
 }
 
 .entrance-bracket-close {
-  margin-left: 1em;
+  margin-left: 0.35em;
 }
 
 .entrance-enter:hover .entrance-bracket-open,
 .entrance-enter:focus-visible .entrance-bracket-open {
-  transform: translateX(-6px) scale(0.8, 1.4);
+  transform: translateX(-4px);
 }
 
 .entrance-enter:hover .entrance-bracket-close,
 .entrance-enter:focus-visible .entrance-bracket-close {
-  transform: translateX(6px) scale(0.8, 1.4);
+  transform: translateX(4px);
 }
 
 .entrance-hint {
@@ -1113,11 +1600,12 @@ textarea {
   right: 0;
   margin: 0;
   text-align: center;
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   text-transform: lowercase;
   color: var(--color-entrance-dim);
+  text-shadow: 0 1px 2px var(--color-veil-edge);
 }
 
 /* The guardian intro: a subtitle centered at the bottom, and Mute and Skip buttons that are always visible. */

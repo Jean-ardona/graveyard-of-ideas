@@ -1,10 +1,9 @@
 import type { QualityLevel } from '../../domain/types';
-import { MAX_FRAME_DELTA } from '../../interaction/sceneFreeze';
+import { MAX_FRAME_DELTA } from '../../interaction/frameDelta';
 import { createMagicSprites, MAGIC_CELL } from './magicSprites';
 import type { MagicSprites } from './magicSprites';
 import { createMagicBuffer, createStreamState, magicCount, streamState, writeMagic } from './pageMagic';
 import type { StreamPhase } from './pageMagic';
-import { setPageOpen } from './pageOpenSignal';
 import { summonDurations, writePagePose } from './pageSummon';
 import type { PagePose } from './pageSummon';
 import { STREAM_LOOK, SUMMON_TIMINGS } from './summonTimings';
@@ -398,7 +397,6 @@ export function createSummonController(): SummonController {
       document.addEventListener('visibilitychange', onVisibility);
       visibilityListening = true;
     }
-    setPageOpen(first !== 'outro');
     layout();
   }
 
@@ -406,7 +404,6 @@ export function createSummonController(): SummonController {
   function endSession(): void {
     if (!sessionOpen) return;
     sessionOpen = false;
-    setPageOpen(false);
     liveElement = null;
     phase = 'reading';
     phaseClock = 0;
@@ -442,7 +439,6 @@ export function createSummonController(): SummonController {
         // Closing during the intro takes the skip first, so the outro starts from the reading level.
         phase = 'outro';
         phaseClock = 0;
-        setPageOpen(false);
         adoptRect(slot);
       }
       return;
@@ -452,7 +448,6 @@ export function createSummonController(): SummonController {
       if (sessionOpen && phase === 'outro') {
         phase = 'intro';
         phaseClock = 0;
-        setPageOpen(true);
         liveElement = element;
         adoptRect(slot);
       } else {

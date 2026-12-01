@@ -4,8 +4,8 @@
  *
  * The length of a line is the real length of its voice file. The schedule is a pure function of the
  * known lengths, so it is rebuilt when a length becomes known; a line without a known length uses a
- * length computed from its text. A line starts part-way through the move that brings the camera to its
- * place, so the guardian speaks on the way and nothing waits for the camera to arrive. Every other
+ * length computed from its text. A line starts as the move that brings the camera to its place starts,
+ * so the guardian speaks on the way and nothing waits for the camera to arrive. Every other
  * length is a constant; tune them on the target machine.
  */
 
@@ -27,14 +27,14 @@ export interface IntroLine {
   readonly text: string;
 }
 
-/** Seconds of quiet after a line, before the next travel starts. */
-export const LINE_GAP_SECONDS = 0.6;
+/** Seconds of quiet after a line, before the next travel starts: one breath, no dead air. */
+export const LINE_GAP_SECONDS = 0.25;
 
 /**
- * Share of a travel that has passed when its line starts. The guardian arrives a little before the
- * camera (see `GUARDIAN_LEAD`), so it is at its place or nearly there as it begins to speak.
+ * Share of a travel that has passed when its line starts. 0: the guardian speaks as soon as it leaves
+ * for its next place, so the line covers the move instead of waiting for the arrival.
  */
-export const SPEAK_SHARE = 0.6;
+export const SPEAK_SHARE = 0;
 
 /** Seconds the guardian takes to gather at the start. */
 export const GATHER_SECONDS = 1.2;
@@ -62,13 +62,14 @@ const LEAD_SECONDS = 0.8;
  * as the camera leaves the book and returns to the player.
  */
 export const INTRO_LINES: readonly IntroLine[] = [
-  { id: 'gate-1', place: 'gate', travelSeconds: 2.6, text: 'Ah… another soul wanders into my grounds.' },
+  // The first line waits a moment, so the guardian has gathered before it speaks.
+  { id: 'gate-1', place: 'gate', travelSeconds: 2.6, speakShare: 0.3, text: 'Ah… another soul wanders into my grounds.' },
   { id: 'gate-2', place: 'gate', travelSeconds: 0, text: 'Tell me… what have you come to bury?' },
   { id: 'tombs-1', place: 'tombs', travelSeconds: 3.4, text: 'For every unfinished thought, there is a grave here.' },
   { id: 'tombs-2', place: 'tombs', travelSeconds: 0, text: 'Every forgotten dream, a name carved in stone.' },
   { id: 'lectern', place: 'lectern', travelSeconds: 4.2, text: 'Take the quill. Speak its name… and I shall give it rest.' },
   { id: 'risen-1', place: 'risen', travelSeconds: 2.4, text: 'But remember… nothing buried here is truly lost.' },
-  { id: 'risen-2', place: 'player', travelSeconds: 6, speakShare: 0.1, text: 'When you are ready to bring one back… call upon me.' },
+  { id: 'risen-2', place: 'player', travelSeconds: 6, text: 'When you are ready to bring one back… call upon me.' },
 ];
 
 /** The URL of the voice file of line `index` (0 to 6): `guardian_01.mp3` to `guardian_07.mp3`. */

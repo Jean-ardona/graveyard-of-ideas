@@ -7,13 +7,17 @@ interface FieldProps {
   multiline?: boolean;
   rows?: number;
   maxLength?: number;
+  placeholder?: string;
+  /** Added to `kit-field`, for a look of its own (for example the book pages). */
+  className?: string;
   style?: CSSProperties;
 }
 
 /** Single or multi line text field with the parchment look. */
-export default function Field({ multiline = false, rows, onValueChange, ...rest }: FieldProps) {
+export default function Field({ multiline = false, rows, onValueChange, className, ...rest }: FieldProps) {
+  const classes = className ? `kit-field ${className}` : 'kit-field';
   if (multiline) {
-    return <textarea {...rest} rows={rows} className="kit-field" onChange={(event) => onValueChange(event.target.value)} />;
+    return <textarea {...rest} rows={rows} className={classes} onChange={(event) => onValueChange(event.target.value)} />;
   }
-  return <input {...rest} type="text" className="kit-field" onChange={(event) => onValueChange(event.target.value)} />;
+  return <input {...rest} type="text" className={classes} onChange={(event) => onValueChange(event.target.value)} />;
 }

@@ -1,5 +1,6 @@
 import type { Mesh } from 'three';
 import { ensureBookFont } from './bookFonts';
+import { loadBookPaper } from './bookPaper';
 import type { PageProject } from './bookPageLayout';
 import type { BookPhase } from './bookSequence';
 import { INITIAL_CROSSFADE, stepCrossfade } from './pageCrossfade';
@@ -46,6 +47,8 @@ export interface LeafTextureOptions {
   createCanvas?: LeafCanvasFactory;
   /** Replaces the font loader, for tests. */
   loadFont?: () => Promise<void>;
+  /** Replaces the paper photo loader, for tests. */
+  loadPaper?: () => Promise<void>;
 }
 
 /**
@@ -103,12 +106,14 @@ export function openLeafTextures(
   guarded(drawDirty);
   if (layer.textures === null) return false;
   const loadFont = options.loadFont ?? ensureBookFont;
-  void loadFont().then(() => redrawAfterFont(generation));
+  const loadPaper = options.loadPaper ?? loadBookPaper;
+  void loadFont().then(() => redrawAll(generation));
+  void loadPaper().then(() => redrawAll(generation));
   return true;
 }
 
-/** The font is ready: every canvas is out of date. Draw them now when the texture shows, otherwise at the next turn. */
-function redrawAfterFont(generation: number): void {
+/** The fonts or the paper photo are ready: every canvas is out of date. Draw them now when the texture shows, otherwise at the next turn. */
+function redrawAll(generation: number): void {
   const textures = layer.textures;
   if (textures === null || layer.generation !== generation) return;
   invalidateLeafTextures(textures);

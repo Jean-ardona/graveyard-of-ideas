@@ -44,7 +44,7 @@ export default function IntroOverlay() {
         >
           {muted ? COPY.intro.unmute : COPY.intro.mute}
         </Button>
-        <Button aria-label={COPY.intro.skipLabel} onClick={requestIntroSkip}>
+        <Button aria-label={COPY.intro.skipLabel} keyHint={COPY.keys.back} onClick={requestIntroSkip}>
           {COPY.intro.skip}
         </Button>
       </div>

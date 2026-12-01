@@ -1,7 +1,6 @@
 import { Component, createRef } from 'react';
 import type { ReactNode } from 'react';
 import type { QualityLevel } from '../../domain/types';
-import { setPageOpen } from './pageOpenSignal';
 import { summonDurations } from './pageSummon';
 import { summonController } from './summonController';
 import type { SummonController } from './summonController';
@@ -64,14 +63,11 @@ export default class SummonedPage extends Component<SummonedPageProps, SummonedP
   private dismissPending = false;
   /** This instance started the streams session of its group of pages. */
   private ownsSession = false;
-  /** This instance reported an open instant page (reduced animations or calm mode). */
-  private instantOpen = false;
 
   override componentDidMount(): void {
     // StrictMode unmounts and mounts the same instance again in development: this instance is live again.
     this.unmounted = false;
-    if (this.props.instant) this.syncInstantOpen();
-    else if (this.isOpen()) this.beginSummon(this.props.kind ?? 'full', 0);
+    if (!this.props.instant && this.isOpen()) this.beginSummon(this.props.kind ?? 'full', 0);
     this.props.onLandedChange?.(this.state.landed);
   }
 
@@ -88,7 +84,6 @@ export default class SummonedPage extends Component<SummonedPageProps, SummonedP
     const wasOpen = previous.open !== false;
     if (this.props.instant) {
       this.settleInstant();
-      this.syncInstantOpen();
       if (wasOpen && !open) this.props.onDismissed?.();
       return;
     }
@@ -109,14 +104,10 @@ export default class SummonedPage extends Component<SummonedPageProps, SummonedP
     const page = this.page.current;
     if (page !== null) this.controller.cancel(page);
     this.cancelRetiring();
-    // The group of pages goes away with this page: its session ends, and an instant page stops being open.
+    // The group of pages goes away with this page: its session ends.
     if (this.ownsSession) {
       this.ownsSession = false;
       this.controller.closeSession();
-    }
-    if (this.instantOpen) {
-      this.instantOpen = false;
-      setPageOpen(false);
     }
   }
 
@@ -222,14 +213,6 @@ export default class SummonedPage extends Component<SummonedPageProps, SummonedP
     this.cancelRetiring();
     if (!this.state.landed) this.setState({ landed: true });
     this.props.onLandedChange?.(true);
-  }
-
-  /** An instant page is open from its mount until it is dismissed: the 3D scene pauses meanwhile. */
-  private syncInstantOpen(): void {
-    const open = this.isOpen();
-    if (open === this.instantOpen) return;
-    this.instantOpen = open;
-    setPageOpen(open);
   }
 
   private cancelRetiring(): void {

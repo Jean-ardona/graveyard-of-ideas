@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { COLORS } from '../world/config';
 import { placed } from '../world/geometryUtils';
 import { createCoverBorderTexture, createCoverMaterial, createLeafMaterial, createPageEdgeMaterial } from './bookLook';
+import { attachBookPaper } from './bookPaper';
 import { BOARD_THICKNESS, BOOK_DEPTH, LEAF_COUNT, LEAF_THICKNESS, restLeafZ } from './bookStack';
 
 /**
@@ -107,6 +108,7 @@ export function createBookAssets(): BookAssets {
   const spineMaterial = new THREE.MeshStandardMaterial({ color: COLORS.bookSpine, flatShading: true, roughness: 1 });
   const pageBlockMaterial = createPageEdgeMaterial();
   const leafMaterial = createLeafMaterial();
+  const detachPaper = attachBookPaper(leafMaterial);
 
   // Box face order: +x, -x, +y, -y, +z, -z.
   const pageBlockFaces = [
@@ -130,6 +132,7 @@ export function createBookAssets(): BookAssets {
     leafMaterial,
     coverTexture,
     dispose() {
+      detachPaper();
       [frontBoard, spine, pageBlock, leaf].forEach((geometry) => geometry.dispose());
       [coverMaterial, spineMaterial, pageBlockMaterial, leafMaterial].forEach((material) => material.dispose());
       coverTexture.dispose();

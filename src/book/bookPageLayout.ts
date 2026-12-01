@@ -6,6 +6,8 @@ export interface PageField {
   label: string;
   value: string;
   multiline: boolean;
+  /** The faint hint an empty field shows. */
+  placeholder: string;
 }
 
 export interface ResurrectButton {
@@ -42,22 +44,36 @@ export function layoutPages(
   project: PageProject,
   hasResurrectHandler: boolean,
 ): [PageDescriptor, PageDescriptor, PageDescriptor] {
+  const hints = COPY.book.placeholders;
   return [
     { title: project.title, subtitle: buriedLine(project.buriedAt), fields: [] },
     {
       fields: [
-        { field: 'abandonReason', label: COPY.book.whyItRests, value: project.abandonReason ?? '', multiline: true },
-        { field: 'description', label: COPY.book.idea, value: project.description, multiline: true },
+        {
+          field: 'abandonReason',
+          label: COPY.book.whyItRests,
+          value: project.abandonReason ?? '',
+          multiline: true,
+          placeholder: hints.abandonReason,
+        },
+        { field: 'description', label: COPY.book.idea, value: project.description, multiline: true, placeholder: hints.description },
       ],
     },
     {
       fields: [
-        { field: 'nextAction', label: COPY.book.nextAction, value: project.nextAction ?? '', multiline: false },
+        {
+          field: 'nextAction',
+          label: COPY.book.nextAction,
+          value: project.nextAction ?? '',
+          multiline: false,
+          placeholder: hints.nextAction,
+        },
         {
           field: 'reducedVersion',
           label: COPY.book.smallerVersion,
           value: project.reducedVersion ?? '',
           multiline: true,
+          placeholder: hints.reducedVersion,
         },
       ],
       resurrectButton: { label: COPY.book.resurrect, disabled: !hasResurrectHandler },

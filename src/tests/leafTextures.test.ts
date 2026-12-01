@@ -22,7 +22,10 @@ import leafTexturesSource from '../book/leafTextures.ts?raw';
 import layerSource from '../book/leafTextureLayer.ts?raw';
 
 const paperState = vi.hoisted(() => ({ canvas: { width: 512, height: 512 } as unknown as HTMLCanvasElement | null }));
-vi.mock('../ui/page/paperTexture', () => ({ getPaperCanvas: () => paperState.canvas }));
+vi.mock('../book/bookPaper', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../book/bookPaper')>()),
+  getBookPaper: () => paperState.canvas,
+}));
 interface Call {
   name: string;
   args: unknown[];
@@ -127,25 +130,28 @@ describe('leaf textures', () => {
     calls.length = 0;
     expect(drawDirtyLeaves(set, PROJECT)).toBe(3);
     const texts = calls.filter((call) => call.name === 'fillText');
-    const title = texts.find((call) => call.args[0] === 'The Clockwork Orchard')!;
+    // The title may wrap at its size: its first line starts with the first words.
+    const title = texts.find((call) => String(call.args[0]).startsWith('The Clockwork'))!;
     // Title in the ancient stack, centered at half the width, in the ink color.
     expect(title.args[1]).toBe(0.5 * set.width);
     expect(String(title.args[4])).toContain(BOOK_FONT_STACK);
     expect(title.args[5]).toBe('center');
     expect(title.args[3]).toBe(BOOK_LOOK.leafInk);
-    // Body text in the body stack; the button text in the button color.
+    // Field headings in the title stack, field text in the body stack, the button in ink.
     const label = texts.find((call) => call.args[0] === 'Why it rests')!;
-    expect(String(label.args[4])).toContain(BOOK_BODY_STACK);
+    expect(String(label.args[4])).toContain(BOOK_FONT_STACK);
     expect(label.args[5]).toBe('left');
+    const reason = texts.find((call) => call.args[0] === 'Ran out of weekends')!;
+    expect(String(reason.args[4])).toContain(BOOK_BODY_STACK);
     const button = texts.find((call) => call.args[0] === 'Resurrect this project')!;
-    expect(button.args[3]).toBe(BOOK_LOOK.buttonText);
-    // Field boxes (fill and border), the button box and the caption are drawn too.
+    expect(button.args[3]).toBe(BOOK_LOOK.leafInk);
+    // Fields have no box; the button is a double rule (two strokes); the caption is drawn too.
     expect(texts.some((call) => call.args[0] === 'Page 3 of 3')).toBe(true);
-    expect(calls.filter((call) => call.name === 'strokeRect')).toHaveLength(5);
+    expect(calls.filter((call) => call.name === 'strokeRect')).toHaveLength(2);
     // Upright: y grows downward with the line order, and nothing mirrors or flips the canvas.
     const ys = texts.slice(0, 3).map((call) => call.args[2] as number);
     expect(ys[0]).toBeLessThan(ys[1]!);
-    expect(new Set(calls.map((call) => call.name))).toEqual(new Set(['drawImage', 'fillRect', 'strokeRect', 'fillText']));
+    expect(new Set(calls.map((call) => call.name))).toEqual(new Set(['drawImage', 'strokeRect', 'fillText']));
   });
   it('draws the shared paper canvas once as the base of each leaf redraw, in place of the flat fill', () => {
     const calls: Call[] = [];

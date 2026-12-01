@@ -18,6 +18,33 @@ Record every external asset here: name, source URL, license, date. Prefer proced
 
 The italic file (`IMFeENit28P.ttf`, 202,368 bytes) is not shipped; nothing uses it.
 
+### Grenze Gotisch (variable weight)
+- Family: Grenze Gotisch, by the Grenze Gotisch Project Authors (Omnibus-Type), https://github.com/Omnibus-Type/Grenze-Gotisch.
+- Source: https://github.com/google/fonts/tree/main/ofl/grenzegotisch (fetched from `raw.githubusercontent.com/google/fonts/main/ofl/grenzegotisch/`; the file `GrenzeGotisch[wght].ttf` is saved under a name without brackets, its content unmodified).
+- License: SIL Open Font License 1.1, no Reserved Font Name.
+- Date added: 2026-12-01.
+- Location: `public/fonts/grenze-gotisch/`.
+- Use: headings of the book pages (project title, field headings, the resurrection button).
+
+| File | Size |
+|---|---|
+| `GrenzeGotisch-VariableFont_wght.ttf` | 193,492 bytes |
+| `OFL.txt` | 4,402 bytes |
+
+### Fondamento (regular and italic)
+- Family: Fondamento, by Brian J. Bonislawsky (Astigmatic).
+- Source: https://github.com/google/fonts/tree/main/ofl/fondamento (fetched from `raw.githubusercontent.com/google/fonts/main/ofl/fondamento/`).
+- License: SIL Open Font License 1.1, Reserved Font Names "Fondamento" and "Fondamento Italic". The files are shipped unmodified, so the names may be kept. The italic is declared in `index.html` as a family of its own, `'Fondamento Italic'`.
+- Date added: 2026-12-01.
+- Location: `public/fonts/fondamento/`.
+- Use: text of the book pages (regular); empty-field hints, the burial date and the page caption (italic).
+
+| File | Size |
+|---|---|
+| `Fondamento-Regular.ttf` | 87,160 bytes |
+| `Fondamento-Italic.ttf` | 78,760 bytes |
+| `OFL.txt` | 4,459 bytes |
+
 ### Guardian voice (7 files)
 - Files: public/audio/voice/guardian_01.mp3 to guardian_07.mp3
 - Source: ElevenLabs text-to-speech (AI-generated), https://elevenlabs.io
@@ -72,7 +99,7 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 | PavingStones050 | https://ambientcg.com/view?id=PavingStones050 | The paths (replaced PavingStones148 on 2026-11-28); only its NormalDX map is kept, flipped to OpenGL in code | CC0 1.0 |
 | Planks014 | https://ambientcg.com/view?id=Planks014 | The walls of the keeper's hut | CC0 1.0 |
 | Asphalt031 | https://ambientcg.com/view?id=Asphalt031 | The tombs and the gate | CC0 1.0 |
-| Paper006 | https://ambientcg.com/view?id=Paper006 | In `public/textures/paper`, not used yet | CC0 1.0 |
+| Paper006 | https://ambientcg.com/view?id=Paper006 | The book pages and the summoned pages (new project, resurrection, book of the risen): only the Color map, drawn under a 72 percent ivory wash with an aged rim (`src/book/bookPaper.ts`). The book draws its ruled frame in code, the summoned pages in CSS. The NormalGL map is not used | CC0 1.0 |
 
 | File | Size |
 |---|---|

@@ -14,6 +14,7 @@ import { canOpenBook } from '../interaction/uiMode';
 import type { UiMode } from '../interaction/uiMode';
 import { releasePointer, requestPointer } from '../interaction/pointerLock';
 import { appStore } from '../store/appStore';
+import { lockPointerForTest } from './lockedPointer';
 
 const fiber = vi.hoisted(() => ({
   frame: null as null | ((state: unknown, delta: number) => void),
@@ -109,7 +110,9 @@ const setIndex = vi.spyOn(THREE.BufferGeometry.prototype, 'setIndex');
 
 let current: Rig;
 
+let unlockPointer: () => void;
 beforeEach(() => {
+  unlockPointer = lockPointerForTest();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(fakeContext as never);
   vi.mocked(requestPointer).mockClear();
   vi.mocked(releasePointer).mockClear();
@@ -120,6 +123,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  unlockPointer();
   endReading();
   readingMachine.resume();
   cleanup();

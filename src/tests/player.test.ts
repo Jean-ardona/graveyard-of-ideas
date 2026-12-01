@@ -308,8 +308,8 @@ describe('look sensitivity storage', () => {
 });
 
 describe('pointer modes', () => {
-  it('allows walking except after the lock is lost or released', () => {
-    expect(allowsMovement('idle')).toBe(true);
+  it('allows walking only while locked or in click-and-drag fallback', () => {
+    expect(allowsMovement('idle')).toBe(false);
     expect(allowsMovement('locked')).toBe(true);
     expect(allowsMovement('fallback')).toBe(true);
     expect(allowsMovement('lost')).toBe(false);

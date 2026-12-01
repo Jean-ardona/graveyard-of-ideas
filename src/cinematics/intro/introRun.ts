@@ -59,8 +59,9 @@ export function createIntroRun(input: IntroRunInput): IntroRun {
   const anchor: Point3 = { x: 0, y: 0, z: 0 };
   /** From the orb toward the camera: the rim of the shell is where it is seen edge-on. */
   const view: Point3 = { x: 0, y: 0, z: 1 };
-  /** Where the guardian is at any time: the particles that trail ask for earlier times. Created once. */
-  const follow: AnchorSampler = (time, out) => writeGuardianAnchor(timeline.schedule, time, start, layout.anchors, out);
+  /** Where the guardian is at any time, floating: the particles that trail ask for earlier times. Created once. */
+  const follow: AnchorSampler = (time, out) =>
+    writeGuardianDrift(time, presenceAt(timeline.schedule, time), writeGuardianAnchor(timeline.schedule, time, start, layout.anchors, out));
   const pose = createCameraPose();
   scene.add(guardian.group);
   let ownsCamera = true;

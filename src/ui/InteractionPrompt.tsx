@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useFocused } from '../interaction/interactionState';
 import { COPY } from './copy';
-import { Prompt } from './kit';
+import { KeyCap, Prompt } from './kit';
 
 /**
  * Discreet "E — label" prompt below the crosshair. Fades out while nothing is in reach
@@ -14,7 +14,7 @@ export default function InteractionPrompt({ inputLocked = false }: { inputLocked
   const shown = focused !== null && !inputLocked;
   return (
     <Prompt place="below" style={{ opacity: shown ? 1 : 0 }} aria-hidden={shown ? undefined : true}>
-      {COPY.prompts.key}
+      <KeyCap label={COPY.prompts.key} />
       {lastLabel.current}
     </Prompt>
   );

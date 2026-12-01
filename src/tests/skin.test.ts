@@ -28,8 +28,8 @@ function withoutComments(source: string): string {
 }
 
 const colors = TOKENS.color as Record<string, string>;
-/** Variables set at run time: --paper-image by installPaper, --ink-dry by InkField. */
-const RUNTIME_VARIABLES = ['paper-image', 'ink-dry'];
+/** Variables set at run time: --book-paper-image by installBookPaperImage, --ink-dry by InkField. */
+const RUNTIME_VARIABLES = ['book-paper-image', 'ink-dry'];
 
 describe('contrast', () => {
   it('reads at least 7:1 for every listed pair', () => {

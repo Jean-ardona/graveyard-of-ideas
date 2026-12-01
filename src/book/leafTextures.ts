@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { BOOK_BODY_STACK, BOOK_FONT_STACK } from './bookFonts';
+import { BOOK_BODY_STACK, BOOK_FONT_STACK, BOOK_ITALIC_STACK } from './bookFonts';
 import { BOOK_LOOK } from './bookLook';
-import { getPaperCanvas } from '../ui/page/paperTexture';
+import { getBookPaper } from './bookPaper';
 import type { PageProject } from './bookPageLayout';
 import { PAGE_METRICS, faceKey, leafFaces, textureSize } from './leafFaces';
 import type { DrawOp, FontRole, TextMeasure, TextTone } from './leafFaces';
@@ -61,41 +61,55 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   }
 }
 
+const STACKS: Record<FontRole, string> = {
+  title: BOOK_FONT_STACK,
+  body: BOOK_BODY_STACK,
+  italic: BOOK_ITALIC_STACK,
+};
+
 function fontOf(role: FontRole, sizePx: number): string {
-  return `${sizePx}px ${role === 'title' ? BOOK_FONT_STACK : BOOK_BODY_STACK}`;
+  return `${sizePx}px ${STACKS[role]}`;
 }
 
+/** Every tone is ink; the hint is the same muted ink at `HINT_ALPHA`, as the overlay's placeholder. */
 const TONES: Record<TextTone, string> = {
   ink: BOOK_LOOK.leafInk,
   muted: BOOK_LOOK.leafMuted,
-  button: BOOK_LOOK.buttonText,
+  hint: BOOK_LOOK.leafMuted,
+  button: BOOK_LOOK.leafInk,
 };
+export const HINT_ALPHA = 0.55;
 
 function drawText(ctx: CanvasRenderingContext2D, op: Extract<DrawOp, { kind: 'text' }>, width: number): void {
-  const lineHeight = op.font === 'title' ? PAGE_METRICS.titleLineHeight : PAGE_METRICS.bodyLineHeight;
   ctx.font = fontOf(op.font, op.size * width);
   ctx.textAlign = op.align;
   ctx.fillStyle = TONES[op.tone];
-  ctx.fillText(op.text, op.x * width, (op.y + (op.size * lineHeight) / 2) * width);
+  ctx.globalAlpha = op.tone === 'hint' ? HINT_ALPHA : 1;
+  ctx.fillText(op.text, op.x * width, (op.y + (op.size * op.lineHeight) / 2) * width);
+  ctx.globalAlpha = 1;
 }
 
+/** A field has no box (its text is written on the paper); the button is a double ink rule. */
 function drawBox(ctx: CanvasRenderingContext2D, op: Extract<DrawOp, { kind: 'box' }>, width: number): void {
-  const line = PAGE_METRICS.fieldBorder * width;
-  const button = op.role === 'button';
-  ctx.fillStyle = button ? BOOK_LOOK.buttonFill : BOOK_LOOK.fieldFill;
-  ctx.strokeStyle = button ? BOOK_LOOK.buttonBorder : BOOK_LOOK.fieldBorder;
+  if (op.role !== 'button') return;
+  const line = Math.max(1, PAGE_METRICS.buttonBorder * width);
+  ctx.strokeStyle = BOOK_LOOK.leafInk;
   ctx.lineWidth = line;
-  ctx.fillRect(op.x * width, op.y * width, op.w * width, op.h * width);
-  ctx.strokeRect(op.x * width + line / 2, op.y * width + line / 2, op.w * width - line, op.h * width - line);
+  const x = op.x * width;
+  const y = op.y * width;
+  const w = op.w * width;
+  const h = op.h * width;
+  ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line);
+  ctx.strokeRect(x + line * 2.5, y + line * 2.5, w - line * 5, h - line * 5);
 }
 
 /**
- * The shared aged paper (one `drawImage`), or the flat leaf paper when no paper canvas exists, then the ops in order.
+ * The book paper (one `drawImage`), or the flat leaf paper when no paper canvas exists, then the ops in order.
  * The canvas is drawn upright; `CanvasTexture` flips it once on upload.
  */
 function drawOps(slot: LeafSlot, ops: readonly DrawOp[]): void {
   const { context: ctx, canvas } = slot;
-  const paper = getPaperCanvas();
+  const paper = getBookPaper();
   if (paper !== null) {
     ctx.drawImage(paper, 0, 0, canvas.width, canvas.height);
   } else {

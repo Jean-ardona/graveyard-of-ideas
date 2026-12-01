@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { lockPointerForTest } from './lockedPointer';
 import { closeBook, getReadingProjectId, openBook } from '../book/readingBook';
 import { readingMachine } from '../book/readingMachine';
 import { canWalk, isLooking } from '../interaction/inputLock';
@@ -115,11 +116,16 @@ describe('opening and closing a book through readingBook', () => {
     appStore.setState({ data: { ...data, prefs: { ...data.prefs, reducedMotion } } });
   }
 
+  let unlockPointer: () => void;
   function tickUntil(done: () => boolean): void {
     for (let i = 0; i < 100 && !done(); i++) readingMachine.tick(0.05);
   }
 
+  beforeEach(() => {
+    unlockPointer = lockPointerForTest();
+  });
   afterEach(() => {
+    unlockPointer();
     setReducedMotion(false);
     closeBook();
     readingMachine.skip();

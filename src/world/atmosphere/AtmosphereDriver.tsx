@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import type { QualityLevel } from '../../domain/types';
-import { clampFrameDelta } from '../../interaction/sceneFreeze';
+import { clampFrameDelta } from '../../interaction/frameDelta';
 import { useComfortFlags } from '../../store/useComfortFlags';
 import { GRAVE_SLOTS } from '../config';
 import { MODULE_ENABLED, atmosphereBudget } from './budget';
