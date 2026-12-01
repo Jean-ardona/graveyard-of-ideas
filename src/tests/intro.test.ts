@@ -21,7 +21,7 @@ import {
   writeGuardian,
 } from '../cinematics/intro/guardianParticles';
 import type { AnchorSampler } from '../cinematics/intro/guardianParticles';
-import { INTRO_ARC_HEIGHT, writeGuardianAnchor, writeIntroCamera } from '../cinematics/intro/introCamera';
+import { GUARDIAN_DRIFT, INTRO_ARC_HEIGHT, writeGuardianAnchor, writeGuardianDrift, writeIntroCamera } from '../cinematics/intro/introCamera';
 import type { IntroAnchors, IntroPoses } from '../cinematics/intro/introCamera';
 import {
   ESTIMATED_SCHEDULE,
@@ -212,6 +212,32 @@ describe('intro script', () => {
     // And the first sound comes soon after the start.
     expect(ESTIMATED_SCHEDULE.legs[0]?.speakStart ?? 99).toBeLessThan(2);
   });
+  it('starts every line after the first as soon as its move starts, with only a breath between lines', () => {
+    ESTIMATED_SCHEDULE.legs.forEach((leg, index) => {
+      if (index === 0) return;
+      expect(leg.speakStart).toBe(leg.travelStart);
+    });
+    expect(LINE_GAP_SECONDS).toBeLessThanOrEqual(0.3);
+  });
+
+  it('Feature: guardian-intro, the guardian floats: finite, bounded, still before it gathers and after it goes', () => {
+    fc.assert(
+      fc.property(fc.double({ noNaN: false }), fc.double({ noNaN: false }), (elapsed, amount) => {
+        const out = writeGuardianDrift(elapsed, amount, { x: 1, y: 2, z: 3 });
+        expect(Number.isFinite(out.x) && Number.isFinite(out.y) && Number.isFinite(out.z)).toBe(true);
+        expect(Math.abs(out.x - 1)).toBeLessThanOrEqual(GUARDIAN_DRIFT.sway * 1.35 + 1e-9);
+        expect(Math.abs(out.y - 2)).toBeLessThanOrEqual(GUARDIAN_DRIFT.bob * 1.3 + 1e-9);
+        expect(Math.abs(out.z - 3)).toBeLessThanOrEqual(GUARDIAN_DRIFT.sway * 0.8 + 1e-9);
+      }),
+      { numRuns: 300 },
+    );
+    expect(writeGuardianDrift(3.7, 0, { x: 1, y: 2, z: 3 })).toEqual({ x: 1, y: 2, z: 3 });
+    // It moves while it speaks: two moments a second apart are not at the same height.
+    const a = writeGuardianDrift(5, 1, { x: 0, y: 0, z: 0 });
+    const b = writeGuardianDrift(6, 1, { x: 0, y: 0, z: 0 });
+    expect(Math.abs(a.y - b.y)).toBeGreaterThan(0.01);
+  });
+
   it('uses the text estimate for every line when no length is known, and keeps the camera still between two lines at one place', () => {
     expect(buildSchedule([])).toEqual(ESTIMATED_SCHEDULE);
     expect(buildSchedule(INTRO_LINES.map(() => Number.NaN))).toEqual(ESTIMATED_SCHEDULE);

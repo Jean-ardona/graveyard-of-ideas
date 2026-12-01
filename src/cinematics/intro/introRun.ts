@@ -9,9 +9,9 @@ import type { Point3 } from '../lookAtSlot';
 import { GuardianOrb } from './guardianOrb';
 import { GUARDIAN_COUNT, createGuardianBuffers, glowIntensity, orbBreath, writeGuardian } from './guardianParticles';
 import type { AnchorSampler, GuardianBuffers } from './guardianParticles';
-import { writeGuardianAnchor, writeIntroCamera } from './introCamera';
+import { writeGuardianAnchor, writeGuardianDrift, writeIntroCamera } from './introCamera';
 import { INTRO_LINES, VOICE_WAIT_SECONDS } from './introScript';
-import { clampDelta, createIntroTimeline, setLineSeconds, skipIntro, tickIntro } from './introTimeline';
+import { clampDelta, createIntroTimeline, presenceAt, setLineSeconds, skipIntro, tickIntro } from './introTimeline';
 import type { IntroTimeline } from './introTimeline';
 import { introVoice } from './introVoice';
 import type { IntroVoice } from './introVoice';
@@ -115,7 +115,7 @@ export function createIntroRun(input: IntroRunInput): IntroRun {
       camera.position.set(pose.x, pose.y, pose.z);
       camera.rotation.set(pose.pitch, pose.yaw, 0);
     }
-    writeGuardianAnchor(schedule, elapsed, start, layout.anchors, anchor);
+    writeGuardianDrift(elapsed, progress.presence, writeGuardianAnchor(schedule, elapsed, start, layout.anchors, anchor));
     view.x = camera.position.x - anchor.x;
     view.y = camera.position.y - anchor.y;
     view.z = camera.position.z - anchor.z;

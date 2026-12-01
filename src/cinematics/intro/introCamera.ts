@@ -77,7 +77,8 @@ const TAU = Math.PI * 2;
  * for any input; never moves the point by more than `bob * 1.3` up or down and `sway * 1.35` sideways.
  */
 export function writeGuardianDrift(elapsed: number, amount: number, out: Point3): Point3 {
-  const t = finiteOr(elapsed, 0);
+  // Folded into one hour, so a huge time cannot overflow inside the sines.
+  const t = finiteOr(elapsed, 0) % 3600;
   const k = Math.max(0, Math.min(1, finiteOr(amount, 0)));
   const { bob, sway } = GUARDIAN_DRIFT;
   out.x += k * sway * (Math.sin(TAU * 0.21 * t) + 0.35 * Math.sin(TAU * 0.53 * t + 1.3));

@@ -341,7 +341,7 @@ describe('IntroDriver', () => {
     await nextTurn();
     const frames = playToEnd();
     unsubscribe();
-    expect(frames).toBeGreaterThan(300);
+    expect(frames).toBeGreaterThan(250);
     expect(seen).toEqual(INTRO_LINES.map((_, index) => index));
     expect(getIntroPhase()).toBe('idle');
     expect(isCameraClaimed()).toBe(false);
@@ -469,9 +469,11 @@ describe('the guardian voice', () => {
       const frames = (recording.ends[index] ?? 0) - (recording.starts[index] ?? 0);
       expect(Math.abs(frames * 0.1 - length), `line ${index + 1}`).toBeLessThanOrEqual(0.25);
     });
-    // The next line starts after the current one ends plus a short pause.
+    // The next line starts after the current one ends plus one breath (0.25 s): a pause, never dead air.
     for (let index = 1; index < INTRO_LINES.length; index += 1) {
-      expect((recording.starts[index] ?? 0) - (recording.ends[index - 1] ?? 0)).toBeGreaterThanOrEqual(5);
+      const gap = (recording.starts[index] ?? 0) - (recording.ends[index - 1] ?? 0);
+      expect(gap, `before line ${index + 1}`).toBeGreaterThanOrEqual(2);
+      expect(gap, `before line ${index + 1}`).toBeLessThanOrEqual(4);
     }
   });
 
@@ -482,10 +484,10 @@ describe('the guardian voice', () => {
     act(() => void launchIntro());
     expect(FakeAudio.instances).toHaveLength(1);
     await nextTurn();
-    // Up to the start of the first line (60 percent of the way to the gate) nothing else is asked for.
-    for (let step = 0; step < 14; step += 1) act(() => frame(0.1));
+    // Up to the start of the first line (30 percent of the way to the gate, 0.78 s) nothing else is asked for.
+    for (let step = 0; step < 7; step += 1) act(() => frame(0.1));
     expect(FakeAudio.instances).toHaveLength(1);
-    for (let step = 0; step < 8; step += 1) act(() => frame(0.1));
+    for (let step = 0; step < 3; step += 1) act(() => frame(0.1));
     expect(getIntroLine()).toBe(0);
     expect(FakeAudio.instances).toHaveLength(2);
     expect(FakeAudio.instances[1]?.src).toBe(voiceUrl(1));
@@ -538,7 +540,7 @@ describe('the guardian voice', () => {
       mountDriver();
       act(() => void launchIntro());
       await nextTurn();
-      for (let step = 0; step < 40; step += 1) act(() => frame(0.1));
+      for (let step = 0; step < 25; step += 1) act(() => frame(0.1));
       expect(getIntroLine()).toBe(0);
       expect(FakeAudio.playing()).toBe(1);
       expect(screen.getByText(INTRO_LINES[0]?.text ?? '')).toBeTruthy();
@@ -558,7 +560,7 @@ describe('the guardian voice', () => {
     const view = mountDriver();
     act(() => void launchIntro());
     await nextTurn();
-    for (let step = 0; step < 40; step += 1) act(() => frame(0.1));
+    for (let step = 0; step < 25; step += 1) act(() => frame(0.1));
     expect(FakeAudio.playing()).toBe(1);
     act(() => requestIntroSkip());
     expect(FakeAudio.playing()).toBe(0);
@@ -567,7 +569,7 @@ describe('the guardian voice', () => {
     const second = mountDriver();
     act(() => void launchIntro());
     await nextTurn();
-    for (let step = 0; step < 40; step += 1) act(() => frame(0.1));
+    for (let step = 0; step < 25; step += 1) act(() => frame(0.1));
     expect(FakeAudio.playing()).toBe(1);
     second.unmount();
     expect(FakeAudio.playing()).toBe(0);
@@ -575,7 +577,7 @@ describe('the guardian voice', () => {
 
   it('releases every audio element when the intro ends', async () => {
     const recording = await recordFullPlay();
-    expect(recording.frames).toBeGreaterThan(300);
+    expect(recording.frames).toBeGreaterThan(250);
     expect(FakeAudio.instances.length).toBeGreaterThan(0);
     expect(FakeAudio.instances.every((instance) => instance.released && instance.paused)).toBe(true);
   });
