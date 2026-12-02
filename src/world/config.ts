@@ -48,8 +48,12 @@ export const COLORS = {
   stoneDark: '#657a82',
   ironDark: '#16212a',
   wood: '#232f38',
-  hutWall: '#6b7f86',
-  hutRoof: '#18242c',
+  /** The hut: pale weathered planks, dark trim and door, a slate roof between the two. */
+  hutWall: '#9aadb2',
+  hutTrim: '#3a4a50',
+  hutRoof: '#4a5c66',
+  /** Faint self-glow of the hut, so its front still reads while the moon lights it from behind. */
+  hutGlow: '#6f8f98',
   bush: '#1b2f30',
   mist: '#7fa8b0',
   /** The pale mist that rises from the ground in the distance (see tmosphere/groundFog.ts). */

@@ -7,8 +7,13 @@ import { distanceToPaths } from '../world/layout';
 import { tombShapeForSlot } from '../world/tombLogic';
 import { TUBE_SIDES, createVineGeometry, taperedTube, thornsAlong, tombVine } from '../world/vineAssets';
 import {
+  GATE_PILLAR_HALF,
+  GATE_VINES,
+  HUT_VINE,
   MIN_VINE_POINTS,
   TOMB_VINE_PATH,
+  crossbarHelix,
+  squareSpiral,
   TOMB_VINE_SLOTS,
   VINE_PATH_CLEARANCE,
   VINE_STEP,
@@ -241,5 +246,59 @@ describe('vine geometry', () => {
     expect(source('GroundCover.tsx')).toMatch(/creepingVines\(placeVineRoots\(vineCount\(quality\)\), terrainHeight\)/);
     expect(source('GroundCover.tsx')).not.toMatch(/ramble/);
     expect(source('NightScene.tsx')).toMatch(/<TombVines quality=\{quality\} \/>/);
+  });
+});
+
+describe('gate vines', () => {
+  const strands = GATE_VINES.flat();
+
+  it('are finite, taper from root to tip, and make one merged geometry', () => {
+    expect(GATE_VINES).toHaveLength(3);
+    for (const strand of strands) {
+      expect(strand.points.length).toBeGreaterThanOrEqual(3);
+      expect(strand.radiusStart).toBeGreaterThan(strand.radiusEnd);
+      for (const point of strand.points) expect(Number.isFinite(point.x + point.y + point.z)).toBe(true);
+    }
+    const geometry = createVineGeometry(GATE_VINES);
+    expect(geometry).not.toBeNull();
+    geometry?.dispose();
+  });
+
+  it('never pass through a pillar shaft, and stay out of the passage above head height', () => {
+    for (const strand of strands) {
+      for (const point of strand.points) {
+        for (const pillar of [-4.5, 4.5]) {
+          const inside = Math.abs(point.x - pillar) < GATE_PILLAR_HALF && Math.abs(point.z) < GATE_PILLAR_HALF && point.y > 0.6 && point.y < 4.4;
+          expect(inside, `${point.x}, ${point.y}, ${point.z}`).toBe(false);
+        }
+        // In the passage (between the pillars) a vine is either on the ground or up on the crossbar.
+        if (Math.abs(point.x) < 3.55) expect(point.y < 0.1 || point.y > 3.0, `${point.x}, ${point.y}`).toBe(true);
+      }
+    }
+  });
+
+  it('wind around the pillar and the crossbar at their own distance', () => {
+    for (const point of squareSpiral(0, 0, 0.7, 1, 2, 2, 0)) {
+      expect(Math.max(Math.abs(point.x), Math.abs(point.z))).toBeGreaterThanOrEqual(GATE_PILLAR_HALF);
+    }
+    for (const point of crossbarHelix(-3, -2, 3)) expect(Math.hypot(point.y - 3.9, point.z)).toBeCloseTo(0.12, 9);
+  });
+});
+
+describe('hut vine', () => {
+  it('stays outside the walls and under the roof edge, and makes a geometry', () => {
+    const pitch = Math.atan2(4.1 - 2.6, 2.5);
+    for (const strand of HUT_VINE) {
+      for (const point of strand.points) {
+        expect(Number.isFinite(point.x + point.y + point.z)).toBe(true);
+        const insideWalls = Math.abs(point.x) < 2.56 && Math.abs(point.z) < 2.06 && point.y < 2.6;
+        expect(insideWalls, `${point.x}, ${point.y}, ${point.z}`).toBe(false);
+        // Under the roof slope wherever it runs on the front gable.
+        if (Math.abs(point.x) < 2.5) expect(point.y).toBeLessThan(4.1 - Math.abs(point.x) * Math.tan(pitch));
+      }
+    }
+    const geometry = createVineGeometry([HUT_VINE]);
+    expect(geometry).not.toBeNull();
+    geometry?.dispose();
   });
 });

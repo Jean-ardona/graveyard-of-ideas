@@ -271,7 +271,7 @@ function gateVines(): Vine[] {
   // Root by the passage, over the plinth steps (1.9 m wide to 0.3 m, 1.6 m wide to 0.6 m), then around the shaft.
   const leftClimb: Point3[] = [
     { x: -3.25, y: -0.02, z: 1.25 },
-    { x: -3.48, y: 0.33, z: 1.0 },
+    { x: -3.6, y: 0.33, z: 1.0 },
     { x: -3.66, y: 0.64, z: 0.84 },
     ...squareSpiral(left, 0, GATE_WRAP, 0.78, 3.72, 1.875, Math.PI / 4),
     ...crossbarHelix(left + GATE_WRAP + 0.04, -1.9, 5),
@@ -301,7 +301,7 @@ function gateVines(): Vine[] {
   ];
   const rightClimb: Point3[] = [
     { x: 3.25, y: -0.02, z: 1.2 },
-    { x: 3.48, y: 0.33, z: 0.98 },
+    { x: 3.6, y: 0.33, z: 0.98 },
     { x: 3.66, y: 0.64, z: 0.84 },
     ...squareSpiral(right, 0, GATE_WRAP, 0.78, 2.5, 1.1, (3 * Math.PI) / 4),
   ];
@@ -324,3 +324,40 @@ function gateVines(): Vine[] {
 
 /** The gate vines, in gate space. Fixed: the gate never changes. */
 export const GATE_VINES: readonly Vine[] = gateVines();
+
+/**
+ * The hut vine, in the frame of the hut (origin on the ground at its centre, front wall at z = 2, side walls
+ * at x = ±2.5, eaves at 2.6 m, the front gable rising to the ridge at 4.1 m). It roots by the front right
+ * corner, climbs beside the corner post, crosses onto the front wall above the window and follows the
+ * gable edge toward the ridge, with one tendril hanging from it.
+ */
+export const HUT_VINE: Vine = [
+  {
+    points: [
+      { x: 3.0, y: -0.02, z: 2.55 },
+      { x: 2.72, y: 0.12, z: 2.22 },
+      { x: 2.68, y: 0.55, z: 2.18 },
+      { x: 2.7, y: 1.0, z: 1.75 },
+      { x: 2.66, y: 1.45, z: 2.2 },
+      { x: 2.6, y: 1.95, z: 2.16 },
+      { x: 2.36, y: 2.42, z: 2.12 },
+      { x: 2.05, y: 2.74, z: 2.12 },
+      { x: 1.7, y: 2.97, z: 2.12 },
+      { x: 1.35, y: 3.15, z: 2.11 },
+    ],
+    radiusStart: 0.035,
+    radiusEnd: 0.008,
+    thorns: true,
+  },
+  {
+    points: [
+      { x: 2.05, y: 2.73, z: 2.13 },
+      { x: 2.0, y: 2.5, z: 2.15 },
+      { x: 2.06, y: 2.32, z: 2.14 },
+      { x: 2.02, y: 2.16, z: 2.15 },
+    ],
+    radiusStart: 0.012,
+    radiusEnd: 0.004,
+    thorns: false,
+  },
+];
