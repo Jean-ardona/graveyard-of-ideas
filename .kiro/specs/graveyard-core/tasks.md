@@ -825,6 +825,7 @@ Build Graveyard of Ideas in layers: pure domain logic first (cheap, GPU-free, pr
   - [x] 15.8 Hut rebuilt and aged (`hutWeathering.ts`: vertex-colour grime, ridge sag; damage geometry; vine `HUT_VINE`).
   - [x] 15.9 Resurrection camera: `LOOK_LAG` removed, so the specter stays framed at its launch from the closest reading spots (Property 88 plus a fixed sweep).
   - [x] 15.10 Doc cleanup: the playbook, this file, `design.md`, `docs/ASSETS.md`, `README.md` and `docs/KIRO_LOG.md` follow the code.
+  - [x] 15.12 Recorded sounds replace the generated ones (`public/audio/sfx/`, Pixabay and Mixkit, logged in `docs/ASSETS.md`): background loop (streamed), page turn, book cover shut, the magic of the dissolving book, the specter forming, thunder, footsteps on grass or paving, distant ghosts every few minutes at low volume. `soundSynthesis.ts` deleted; whispers have no recording and are silent.
   - [ ] 15.11 Measurement on the target machine at Low (gate, hut, ledger, pages): pending the user. Nothing is claimed without a row in `docs/KIRO_LOG.md`.
 
 ## Task Dependency Graph

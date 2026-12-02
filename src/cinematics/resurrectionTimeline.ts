@@ -106,6 +106,25 @@ export function clampDelta(dt: number): number {
   return dt > 0 ? Math.min(dt, MAX_FRAME_DELTA) : 0;
 }
 
+/** Seconds since the resurrection began: the embers step, then group B. Never decreases while it runs. */
+export function sequenceSeconds(progress: Pick<ResurrectionProgress, 'embers' | 'groupBTime'>): number {
+  const embers = Number.isFinite(progress.embers) ? clamp01(progress.embers) : 0;
+  const groupB = Number.isFinite(progress.groupBTime) && progress.groupBTime > 0 ? progress.groupBTime : 0;
+  return embers * EMBERS_SECONDS + groupB;
+}
+
+/** Seconds the specter's sound starts before the specter begins to form from the smoke. */
+export const GHOST_RELEASE_LEAD = 3;
+/** When the specter's sound starts, in `sequenceSeconds`: while the last of the book burns (2.4 s). */
+export const GHOST_RELEASE_SECONDS = EMBERS_SECONDS + SPECTER_PHASES.form.start - GHOST_RELEASE_LEAD;
+
+/** Whether the specter's sound starts between two sequence times: `GHOST_RELEASE_SECONDS` lies in `(before, after]`. */
+export function ghostReleaseBetween(before: number, after: number): boolean {
+  const from = Number.isFinite(before) ? before : 0;
+  const to = Number.isFinite(after) ? after : 0;
+  return from < GHOST_RELEASE_SECONDS && to >= GHOST_RELEASE_SECONDS;
+}
+
 function clamp01(value: number): number {
   return Math.min(Math.max(value, 0), 1);
 }

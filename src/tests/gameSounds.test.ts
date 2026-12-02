@@ -78,18 +78,18 @@ describe('sounds that follow the game', () => {
     detach();
   });
 
-  it('crackles while the resurrection runs and stops the crackle when it ends or is skipped', () => {
+  it('plays the magic of the dissolving book when the resurrection starts, and stops it when it ends or is skipped', () => {
     const player = fakePlayer();
     const detach = attachGameSounds(player);
     setRunning(true);
     expect(player.play).toHaveBeenCalledTimes(1);
-    expect(player.play).toHaveBeenCalledWith('emberCrackle');
+    expect(player.play).toHaveBeenCalledWith('magic');
     setRunning(true);
     expect(player.play).toHaveBeenCalledTimes(1);
     expect(player.stop).not.toHaveBeenCalled();
     setRunning(false);
     expect(player.stop).toHaveBeenCalledTimes(1);
-    expect(player.stop).toHaveBeenCalledWith('emberCrackle');
+    expect(player.stop).toHaveBeenCalledWith('magic');
     setRunning(false);
     expect(player.stop).toHaveBeenCalledTimes(1);
     detach();
@@ -97,13 +97,13 @@ describe('sounds that follow the game', () => {
     expect(player.play).toHaveBeenCalledTimes(1);
   });
 
-  it('stops the crackle at once when it is attached to a resurrection that is already over', () => {
+  it('stops the magic at once when it is attached to a resurrection that is already over', () => {
     rig.running = true;
     const player = fakePlayer();
     const detach = attachGameSounds(player);
     expect(player.play).not.toHaveBeenCalled();
     setRunning(false);
-    expect(player.stop).toHaveBeenCalledWith('emberCrackle');
+    expect(player.stop).toHaveBeenCalledWith('magic');
     detach();
   });
 });

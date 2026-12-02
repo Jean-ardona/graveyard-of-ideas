@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { getBookHandle } from '../book/bookHandles';
 import { requestPointer } from '../interaction/pointerLock';
 import { appStore } from '../store/appStore';
+import { cancelCue, emitCue } from '../world/atmosphere/cues';
 import { createResurrectionRun } from './resurrectionRun';
 import type { ResurrectionRun } from './resurrectionRun';
 import {
@@ -13,6 +14,7 @@ import {
   wantsInstantSequence,
 } from './resurrectionSession';
 import { attachResurrectionSkip } from './resurrectionSkip';
+import { ghostReleaseBetween, sequenceSeconds } from './resurrectionTimeline';
 
 /**
  * Plays the resurrection in the 3D scene. It starts when the session reports that the project is
@@ -38,9 +40,10 @@ export default function ResurrectionDriver() {
     requestPointer();
   }, []);
 
-  /** Skip: the final state at once (book gone, specter gone), then the same cleanup as the natural end. */
+  /** Skip: the final state at once (book gone, specter gone, its sound cut), then the same cleanup as the natural end. */
   const skipRun = useCallback(() => {
     runRef.current?.skip();
+    cancelCue('ghostReleased');
     finishRun();
   }, [finishRun]);
 
@@ -68,7 +71,12 @@ export default function ResurrectionDriver() {
 
   useFrame((_, delta) => {
     const run = runRef.current;
-    if (run !== null && run.tick(delta)) finishRun();
+    if (run === null) return;
+    const before = sequenceSeconds(run.progress);
+    const done = run.tick(delta);
+    // The specter's sound leads its forming by a few seconds and plays out on its own, even past the end.
+    if (ghostReleaseBetween(before, sequenceSeconds(run.progress))) emitCue('ghostReleased');
+    if (done) finishRun();
   });
 
   return null;

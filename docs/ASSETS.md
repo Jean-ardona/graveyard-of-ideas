@@ -70,21 +70,24 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 - Attribution: "Voice generated with ElevenLabs" (credits screen/README)
 - Used for: guardian intro cinematic, subtitled
 
-### Ambient sounds (generated in code)
-- Origin: original. Every ambient sound is generated in code from filtered noise and envelopes (`src/ui/audio/soundSynthesis.ts`), from a fixed seed, when it is first needed. There is no sound file, no third-party material and no license to track.
-- Weight: nothing is downloaded; the samples live in memory (about 3 MB in total once built, at 48 kHz).
-- Starts silent: nothing is created or played before the first click on the title screen. The mute (menu, intro screen and the corner button) silences all of it.
-- Replacing one: set `file` on its entry in `src/ui/audio/audioCatalog.ts` to a URL under `/audio/` and add the file to `public/audio/` with a row below (file, source tool, date, terms). A file that is missing or cannot be decoded falls back to the generated sound, silently. The total of recorded ambient files must stay within 1.5 MB.
+### Sound effects and background (recorded files)
+- Source: Pixabay (https://pixabay.com/sound-effects/), under the Pixabay Content License (https://pixabay.com/service/license-summary/), for every file except `one_footstep_on_grass.mp3`, which is from Mixkit (https://mixkit.co/free-sound-effects/), under the Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree). Both licenses allow use in a project without attribution; neither allows selling or redistributing the files on their own. The files are shipped unmodified, inside the app.
+- Authors and page links: not recorded by the author of the repository when the files were downloaded. To fill in: `<author and page link for each file>`. Date added: 2026-12-02.
+- Location: `public/audio/sfx/` (renamed from `SFX`, and `ghost_released(resurection).mp3` to `ghost_released_resurrection.mp3`, so the URLs work on case-sensitive hosts).
+- Nothing is generated in code any more (`soundSynthesis.ts` is deleted). Nothing is loaded or played before the first click on the title screen; the mute silences all of it. A moment with no recording plays nothing: the spectres' and the scares' whispers are silent.
+- Memory: the one-shot files are decoded once at the first click (about 0.6 MB of files). The background is streamed from an audio element, never decoded whole.
 
-| Sound id | What it is | Played when |
-|---|---|---|
-| `wind` | Low rumble and mid hush, seamless 10 second loop | From the first click, for good; its strength is set by `setWindStrength` |
-| `pageTurn` | Short soft rustle (0.5 s) | A page of an open book starts to turn |
-| `emberCrackle` | Sparse pops that fade in and out (4.3 s) | The resurrection runs; stopped at once if it is skipped |
-| `thunder-1` | Crack and rolling rumble (5.5 s) | Thunder cue, in turn with `thunder-2` (lightning, task 11.8) |
-| `thunder-2` | Longer rumble (7 s) | Thunder cue |
-| `whisper-1` | Breathy syllables (2.6 s) | Whisper cue, in turn with `whisper-2` (spectres, task 11.7) |
-| `whisper-2` | Breathy syllables (3.2 s) | Whisper cue |
+| File | Sound id | Played when | Size |
+|---|---|---|---|
+| `background_sound.mp3` | background | Loops from the first click, for good, at 0.35 | 2,780,264 bytes |
+| `page_turn.mp3` | `pageTurn` | A page of an open book starts to turn | 18,390 bytes |
+| `book_close.mp3` | `bookClose` | Half a second before the cover of a tomb's book shuts (front cover, or the back board from the last page) | 8,777 bytes |
+| `magic_sound.mp3` | `magic` | The book dissolves at a resurrection; stopped when it ends or is skipped | 66,455 bytes |
+| `ghost_released_resurrection.mp3` | `ghostReleased` | 3 s before the specter starts to form from the smoke (2.4 s into the resurrection, as the book burns); plays out after a natural end, cut by a skip | 175,542 bytes |
+| `thunder.mp3` | `thunder` | After each lightning flash, quieter with distance | 115,774 bytes |
+| `one_footstep_on_path.mp3` | `footstepPath` | A footstep on the paving every 1.2 s walking, 0.65 s sprinting, while the player really moves | 14,210 bytes |
+| `one_footstep_on_grass.mp3` (Mixkit) | `footstepGrass` | The same, off the paving | 11,284 bytes |
+| `ghosts_sounds_for_background.mp3` | `ghosts` | Distant ghosts, low (0.14): first after 30 seconds, then every 4 to 6 minutes, only while exploring | 229,041 bytes |
 ### Surface textures (generated in code)
 - Origin: original. The stone, soil, path, plank and shingle textures are generated in code from tileable value noise (`src/world/surface/surfacePixels.ts`), from fixed seeds, when the scene starts. No image file, no third-party material, no license to track.
 - Weight: nothing is downloaded. Five 256 by 256 textures, about 1.7 MB of GPU memory with mipmaps.

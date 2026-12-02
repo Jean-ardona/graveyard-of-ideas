@@ -5,8 +5,12 @@
  * so nothing piles up and nothing plays late.
  */
 
-/** Sounds the world asks for. Looped and state-driven sounds (wind, page turns, embers) are not cues. */
-export type CueName = 'thunder' | 'whisper';
+/**
+ * Sounds the world asks for: a thunder clap, a whisper (it has no recording, so it is silent), the distant
+ * ghosts, the specter forming at a resurrection, a book cover that has just closed, and one footstep on grass
+ * or on a path. The background loop, page turns and the resurrection magic follow the game's state instead.
+ */
+export type CueName = 'thunder' | 'whisper' | 'ghosts' | 'ghostReleased' | 'bookClose' | 'footstepGrass' | 'footstepPath';
 
 /** gain is a volume factor in (0, 1] that a cue may carry (thunder does); a cue without one plays at full volume. */
 export type CueListener = (cue: CueName, gain?: number) => void;
@@ -25,6 +29,22 @@ export function subscribeCues(listener: CueListener): () => void {
 export function emitCue(cue: CueName, gain?: number): void {
   if (gain === undefined) listeners.forEach((listener) => listener(cue));
   else listeners.forEach((listener) => listener(cue, gain));
+}
+
+export type CancelListener = (cue: CueName) => void;
+const cancelListeners = new Set<CancelListener>();
+
+/** Starts listening to cancellations. Returns the function that stops. */
+export function subscribeCueCancels(listener: CancelListener): () => void {
+  cancelListeners.add(listener);
+  return () => {
+    cancelListeners.delete(listener);
+  };
+}
+
+/** Asks for the sound of a cue to stop at once (a skipped cinematic). Does nothing when nobody listens. */
+export function cancelCue(cue: CueName): void {
+  cancelListeners.forEach((listener) => listener(cue));
 }
 
 /** How many listeners there are. For tests and diagnostics. */

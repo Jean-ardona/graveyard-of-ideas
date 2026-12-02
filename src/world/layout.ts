@@ -55,6 +55,14 @@ export function distanceToPaths(x: number, z: number): number {
   return best;
 }
 
+/** Whether (x, z) is on the paving of a path: within half that path's width of its centre line. */
+export function isOnPath(x: number, z: number): boolean {
+  return PATHS.some((path, index) => {
+    const half = path.width / 2;
+    return (SAMPLED_PATHS[index] ?? []).some((p) => distance(x, z, p.x, p.z) <= half);
+  });
+}
+
 function distanceToSlots(x: number, z: number): number {
   return Math.min(...GRAVE_SLOTS.map((s) => distance(x, z, s.x, s.z)));
 }
@@ -68,8 +76,10 @@ export interface Zone {
 }
 
 /**
- * Picks count random spots inside zone, at least ules.path from every path's centre line and
- * ules.slot from every grave slot, and spacing apart from each other.
+ * Picks count random spots inside zone, at least 
+ules.path from every path's centre line and
+ * 
+ules.slot from every grave slot, and spacing apart from each other.
  */
 export function scatterInZone(
   count: number,

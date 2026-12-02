@@ -3,8 +3,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { EYE_HEIGHT, PLAYER_BOUNDS, PLAYER_RADIUS } from '../world/config';
 import { isCameraClaimed } from './cameraOverride';
 import { getColliders } from './colliderRegistry';
+import { emitCue } from '../world/atmosphere/cues';
+import { isOnPath } from '../world/layout';
 import { terrainHeight } from '../world/terrain';
 import type { Point } from './collision';
+import { createFootsteps, stepFootsteps } from './footsteps';
 import { clampDelta, keysToAxes, stepPlayer } from './playerMovement';
 import { playerSession } from './playerSession';
 import { canWalk } from './inputLock';
@@ -30,6 +33,7 @@ export default function PlayerController({
   const canvas = useThree((state) => state.gl.domElement);
   const input = usePlayerInput(enabled, canvas, inputLocked);
   const position = useRef<Point>({ x: playerSession.x, z: playerSession.z });
+  const steps = useRef(createFootsteps());
 
   useLayoutEffect(() => {
     camera.rotation.order = 'YXZ';
@@ -43,9 +47,11 @@ export default function PlayerController({
       lookRequest.pending = false;
     }
     let walking = false;
+    let moved = 0;
     if (canWalk(enabled, inputLocked, getPointerMode())) {
       const axes = keysToAxes(state.keys);
       walking = axes.forward !== 0 || axes.strafe !== 0;
+      const before = position.current;
       position.current = stepPlayer(
         position.current,
         axes,
@@ -56,8 +62,11 @@ export default function PlayerController({
         getColliders(),
         PLAYER_BOUNDS,
       );
+      moved = Math.hypot(position.current.x - before.x, position.current.z - before.z);
     }
     const { x, z } = position.current;
+    // A footstep every interval of real movement, on the paving or on the grass.
+    if (stepFootsteps(steps.current, rawDelta, moved > 0.001, state.fast)) emitCue(isOnPath(x, z) ? 'footstepPath' : 'footstepGrass');
     if (!isCameraClaimed()) {
       // The shake is added by assignment after the look, never fed back into the look state.
       shakeOffset.appliedPitch = shakeOffset.pitch;

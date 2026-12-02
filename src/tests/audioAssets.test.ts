@@ -1,44 +1,55 @@
 /// <reference types="vite/client" />
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SOUNDS } from '../ui/audio/audioCatalog';
+import { BACKGROUND, SOUNDS } from '../ui/audio/audioCatalog';
 
 const ROOT = join(__dirname, '..', '..');
 const ASSETS = readFileSync(join(ROOT, 'docs', 'ASSETS.md'), 'utf8');
 const APP = import.meta.glob<string>(['../App.tsx', '../ui/entrance/EntranceScreen.tsx'], { query: '?raw', import: 'default', eager: true });
+const AUDIO_CODE = import.meta.glob<string>('../ui/audio/*.ts', { query: '?raw', import: 'default', eager: true });
 
-/** Largest total size of the recorded files of the ambient sound, in bytes. */
-const BUDGET_BYTES = 1.5 * 1024 * 1024;
+/** The one-shot recordings are decoded into memory, so together they stay small. */
+const ONE_SHOT_BUDGET_BYTES = 1024 * 1024;
+/** The background is streamed, never decoded whole. */
+const BACKGROUND_BUDGET_BYTES = 3 * 1024 * 1024;
 
-describe('ambient sound assets', () => {
-  it('lists every sound in the assets log, with how it is made', () => {
-    expect(SOUNDS.length).toBeGreaterThanOrEqual(7);
-    for (const sound of SOUNDS) {
-      expect(ASSETS, sound.id).toContain(`\`${sound.id}\``);
-      if (sound.file === undefined) expect(ASSETS, sound.id).toMatch(/generated in code/i);
+function pathOf(url: string): string {
+  return join(ROOT, 'public', ...url.split('/').filter(Boolean));
+}
+
+describe('sound assets', () => {
+  const files = [...SOUNDS.map((sound) => sound.file), BACKGROUND.file];
+
+  it('uses only local files under /audio/sfx/, in lower case with safe names, never a remote address', () => {
+    for (const file of files) {
+      expect(file).toMatch(/^\/audio\/sfx\/[a-z0-9_]+\.mp3$/);
+      expect(file).not.toMatch(/^[a-z]+:\/\//i);
     }
   });
 
-  it('uses only local files under /audio/, never a remote address', () => {
-    for (const sound of SOUNDS) {
-      if (sound.file === undefined) continue;
-      expect(sound.file, sound.id).toMatch(/^\/audio\/[A-Za-z0-9_./-]+\.(ogg|mp3|wav)$/);
-      expect(sound.file, sound.id).not.toMatch(/^[a-z]+:\/\//i);
+  it('has every file in public/audio/sfx, with its exact name, and a row for it in the assets log', () => {
+    const shipped = readdirSync(join(ROOT, 'public', 'audio', 'sfx'), { withFileTypes: true }).map((entry) => entry.name);
+    for (const file of files) {
+      const name = file.split('/').pop() ?? '';
+      expect(shipped, file).toContain(name);
+      expect(existsSync(pathOf(file)), file).toBe(true);
+      expect(ASSETS, file).toContain(name);
     }
+    // Every shipped file is used: no recording sits in the repo for nothing.
+    for (const name of shipped) expect(files.map((file) => file.split('/').pop()), name).toContain(name);
   });
 
-  it('has every recorded file in public/audio, with a row in the log, within the size budget', () => {
-    let total = 0;
-    for (const sound of SOUNDS) {
-      if (sound.file === undefined) continue;
-      const path = join(ROOT, 'public', ...sound.file.split('/').filter(Boolean));
-      expect(existsSync(path), sound.file).toBe(true);
-      total += statSync(path).size;
-      const name = sound.file.split('/').pop() ?? '';
-      expect(ASSETS, sound.file).toContain(name);
+  it('keeps the decoded recordings and the streamed background within their budgets', () => {
+    const oneShots = SOUNDS.reduce((total, sound) => total + statSync(pathOf(sound.file)).size, 0);
+    expect(oneShots).toBeLessThanOrEqual(ONE_SHOT_BUDGET_BYTES);
+    expect(statSync(pathOf(BACKGROUND.file)).size).toBeLessThanOrEqual(BACKGROUND_BUDGET_BYTES);
+  });
+
+  it('generates no sound in code any more', () => {
+    for (const [file, source] of Object.entries(AUDIO_CODE)) {
+      expect(source, file).not.toMatch(/soundSynthesis|synthesize|createBuffer\(/);
     }
-    expect(total).toBeLessThanOrEqual(BUDGET_BYTES);
   });
 
   it('starts the sound from the first click only: the title screen calls startAmbient, nothing else does', () => {

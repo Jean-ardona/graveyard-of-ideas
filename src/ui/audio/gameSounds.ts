@@ -3,10 +3,11 @@ import { isResurrectionRunning, subscribeResurrection } from '../../cinematics/r
 import type { SoundId } from './audioCatalog';
 
 /**
- * Sounds that follow the game's own state: a page turning in an open book, and the embers of a
- * resurrection. It only watches (the reading machine and the resurrection session) and asks a player to
- * play or stop a sound; it changes nothing in the book or the cinematics. A skip or a reload that ends
- * the resurrection stops its crackle at once.
+ * Sounds that follow the game's own state: a page turning in an open book, and the magic of the book that
+ * dissolves at a resurrection. It only watches (the reading machine and the resurrection session) and asks a
+ * player to play or stop a sound; it changes nothing in the book or the cinematics. When the resurrection
+ * ends (naturally, by a skip or a reload) its magic stops at once. The specter's own sound is a cue: it plays
+ * out after a natural end and is cancelled by a skip (see `ResurrectionDriver`).
  */
 
 export interface SoundPlayer {
@@ -22,12 +23,12 @@ export function attachGameSounds(player: SoundPlayer): () => void {
     if (now && !turning) player.play('pageTurn');
     turning = now;
   };
-  let embers = isResurrectionRunning();
+  let resurrecting = isResurrectionRunning();
   const onResurrection = (): void => {
     const now = isResurrectionRunning();
-    if (now && !embers) player.play('emberCrackle');
-    if (!now && embers) player.stop('emberCrackle');
-    embers = now;
+    if (now && !resurrecting) player.play('magic');
+    if (!now && resurrecting) player.stop('magic');
+    resurrecting = now;
   };
   const stopBook = readingMachine.subscribe(onBook);
   const stopResurrection = subscribeResurrection(onResurrection);

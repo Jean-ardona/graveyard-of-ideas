@@ -11,7 +11,8 @@ import { BOOK_PAGE_FACE, BOOK_PIVOTS, BOOK_SIZE } from './bookAssets';
 import { getBookHandle } from './bookHandles';
 import { LEAF_COUNT, leafCoverProgress, leafHingeAngle, leafHingeZ, leafTurnFraction } from './bookStack';
 import type { BookHandle } from './bookHandles';
-import { isOpening } from './bookSequence';
+import { emitCue } from '../world/atmosphere/cues';
+import { bookCloseSoundDue, isOpening } from './bookSequence';
 import { LIFT_HEIGHT, READING_POSE } from './bookTimings';
 import { coverAngle, coverOpenFraction } from './coverScrub';
 import { clearPageRect, writePageRect } from './pageRect';
@@ -297,7 +298,9 @@ export default function BookSequenceDriver() {
   useFrame((_, delta) => {
     const phase = readingMachine.phase();
     if (phase === 'closed' || (phase === 'open' && isIdle(readingMachine.pages))) return;
+    const coverBefore = readingMachine.progress.cover;
     readingMachine.tick(delta);
+    if (bookCloseSoundDue(phase, coverBefore, readingMachine.phase(), readingMachine.progress.cover)) emitCue('bookClose');
     if (active.current) applyPose(active.current);
   });
 

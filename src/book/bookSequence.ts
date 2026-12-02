@@ -59,6 +59,24 @@ export function writeProgress(t: number, out: SequenceProgress, side: CloseSide 
   out.swing = side === 'back' ? backSwingAngle(out.cover, out.approach) : 0;
 }
 
+/** Seconds before the cover shuts that its sound starts, so the thud lands as the boards meet. */
+export const BOOK_CLOSE_SOUND_LEAD = 0.5;
+/** The eased cover progress `BOOK_CLOSE_SOUND_LEAD` seconds before it shuts (about 0.29). */
+export const BOOK_CLOSE_SOUND_COVER = easeInOutCubic(BOOK_CLOSE_SOUND_LEAD / SEQUENCE_TIMINGS.coverSeconds);
+
+/**
+ * Whether the closing sound starts now, from the phase and cover progress before and after a frame: when the
+ * cover, closing, passes `BOOK_CLOSE_SOUND_COVER`, or at once when a close starts with the cover already past
+ * it (a scrub) but not shut. The same holds for the back board closing from the last page. Opening never
+ * counts, and a cover that never opened makes no sound.
+ */
+export function bookCloseSoundDue(phaseBefore: BookPhase, before: number, phaseAfter: BookPhase, after: number): boolean {
+  const closing = phaseAfter === 'closing' || (phaseAfter === 'closed' && phaseBefore === 'closing');
+  if (!closing) return false;
+  if (phaseBefore !== 'closing') return after > 0 && after <= BOOK_CLOSE_SOUND_COVER;
+  return before > BOOK_CLOSE_SOUND_COVER && !(after > BOOK_CLOSE_SOUND_COVER);
+}
+
 /** Opening phase for a time strictly inside the timeline. */
 function openingPhaseAt(t: number): BookPhase {
   if (t < LIFT_END) return 'lifting';
