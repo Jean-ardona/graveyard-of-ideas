@@ -9,6 +9,6 @@ export {
   pageCaptionText,
   qualityLowered,
   risenRibbonLabel,
-  statsLine,
+  qualitySet,
 } from './keeperVoice';
 export type { DomainErrorCode, StorageErrorCode } from './keeperVoice';

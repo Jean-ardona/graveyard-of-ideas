@@ -474,21 +474,6 @@ textarea {
   z-index: 90;
 }
 
-.hud-stats {
-  position: fixed;
-  top: var(--space-1);
-  left: var(--space-1);
-  padding: 3px 7px;
-  background: var(--color-night-900);
-  color: var(--color-mist);
-  font-family: monospace;
-  font-size: 12px;
-  line-height: 1.4;
-  border-radius: var(--radius-small);
-  pointer-events: none;
-  user-select: none;
-  z-index: 100;
-}
 
 /* The quill-ink field: a real control with hidden text over an aria-hidden ink mirror. Jitter is a transform only. */
 

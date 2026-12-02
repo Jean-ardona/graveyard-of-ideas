@@ -2,23 +2,20 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { QualityLevel } from '../domain';
 import { accumulateLowFps, adaptiveDrop } from './adaptiveQuality';
-import type { RenderStats } from './renderStats';
 
 const SAMPLE_COUNT = 30;
 
 interface FpsTrackerProps {
-  statsRef: React.MutableRefObject<RenderStats>;
   quality: QualityLevel;
   /** Called when the frame rate stayed low long enough; receives the lighter level. */
   onAutoLower: (lighter: QualityLevel) => void;
 }
 
 /**
- * Lives inside the Canvas. Keeps a rolling average FPS in the provided ref for the
- * HTML overlay and drops the quality one level when the average stays low.
- * It never raises the quality.
+ * Lives inside the Canvas. Keeps a rolling average FPS and drops the quality one level when the
+ * average stays low. It never raises the quality and shows nothing on screen.
  */
-export default function FpsTracker({ statsRef, quality, onAutoLower }: FpsTrackerProps) {
+export default function FpsTracker({ quality, onAutoLower }: FpsTrackerProps) {
   const samples = useRef(new Float64Array(SAMPLE_COUNT));
   const filled = useRef(0);
   const cursor = useRef(0);
@@ -33,7 +30,7 @@ export default function FpsTracker({ statsRef, quality, onAutoLower }: FpsTracke
     lowSeconds.current = 0;
   }, [quality]);
 
-  useFrame(({ gl }, delta) => {
+  useFrame((_, delta) => {
     if (delta <= 0) return;
     const buffer = samples.current;
     const fps = 1 / delta;
@@ -43,8 +40,6 @@ export default function FpsTracker({ statsRef, quality, onAutoLower }: FpsTracke
     if (filled.current < SAMPLE_COUNT) filled.current++;
 
     const average = sum.current / filled.current;
-    statsRef.current.fps = Math.round(average);
-    statsRef.current.calls = gl.info.render.calls;
 
     if (filled.current < SAMPLE_COUNT) return;
     lowSeconds.current = accumulateLowFps(lowSeconds.current, average, delta);

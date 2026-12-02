@@ -298,9 +298,9 @@ export function qualityLowered(level: string): string {
   return `Quality lowered to ${level} to keep the night smooth.`;
 }
 
-/** Developer overlay line. */
-export function statsLine(fps: number, calls: number, level: string): string {
-  return `${fps} fps, ${calls} draws, ${level} (F2)`;
+/** Short note after F2 changed the quality. */
+export function qualitySet(level: string): string {
+  return `Quality: ${level}.`;
 }
 
 export function errorMessage(code: DomainErrorCode | StorageErrorCode): string {

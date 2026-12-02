@@ -26,13 +26,12 @@ import NightScene from './world/NightScene';
 import { nextQuality, qualityLabel, resolvePreset } from './world/quality';
 import QualityNotice from './ui/QualityNotice';
 import FpsTracker from './world/FpsTracker';
-import FpsCounter from './world/FpsCounter';
-import type { RenderStats } from './world/renderStats';
 import ControlsHint from './ui/ControlsHint';
 import PointerHud from './ui/PointerHud';
 import InteractionPrompt from './ui/InteractionPrompt';
 import { useDemoProjectsKey } from './ui/useDemoProjectsKey';
-import { COPY, qualityLowered } from './ui/copy';
+import { COPY, qualityLowered, qualitySet } from './ui/copy';
+import { useQualityKey } from './ui/useQualityKey';
 import { Button } from './ui/kit';
 import RitualOverlay from './ui/ritual/RitualOverlay';
 import GameMenu from './ui/menu/GameMenu';
@@ -60,7 +59,6 @@ function isWebGLAvailable(): boolean {
 const NOTICE_MS = 5000;
 
 export default function App() {
-  const statsRef = useRef<RenderStats>({ fps: 0, calls: 0 });
   const [webglOk] = useState<boolean>(() => isWebGLAvailable());
   const [contextLost, setContextLost] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -114,16 +112,28 @@ export default function App() {
   const enterWorld = useCallback(() => setEntrance((phase) => enterGraveyard(phase, reducedMotion || osReducedMotion)), [reducedMotion, osReducedMotion]);
   const leaveEntrance = useCallback(() => setEntrance(finishLeaving), []);
 
-  const cycleQuality = useCallback(() => {
-    appStore.getState().setQuality(nextQuality(appStore.getState().data.prefs.quality));
-  }, []);
-
-  const lowerQualityAutomatically = useCallback((lighter: QualityLevel) => {
-    appStore.getState().setQuality(lighter);
-    setNotice(qualityLowered(qualityLabel(lighter)));
+  /** Shows a short note for a few seconds; a newer note replaces it. */
+  const showNotice = useCallback((message: string) => {
+    setNotice(message);
     if (noticeTimer.current !== null) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS);
   }, []);
+
+  /** F2 (developer key): the next quality level, with a short note since nothing else shows it. */
+  const cycleQuality = useCallback(() => {
+    const next = nextQuality(appStore.getState().data.prefs.quality);
+    appStore.getState().setQuality(next);
+    showNotice(qualitySet(qualityLabel(next)));
+  }, [showNotice]);
+  useQualityKey(cycleQuality);
+
+  const lowerQualityAutomatically = useCallback(
+    (lighter: QualityLevel) => {
+      appStore.getState().setQuality(lighter);
+      showNotice(qualityLowered(qualityLabel(lighter)));
+    },
+    [showNotice],
+  );
 
   useEffect(
     () => () => {
@@ -186,10 +196,9 @@ export default function App() {
             <BurialDriver />
             <ResurrectionDriver />
             <IntroDriver />
-            <FpsTracker statsRef={statsRef} quality={quality} onAutoLower={lowerQualityAutomatically} />
+            <FpsTracker quality={quality} onAutoLower={lowerQualityAutomatically} />
           </Canvas>
         </div>
-        <FpsCounter statsRef={statsRef} quality={quality} onCycleQuality={cycleQuality} />
         <QualityNotice message={ritualNotice ?? notice} />
         <PointerHud />
         <InteractionPrompt inputLocked={inputLocked} />

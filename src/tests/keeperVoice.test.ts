@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { BANNED_PATTERNS, COPY, buriedOn, errorMessage, openPrompt, pageCaptionText, qualityLowered, statsLine } from '../ui/copy';
+import { BANNED_PATTERNS, COPY, buriedOn, errorMessage, openPrompt, pageCaptionText, qualityLowered, qualitySet } from '../ui/copy';
 import type { DomainErrorCode, StorageErrorCode } from '../ui/copy';
 
 /** Every string reachable from `COPY`. */
@@ -47,7 +47,7 @@ describe('keeper voice tone', () => {
       buriedOn('November 20, 2023'),
       pageCaptionText(2, 3),
       qualityLowered('Low'),
-      statsLine(60, 120, 'Low'),
+      qualitySet('High'),
     ];
     for (const text of outputs) {
       expect(matchesBanned(text), text).toBe(false);
