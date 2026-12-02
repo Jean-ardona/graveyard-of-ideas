@@ -788,10 +788,91 @@ Open decisions: the specter part of 7.2 is reworked by tasks 13.2 to 13.5 (prope
 | 11.9 | target | Low | skipped by the user | not applicable |
 | 11.10 | target | Low | camera shake: frame rate, comfort of the shake | pending the user |
 
-- **Full run and fixes:** the first full run had four failures. One was mine: playerSession gained a walking field in 11.10, so urialDriver.test.tsx now compares the pose with 	oMatchObject. Three were rounding edges in tests I did not touch, found by new random inputs: cameraPose (yaw turn 1 ulp over pi + 1e-5, now 2e-5), esurrectionCamera Property 88 (cone angle 3e-16 over the limit, now plus 1e-9) and wisps (float32 rounding of two positions, bound 1e-6 now 4e-6). Only the tolerances changed. Second full run: 133 test files pass, and `tsc -b` has no errors.
+- **Full run and fixes:** the first full run had four failures. One was mine: playerSession gained a walking field in 11.10, so urialDriver.test.tsx now compares the pose with 	oMatchObject. Three were rounding edges in tests I did not touch, found by new random inputs: cameraPose (yaw turn 1 ulp over pi + 1e-5, now 2e-5), 
+esurrectionCamera Property 88 (cone angle 3e-16 over the limit, now plus 1e-9) and wisps (float32 rounding of two positions, bound 1e-6 now 4e-6). Only the tolerances changed. Second full run: 133 test files pass, and `tsc -b` has no errors.
 
 ## Lightning made visible (after the first look at 11.8)
 - **Problem:** the user did not notice the flash. The peak was 1.6 times the light, and the sky is a flat color that lights never change, so only the dim ground brightened.
 - **Change:** `MAX_BOOST` went from 0.6 to 4 (peak 5 times the ambient and moon light), and `writeSky` tints the sky and the fog toward pale blue-white (#bcd4ff, up to 55 percent) in step with the flash, restoring their exact colors at multiplier 1 and on unmount. Timing, rate limit (25 s), single pulse, calm-mode and reduced-animation switch-off are unchanged, so there is still no flicker.
 - **Tests:** the bounds use `MAX_BOOST`, so they follow; a new test checks the sky and fog tint and exact restore. Lightning, driver and weak-GPU guard tests pass, `tsc -b` clean.
 - **Manual check pending the user:** whether a 5 times flash is comfortable and reads as lightning. Tune `MAX_BOOST` in `lightning.ts` and `SKY_STRENGTH` in `LightningDriver.tsx`.
+
+## 2026-12-01, Task 15.1: Quick fixes
+Done: no walking before the pointer is locked (`allowsMovement`), hut prompt removed, scene freeze of 14.4 removed (`frameDelta.ts` keeps the clamp).
+Requirements covered: none referenced in tasks.md; requirements unchanged (polish pass).
+Steering and property tests: `tech.md` (rendering reads saved state, no per-frame allocation); the freeze properties of 14.4 were retired with the freeze.
+Open decisions: none
+
+## 2026-12-01, Task 15.2: Title screen typography
+Done: tighter title with a cold halo, sans-serif subtitle, lighter veil, scrim behind the texts.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `product.md` (dark but legible text, short calm tone).
+Open decisions: none
+
+## 2026-12-01, Task 15.3: Book pages
+Done: Paper006 paper with a ruled frame (`bookPaper.ts`), Grenze Gotisch and Fondamento fonts, borderless fields with hints and ruled lines, procedural paper of 14.1 deleted.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `tech.md` (external assets recorded in `docs/ASSETS.md`, no remote URLs); page skin properties of 14.1 adjusted to the texture paper.
+Open decisions: none
+
+## 2026-12-01, Task 15.4: The keeper's ledger and key caps
+Done: full-screen game menu (`ledgerNav.ts`) and `KeyCap` on every button that has a key.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `structure.md` (UI in `src/ui`), `product.md` (every essential function stays reachable without 3D).
+Open decisions: none
+
+## 2026-12-01, Task 15.5: Summoned pages dressed like the book
+Done: paper, frame, fonts, fields and buttons shared with the book; torn edge and streams unchanged.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: summon properties of 13 and 14 left unchanged (presentation only).
+Open decisions: none
+
+## 2026-12-01, Task 15.6: Intro guardian drift and speech
+Done: the guardian floats (`writeGuardianDrift`) and speaks as it leaves for each place (`SPEAK_SHARE` 0, `LINE_GAP_SECONDS` 0.25).
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `product.md` (cinematics never block and can be skipped); intro script timing tests.
+Open decisions: speech overlaps the departure instead of preceding it, settled by `SPEAK_SHARE` 0.
+
+## 2026-12-01, Task 15.7: Ruined gate
+Done: broken right pillar, fallen cap with a collider, crumbled wall, thorny vines (`GATE_VINES`).
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `tech.md` (procedural geometry, dispose what is created, weak-GPU guards).
+Open decisions: none
+
+## 2026-12-01, Task 15.8: Hut rebuilt and aged
+Done: `hutWeathering.ts` (vertex-colour grime, ridge sag), damage geometry, vine `HUT_VINE`.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `tech.md` (procedural geometry, Low quality budget); weak-GPU guard tests.
+Open decisions: none
+
+## 2026-12-01, Task 15.9: Resurrection camera
+Done: `LOOK_LAG` removed so the specter stays framed at launch from the closest reading spots.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: Property 88 plus a fixed sweep over the reading spots.
+Open decisions: none
+
+## 2026-12-01, Task 15.10: Doc cleanup
+Done: playbook, tasks, `design.md`, `docs/ASSETS.md`, `README.md` and this log follow the code.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `hackathon.md` (write-up must explain how Kiro was used), `tech.md` (asset records).
+Open decisions: none
+
+## 2026-12-01, Task 15: Polish pass
+Done: items 15.1 to 15.10 complete; 15.11 (measurement on the target machine at Low) is still pending the user and no performance is claimed.
+Requirements covered: none referenced in tasks.md; requirements unchanged.
+Steering and property tests: `tech.md` (never promise performance, measure), `product.md`; no new properties.
+Open decisions: none
+
+## Task 15: Polish pass (issues and suggestions set aside during development)
+- **How it ran:** vibe sessions, one item at a time. For the larger items (book pages, ledger, hut) Kiro first described what it would build and the user approved or adjusted it; the user checked every look in the browser from screenshots. Spec: task 15 in `tasks.md`, section "Polish pass" in `design.md`. Requirements are unchanged.
+- **This entry supersedes** earlier entries where they disagree: the scene freeze of task 14.4 is removed; the procedural paper of 14.1 (`paperPlan.ts`, `paperTexture.ts`, `--paper-image`) is deleted and Paper006 is now used; the intro lines start as the guardian leaves (no longer at 60 percent of the move); `LOOK_LAG` is removed; the hut has no "enter" prompt.
+- **15.1 Quick fixes:** walking needs a locked pointer (WASD did nothing useful before the first click, but it moved the player under the title screen); the hut prompt and its placeholder handler are gone; the world no longer freezes while a page is open, so it no longer jumps when a page closes (`frameDelta.ts` keeps the clamp). Three integration test files that relied on walking from `idle` now lock the pointer through `tests/lockedPointer.ts`.
+- **15.2 Title screen:** typography only, as asked: tighter Cinzel Decorative title with a cold halo, sans-serif subtitle, lighter veil, and a dark scrim behind the texts so they read over the green world.
+- **15.3 Book pages:** Paper006 washed to ivory with an aged rim and a ruled frame with corner scrolls, drawn in code (`bookPaper.ts`), the same on the HTML page and the canvas leaves. Grenze Gotisch and Fondamento (OFL, fetched from the Google Fonts repository, logged in `docs/ASSETS.md`). Borderless fields; an empty field shows a faint hint on ruled lines, so the user can tell where to write. A drop cap was left out: the fields are editable and a framed first letter would jump while typing.
+- **15.4 The keeper's ledger:** the menu as a full-screen game menu (left column of sections, content on the right, key hints at the bottom), keyboard navigation in `ledgerNav.ts`; key caps on every button that has a key. Mist and teal instead of the gold of the reference, because amber is reserved for the embers.
+- **15.5 Summoned pages** wear the book look (paper, frame, fonts, fields, buttons). The old paper module had no user left, so it was deleted with its two test files.
+- **15.6 Intro:** the guardian floats (bob and sway, zero while it gathers and leaves) and speaks as soon as it leaves for each place; with 3 s test lines the intro went from over 30 s to about 27 s.
+- **15.7 Ruined gate** and **15.8 hut:** see the design section. The first hut was judged "too clean" by the user; the second pass added vertex-colour weathering (pure `hutWeathering.ts`) and damage geometry, and dims the self-glow by the same colour so the night glow does not wash it out. Gate plus one draw call; hut 10 draw calls (6 before), about 9,000 more triangles.
+- **15.9 Resurrection camera:** Property 88 failed now and then. A first reflex was to widen its tolerance; Kiro stopped because the failing value moved with the tolerance (fast-check was shrinking a real case to the edge), probed 200,000 cases, found 115 real failures at the specter's launch from the closest reading spots, traced them to the 0.1 s look lag (the specter leaves at about 16 m/s), and removed the lag: 0 failures. A fixed sweep over the launch window now backs the property.
+- **Tests:** after the doc cleanup a full run passes all 134 test files (351 s), and `tsc` strict has no errors. One earlier full run had `ambientEngine.test.ts` hit its 5 s timeout under load; it passes alone (14 of 14) and the audio code was not touched, so it is a timing flake to watch.
+- **Measurement on the target machine at Low: pending the user.** The gate, the hut, the ledger and the pages are new geometry or styling. No frame rate is claimed.

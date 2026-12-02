@@ -1,6 +1,6 @@
 import { MAX_POSE_PITCH, blendPose, finiteOr, smoothstep } from './cameraPose';
 import type { CameraPose } from './cameraPose';
-import { FOLLOW_IN_SECONDS, FRAME_DROP, LOOK_LAG } from './cameraTimings';
+import { FOLLOW_IN_SECONDS, FRAME_DROP } from './cameraTimings';
 import { lookAtSlot } from './lookAtSlot';
 import type { Look, Point3 } from './lookAtSlot';
 import { specterCenter } from './specterParticles';
@@ -44,7 +44,7 @@ const LOOK: Look = { yaw: 0, pitch: 0 };
 /**
  * Writes into `out` the camera pose at `groupBTime` seconds of group B and returns `out`. The
  * position is always the player's (finite) position. The look blends from the player's look to the
- * aim at the lagged specter center, lowered by `FRAME_DROP`, with the follow weight. At weight 0
+ * aim at the specter center, lowered by `FRAME_DROP`, with the follow weight. At weight 0
  * the pose is the player's pose exactly. Finite for any input; the pitch stays within 75 degrees.
  */
 export function writeResurrectionCamera(
@@ -60,9 +60,11 @@ export function writeResurrectionCamera(
   FROM.pitch = Math.max(-MAX_POSE_PITCH, Math.min(MAX_POSE_PITCH, finiteOr(player.pitch, 0)));
   const w = followWeight(groupBTime);
   if (!(w > 0)) return blendPose(FROM, FROM, 0, 0, out);
+  // The aim is the specter where it is now. A time lag would not smooth anything (the path is a pure
+  // function of time), and at the launch, when the specter leaves the tomb at about 16 m/s, 0.1 s of lag put
+  // the aim more than a metre behind it, out of `FRAME_CONE` at the reading distance.
   const u = groupBTime < SPECTER_TOTAL ? groupBTime : SPECTER_TOTAL;
-  const lagged = u - LOOK_LAG > 0 ? u - LOOK_LAG : 0;
-  specterCenter(lagged, finiteOr(tomb.heading, 0), CENTER);
+  specterCenter(u, finiteOr(tomb.heading, 0), CENTER);
   TARGET.x = finiteOr(tomb.x, 0) + CENTER.x;
   TARGET.y = finiteOr(tomb.groundY, 0) + CENTER.y - FRAME_DROP;
   TARGET.z = finiteOr(tomb.z, 0) + CENTER.z;

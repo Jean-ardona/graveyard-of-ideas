@@ -7,13 +7,6 @@
 export const FOLLOW_IN_SECONDS = 2.0;
 
 /**
- * Seconds the aim point lags behind the specter, so the look is smoothed without stored state.
- * Kept short: from the reading spot (about 1.5 m from the tomb) a longer lag lets the departing
- * figure leave `FRAME_CONE`.
- */
-export const LOOK_LAG = 0.1;
-
-/**
  * Meters the aim point sits below the specter center, so the figure rides above the screen center.
  * Kept small for the same reason: a fixed drop is a large angle at close range.
  */

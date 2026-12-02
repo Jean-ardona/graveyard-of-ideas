@@ -194,6 +194,44 @@ describe('resurrection camera properties', () => {
     );
   });
 
+  it('keeps the specter framed at its launch from the closest reading spots, where a look lag used to lose it', () => {
+    const seeds = createSpecterSeeds(SPECTER_BUDGET.low);
+    const buffers = createSpecterBuffers(SPECTER_BUDGET.low);
+    const center = { x: 0, y: 0, z: 0 };
+    let checked = 0;
+    for (const heading of [-2.5, -1, 0, 0.7, 2]) {
+      for (const distance of [1.5, 1.6, 1.8, 2.2]) {
+        for (let angle = -MAX_FRONT_ANGLE; angle <= MAX_FRONT_ANGLE + 1e-9; angle += MAX_FRONT_ANGLE / 6) {
+          for (const eyeOffset of [-0.4, 0, 0.4]) {
+            for (let u = 3.35; u <= 3.75; u += 0.02) {
+              if (writeSpecter(seeds, u, heading, buffers) <= 0) continue;
+              const tomb: TombFrame = { x: 0, z: 0, groundY: 0, heading };
+              const player: CameraPose = {
+                x: distance * Math.sin(heading + angle),
+                y: EYE_HEIGHT + eyeOffset,
+                z: distance * Math.cos(heading + angle),
+                yaw: 0,
+                pitch: 0,
+              };
+              const pose = writeResurrectionCamera(u, player, tomb, createCameraPose());
+              specterCenter(u, heading, center);
+              const dx = center.x - pose.x;
+              const dy = center.y - pose.y;
+              const dz = center.z - pose.z;
+              const fx = -Math.sin(pose.yaw) * Math.cos(pose.pitch);
+              const fy = Math.sin(pose.pitch);
+              const fz = -Math.cos(pose.yaw) * Math.cos(pose.pitch);
+              const cosine = Math.min(1, Math.max(-1, (fx * dx + fy * dy + fz * dz) / Math.hypot(dx, dy, dz)));
+              expect(Math.acos(cosine), `u ${u.toFixed(2)}, distance ${distance}, angle ${angle.toFixed(2)}`).toBeLessThanOrEqual(FRAME_CONE);
+              checked += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
+  });
+
   it('Feature: graveyard-core, Property 88: The specter stays framed while it is on stage', () => {
     const seeds = createSpecterSeeds(SPECTER_BUDGET.low);
     const buffers = createSpecterBuffers(SPECTER_BUDGET.low);

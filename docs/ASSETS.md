@@ -9,7 +9,7 @@ Record every external asset here: name, source URL, license, date. Prefer proced
 - License: SIL Open Font License 1.1. The copyright line in the file declares no Reserved Font Name. Files are shipped unmodified (no subsetting, no format conversion).
 - Date added: 2026-11-15.
 - Location: `public/fonts/im-fell-english/`.
-- Use: ancient font for the page-1 title of the book (task 5.3.5). Not displayed yet.
+- Use: the body font of the haunted skin (`--font-body`, the plain pages). The book and the summoned pages use Grenze Gotisch and Fondamento since the polish pass (below).
 
 | File | Size |
 |---|---|
@@ -97,8 +97,8 @@ Total: 548,359 bytes. The fields in angle brackets above are the ones only the a
 |---|---|---|---|
 | Grass001 | https://ambientcg.com/view?id=Grass001 | The ground, with all its green taken out and darkened to near-black earth | CC0 1.0 |
 | PavingStones050 | https://ambientcg.com/view?id=PavingStones050 | The paths (replaced PavingStones148 on 2026-11-28); only its NormalDX map is kept, flipped to OpenGL in code | CC0 1.0 |
-| Planks014 | https://ambientcg.com/view?id=Planks014 | The walls of the keeper's hut | CC0 1.0 |
-| Asphalt031 | https://ambientcg.com/view?id=Asphalt031 | The tombs and the gate | CC0 1.0 |
+| Planks014 | https://ambientcg.com/view?id=Planks014 | The walls, gables and dark trim of the keeper's hut | CC0 1.0 |
+| Asphalt031 | https://ambientcg.com/view?id=Asphalt031 | The tombs, the gate and the hut's foundation, step and chimney | CC0 1.0 |
 | Paper006 | https://ambientcg.com/view?id=Paper006 | The book pages and the summoned pages (new project, resurrection, book of the risen): only the Color map, drawn under a 72 percent ivory wash with an aged rim (`src/book/bookPaper.ts`). The book draws its ruled frame in code, the summoned pages in CSS. The NormalGL map is not used | CC0 1.0 |
 
 | File | Size |

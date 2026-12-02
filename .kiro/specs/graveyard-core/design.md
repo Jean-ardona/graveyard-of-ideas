@@ -69,7 +69,7 @@ The grimoire as a big book or list panel is dropped. A project is created by a s
 
 Flow:
 1. A quill rests on the lectern. Prompt (copy module): "E - Write a new project". Refused with the calm `graveyard_full` message when `allocateSlot` returns null; nothing starts then.
-2. Taking the quill opens the ritual: one question per page, a single parchment page floating in front of the player (HTML overlay, haunted skin, IM Fell). The quill object disappears from the lectern while the ritual runs and returns when it ends.
+2. Taking the quill opens the ritual: one question per page, a single parchment page floating in front of the player (HTML overlay, haunted skin, book fonts since the polish pass: Grenze Gotisch headings, Fondamento text). The quill object disappears from the lectern while the ritual runs and returns when it ends.
 3. Steps, in order (fields of Requirement 3.2, names as in `ProjectInput`):
 
 | # | Field | Required | Control |
@@ -331,13 +331,13 @@ Both cinematics move the camera with the same two pieces, and neither ever write
 - `src/cinematics/cameraPose.ts` (PURE): `interface CameraPose { x; y; z; yaw; pitch }` (eye position, and yaw and pitch as the look uses them, YXZ order), `createCameraPose()`, `copyPose(from, to)`, `finiteOr(value, fallback)`, `wrapPi(angle)` and `blendPose(from, to, w, arcHeight, out)`: position `from + (to - from) * w`, plus `arcHeight * 4 w (1 - w)` on y, and `yaw = from.yaw + w * wrapPi(to.yaw - from.yaw)` (shortest angle), `pitch = from.pitch + w * (to.pitch - from.pitch)` clamped to +/-75 degrees. At `w <= 0` it copies `from` exactly and at `w >= 1` it copies `to` exactly (no rounding drift, no arc at the ends). Every field is passed through `finiteOr`, so any non-finite input gives a finite pose. The player's pose is captured once when the sequence starts (`camera.position` and `playerSession.yaw` and `pitch`).
 - `smoothstep(x) = x * x * (3 - 2 * x)` on a clamped `x` (maximum slope 1.5) is the weight easing for both paths, so the angular rate has a closed-form bound.
 
-All camera constants live in `cameraTimings.ts` (data): `FOLLOW_IN_SECONDS` 2.0, `LOOK_LAG` 0.1 s, `FRAME_DROP` 0.3 m (both retuned in 13.5 from 0.35 s and 0.8 m, which broke Property 88 at the reading distance), `FRAME_CONE` 0.45 rad (about 26 degrees), `MAX_CAMERA_RATE` 3.5 rad/s, `RETURN_SECONDS` 1.6 (shared with the timeline). The burial constants live in `burialTimings.ts` (data): `DOLLY_IN` 1.8, `HOLD` 1.6, `RETURN` 1.4 (total 4.8), `APPEAR_SECONDS` 1.0, `GLOW_FADE_SECONDS` 0.6, `HOLD_DISTANCE` 3.0 m, `DOLLY_ARC_HEIGHT` 1.5 m.
+All camera constants live in `cameraTimings.ts` (data): `FOLLOW_IN_SECONDS` 2.0, `FRAME_DROP` 0.3 m (retuned in 13.5 from 0.8 m, which broke Property 88 at the reading distance; the former `LOOK_LAG` was cut from 0.35 s to 0.1 s then, and removed in the polish pass because even 0.1 s lost the specter at its launch), `FRAME_CONE` 0.45 rad (about 26 degrees), `MAX_CAMERA_RATE` 3.5 rad/s, `RETURN_SECONDS` 1.6 (shared with the timeline). The burial constants live in `burialTimings.ts` (data): `DOLLY_IN` 1.8, `HOLD` 1.6, `RETURN` 1.4 (total 4.8), `APPEAR_SECONDS` 1.0, `GLOW_FADE_SECONDS` 0.6, `HOLD_DISTANCE` 3.0 m, `DOLLY_ARC_HEIGHT` 1.5 m.
 
 #### Resurrection: camera follow (`resurrectionCamera.ts`)
 
 `writeResurrectionCamera(groupBTime, player, tomb, out)` where `tomb = { x, z, groundY, heading }`. The camera never changes position (the player stays where they stand, so there is no collision or wall problem); it turns.
 1. Weight `w(u)` with `u = groupBTime` (NaN counts as 0, infinities clamp): `w = smoothstep(u / FOLLOW_IN_SECONDS)` while following in, 1 while the specter is on stage, then `1 - smoothstep((u - SPECTER_TOTAL) / RETURN_SECONDS)` on the return. `w` is 0 for `u <= 0` and for `u >= GROUP_B_TOTAL` (9.4).
-2. The aim point is the specter center at the lagged time, `specterCenter(min(u, SPECTER_TOTAL) - LOOK_LAG)` (never below 0) added to the tomb origin and lowered by `FRAME_DROP`, so the figure rides slightly above the screen center against the sky. The lag and the eased weight are the "smoothed look-at": there is no stored filter state, so it is still a pure function of `u`.
+2. The aim point is the specter center now, `specterCenter(min(u, SPECTER_TOTAL))`, added to the tomb origin and lowered by `FRAME_DROP`, so the figure rides slightly above the screen center against the sky. The eased weight is the "smoothed look-at": there is no stored filter state, so it is still a pure function of `u`. (A time lag was tried and removed: on a pure path it shifts the aim without smoothing it, and the specter leaves the tomb at about 16 m/s, so 0.1 s of lag put the aim more than a metre behind it.)
 3. The aim yaw and pitch come from `lookAtSlot` (eye = captured eye position, shortest angle, pitch clamped to +/-75 degrees, a target straight above or below keeps the start yaw). The output is `blendPose(player, aim, w, 0, out)`.
 
 So the camera eases from the player's look to the specter during gather, follows it through form, depart and vanish, holds the last aim while the particles dissolve, and eases back to the player's look during `return`. At `u <= 0` and `u >= 9.4` the pose is the player's pose, bit-identical. The follow is claimed from the start of the run (weight 0 during the embers, so there is no change); at the end, on skip and on unmount it is released. Skip lands on `finishResurrection`: `groupBTime` = 9.4, camera at the player's pose, override released, the tomb, its collider and its book handle released, input returned. Reload: the project is already saved as Resurrected and has no tomb, so nothing is claimed and nothing replays.
@@ -867,6 +867,7 @@ Loading and fallback:
 - `ensureBookFont()` calls `document.fonts.load` once at start when a resting project exists, and never blocks the sequence. If the font is not ready when the first page appears, the fallback stack shows and swaps in later.
 - Stack: `'IM Fell English', 'Palatino Linotype', Palatino, Georgia, serif`. Characters outside the subset (non-Latin names, emoji) fall back to the stack automatically.
 - The ancient font is used for the page-1 title only. Field labels and editable text stay in the legible serif already used in `BookPages.tsx`.
+- Superseded by the polish pass (see "Polish pass" at the end): the book pages now use Grenze Gotisch for the title and the field headings, Fondamento for the text and Fondamento Italic for hints and captions. IM Fell English stays the body font of the haunted skin.
 - Implementation logs family, source URL, license, date and file sizes in `docs/ASSETS.md`.
 
 ### Fit with the UI state machine and pointer mode
@@ -1224,7 +1225,7 @@ From 6.1a on (and so for the ritual), the tests of A and B (no color literal in 
 
 One shared style for every HTML surface: the ritual pages, forms, buttons, prompts, menus and the book page overlay.
 
-**Look.** Aged parchment and ink on night blues and grays. Font: IM Fell English (already shipped in `public/fonts/im-fell-english`, regular weight only, so no italic and no synthesized bold: emphasis uses size, letter spacing and the ink tokens). Minimum body size 16 px. No amber in any token outside the `ember` group; amber stays reserved for embers.
+**Look.** Aged parchment and ink on night blues and grays. Font: IM Fell English (already shipped in `public/fonts/im-fell-english`, regular weight only, so no italic and no synthesized bold: emphasis uses size, letter spacing and the ink tokens). Since the polish pass the summoned pages use the book fonts instead (Grenze Gotisch, Fondamento, Fondamento Italic, each shipped as its own family, so no synthesized style). Minimum body size 16 px. No amber in any token outside the `ember` group; amber stays reserved for embers.
 
 **One token module.** `src/ui/theme/tokens.ts` is the only place with color literals, font stacks, spacing, radii and cursors. The leaf colors of `bookLook.ts` move into it (`TOKENS.leaf`) and `bookLook` re-exports them, so the canvas pages and the HTML skin share one source. Starting values (the contrast test is the authority and the values are tuned until it passes):
 
@@ -1592,8 +1593,8 @@ Goal: every summoned page looks like aged paper and a manuscript, not a web pane
 ```
 src/ui/page/roman.ts          PURE. toRoman(n)
 src/ui/page/tornEdge.ts       PURE. TORN_* constants, writeTornEdge(seed, out), tornClipPath(seed) (memoized string), restingTilt(seed)
-src/ui/page/paperPlan.ts      PURE. paperPlan(seed): the list of drawing ops (data, token names only) and the text-safe rectangle
-src/ui/page/paperTexture.ts   canvas adapter. Draws the plan once on one canvas; getPaperCanvas(), the one blob URL for CSS, disposePaper()
+src/ui/page/paperPlan.ts      (deleted in the polish pass) PURE. paperPlan(seed): the list of drawing ops and the text-safe rectangle
+src/ui/page/paperTexture.ts   (deleted in the polish pass) canvas adapter. Drew the plan once; getPaperCanvas(), the blob URL for CSS
 src/ui/kit/PageSurface.tsx    kit component: paper, torn edge, ornament, rule, margin counter, margin hint, content slot
 src/ui/kit/Button.tsx         gains `tone`: 'ink' (default inside a page), 'quiet', 'seal'
 src/ui/summon/pageMagic.ts    PURE (14.3). magicCount, clampMagicCount, magicBounds, createMagicBuffer, writeMagic, writeGlow
@@ -1602,7 +1603,8 @@ src/ui/summon/magicSprites.ts adapter (14.3). The dot and star sprite sheet and 
 ```
 `summonMotes.ts` and the mote data of `summonTimings.ts` were removed in 14.2 (no dead code). `src/ui/page` is a new folder inside `ui`, so `structure.md` is unchanged.
 
-### A. Aged paper (14.1)
+### A. Aged paper (14.1), superseded by the polish pass
+Replaced by the washed Paper006 photo of `src/book/bookPaper.ts` on the book and on every summoned page; `paperPlan.ts`, `paperTexture.ts`, `installPaper` and `--paper-image` are deleted. The text below is the 14.1 record.
 - One paper, drawn once. `paperPlan(seed)` is a pure, deterministic list of ops (no `Math.random`, `mulberry32` from `src/world/atmosphere/rng.ts`): a base fill, about 200 short fibers, 4 to 6 soft stains, a darker rim band and one soft horizontal fold at about one third of the height (light and dark crease lines). Ops hold token names, never color literals. `paperTexture.ts` draws the plan once on a 512 by 512 canvas and exposes (a) the canvas, for the 3D leaves, and (b) one blob URL for CSS (`--paper-image`, set once by `installPaper()` next to `installTheme()` in `main.tsx`). Disposal revokes the URL and drops the canvas, a second call does nothing. No 2D context or no `toBlob`: pages keep the flat `parchment` fill and the leaves keep their flat paper fill, with no message and no console output.
 - Same paper on the leaves. `leafTextures.ts` draws `getPaperCanvas()` as the base of each leaf canvas (one `drawImage`) in place of the flat `leafPaper` fill, before the text ops. No new texture, no new GPU upload and no new material: the leaf canvases and their `CanvasTexture`s already exist. The fold sits at one third of the height, which reads as a letter fold on a leaf and not as a spine.
 - Colors and contrast by construction. New tokens (start values, the contrast test decides the final ones): `parchmentEdge` `#9ca8bf` (rim band only), `inkFresh` (a deep blue, see C), `wax` and `waxHighlight` (wine, hue outside 20 to 50 degrees). No amber. The plan paints only `parchment` and `parchmentAged` tones, and stains are capped at `STAIN_MAX_ALPHA` 0.18, inside the text-safe rectangle; only the outer rim band may reach `parchmentEdge`. `CONTRAST_PAIRS` gains `ink` and `inkMuted` on `parchmentEdge` (margin counter and hint sit in the rim band), and `inkFresh` on `parchment` and `parchmentAged`; every pair is at least 7:1. A plan test checks that no op that touches the text-safe rectangle uses a color darker than `parchmentAged`.
@@ -1697,7 +1699,7 @@ Product decision after the look check of 14.3 (the user likes it but wants a dif
 
 **Budget.** Unchanged names and values: `atmosphereBudget(quality).magic` Low 800, Medium 1200, High 1600, `MAGIC_CAP` 1600. At Low the intro draws up to 800 particles and the reading level about 400. The Low number is lowered in `budget.ts` only if measurement shows stutter, and the new number is recorded in `docs/KIRO_LOG.md`.
 
-**Pausing the 3D scene while a page is open.** The player cannot move while a summoned page is open, so the R3F canvas stops rendering and the GPU is free for the particles.
+**Pausing the 3D scene while a page is open (removed in the polish pass).** The user found the frozen world and the jump at the thaw worse than the GPU saving, so the gate, the signal and `FreezeBridge` are deleted and the scene renders every frame. The text below is the 14.4 record. The player cannot move while a summoned page is open, so the R3F canvas stops rendering and the GPU is free for the particles.
 - Gate. `src/interaction/sceneFreeze.ts` (PURE) exports `sceneFrozen({ pageOpen, cinematicActive, paused })`, true exactly when `pageOpen && !cinematicActive && !paused`. `pageOpen` is true from the start of the intro (or the mount of an instant page) until the final dismissal begins (the outro starts) or the session ends, whichever comes first. `cinematicActive` is true while the UI state machine is in `openingGrave`, `closingGrave` or `resurrecting`, or in the burial cinematic part of `burying` (after the ritual page has been dismissed), so a burial or resurrection cinematic is never frozen, even if the page flag were stale. The gate opens at the start of the dismissal, before the resurrection cinematic starts. `paused` is the pause menu: while it is open the scene follows the existing pause rules and the gate adds nothing.
 - Signal. `src/ui/summon/pageOpenSignal.ts` is a tiny external store (`setPageOpen`, `getPageOpen`, `subscribe`) written by the controller at session start and at the outro start or session end. It is not persisted and is `false` at module load, so a reload never starts frozen.
 - Canvas. The component that creates the R3F `Canvas` reads the signal with `useSyncExternalStore` and the UI mode, computes `sceneFrozen` and passes `frameloop={frozen ? 'demand' : 'always'}`. A small child inside the `Canvas` (`FreezeBridge`) calls `invalidate()` once when the gate opens (so the first frame after the thaw renders at once) and clamps the first delta after the thaw to `MAX_FRAME_DELTA`, so mist, trees and the moon continue without a jump. The scene freezes visibly (mist, trees and moon stop) and resumes when the gate opens.
@@ -1825,7 +1827,7 @@ For any `tPhase` at any phase, while the session is open the level is above 0 in
 
 **Validates: Requirements 3.2, 8.3, 9.2**
 
-#### Property 121: The scene freeze gate is closed exactly while a page is open and never during a cinematic
+#### Property 121: The scene freeze gate is closed exactly while a page is open and never during a cinematic (removed in the polish pass with the gate; its frame-delta clamp lives on in `src/interaction/frameDelta.ts`)
 For any combination of the page-open flag, the cinematic flag and the pause flag, `sceneFrozen` is true exactly when the page is open, no cinematic is active and the menu is not paused; for any sequence of events (page open, dismissal begins, session ends, cinematic starts, cinematic ends, pause, resume, resize, reload) the `frameloop` value is `'demand'` exactly when the gate is closed, a thaw requests one render, a resize while closed requests exactly one render and a resize while open requests none, no cinematic frame is ever frozen, and a fresh module state (a simulated reload) is open (`'always'`).
 
 **Validates: Requirements 8.2, 9.2, 13.3**
@@ -1850,3 +1852,40 @@ For any combination of the page-open flag, the cinematic flag and the pause flag
 - **F3. Hidden tab and the intro.** While the tab is hidden the session clock does not advance, but the landing deadline of 13.8 still fires `LAND`, so the intro ends by skip; the streams then jump to the reading level. Accepted.
 - **M1. Reveal window, for the look check.** Page opacity now follows the window `u` 0.3 to 0.7 of the animation instead of the 13.8 law (readable at 2/3 of the eased rise). The page is typeable from the first frame, but it is readable later in the full summon (about 1.5 s) than before (about 0.43 s). The checkpoint of 14.3 asks the user to confirm the look; the window is data in `MAGIC_LOOK`.
 - **M2. Budget tiers.** Low 800, Medium 1200, High 1600 (cap 1600) are proposals; see P6.
+
+## Polish pass (task 15, December 2026)
+
+Presentation and fixes found while using the app. Requirements are unchanged and `requirements.md` is not edited. Each item names what it replaces.
+
+### Input and world
+- **No walking before the pointer is locked.** `allowsMovement` is true only for `locked` and `fallback`; `idle` (before the first click on the canvas) no longer walks. Replaces the `idle` clause of the pointer modes.
+- **The world never freezes.** The scene freeze of 14.4 (section F, Property 121) is removed: `sceneFreeze.ts`, `pageOpenSignal.ts`, `useSceneFrozen.ts` and `FreezeBridge.tsx` are deleted and the canvas always renders. `clampFrameDelta` and `MAX_FRAME_DELTA` moved to `src/interaction/frameDelta.ts`.
+- **The hut is scenery.** The "Enter the keeper's hut" interactable and its placeholder handler are removed; the hut has no interior.
+
+### Pages and menus
+- **Book pages.** Paper: `src/book/bookPaper.ts` draws the Paper006 photo (ambientCG, CC0) under a 72 percent ivory wash (`bookPaper` token), an aged rim (`bookPaperEdge`) and a double ruled frame with corner scrolls, once, on one canvas; the HTML page and the canvas leaves use the same paper, so a turn shows no change. Fonts: Grenze Gotisch for the title and the field headings, Fondamento for the text, Fondamento Italic for hints and captions (`BOOK_FONT_FAMILIES`). Fields have no box: ink on paper; an empty field shows a faint italic hint (`COPY.book.placeholders`) on light ruled lines, darker with focus. The resurrection button is a double ink frame. New contrast pairs: `ink`, `inkMuted`, `inkFresh` and `dangerParchment` on `bookPaper`, and `ink` on `bookPaperEdge`, each at least 7:1.
+- **Summoned pages** (ritual, resurrection dialog, book of the risen) wear the same paper (frameless, `--book-paper-image`, set by `installBookPaperImage`) inside their torn edge, a double ink frame in CSS, the book fonts, borderless ruled fields and book-style buttons. The torn edge, the tilt and the magic streams are unchanged.
+- **The keeper's ledger** replaces the menu panel: a full-screen game menu with a left shade, the sections (Comfort, Controls, Your graveyard) in a left column, the selected section on the right, and key hints along the bottom. Pure navigation in `src/ui/menu/ledgerNav.ts` (`LEDGER_SECTIONS`, `nextIndex`: up with ArrowUp, W or Z, down with ArrowDown or S).
+- **Buttons.** No brackets: small spaced capitals with a glow on hover, and a key cap (`KeyCap`, `Button keyHint`) where a key does the same thing: M for the menu, Esc to close the book and to skip the intro, E in the interaction prompt (`COPY.keys`).
+- **Title screen.** Tighter Cinzel Decorative title with a cold halo, a sans-serif subtitle, a lighter veil and a dark scrim behind the texts only.
+
+### Intro
+- **No dead air.** Every line after the first starts as its move starts (`SPEAK_SHARE` 0, replacing 0.6); the first waits 30 percent of its move so the guardian has gathered; the pause between lines is 0.25 s (`LINE_GAP_SECONDS`, replacing 0.6).
+- **The guardian floats.** `writeGuardianDrift(elapsed, amount, out)` in `introCamera.ts` adds a slow bob (0.13 m) and sway (0.1 m) of a few sines at unrelated rates, scaled by the presence, so the start and the end are exactly on the path. The trail follows the floating orb.
+
+### Resurrection camera
+- **The look lag is removed.** The aim is the specter center now (not 0.1 s earlier), lowered by `FRAME_DROP`. On a pure path a time lag shifts the aim without smoothing it, and the specter leaves the tomb at about 16 m/s, so the lag put the aim more than a metre behind it and out of `FRAME_CONE` from the closest reading spots (Property 88 failed in about 1 of 1,700 random cases). A fixed sweep over the launch window from 1.5 to 2.2 m now checks it.
+
+### Ruins
+- **Gate.** The right pillar has lost its cap: a jagged top, the cap slab and its finial fallen in front (with a collider, `FALLEN_CAP`), and stone chips. The right wall has crumbled in one stretch. Thorny vines (`GATE_VINES`, pure, in `vines.ts`): one winds up the left pillar and around the iron crossbar with two hanging tendrils, one up the broken pillar, one creeps over the fallen slab. One extra draw call.
+- **Hut.** Rebuilt on the same footprint and collider: stone foundation, pale planks, dark trim, a gable roof facing the gate with barge boards and a ridge beam, a leaning chimney, a plank door with iron straps, a framed window with a broken pane, a lantern on a bracket with a warm pool painted on the wall (no light), a shovel, firewood, a crate and a vine (`HUT_VINE`). It is old: the ridge sags (`ridgeSag`), a hole in the roof shows bare rafters, loose shingles lie on the roof and the ground, the front left barge board has snapped and hangs, a shutter hangs from one hinge, boards cross the broken pane, a plank is missing, the door sags and the step is cracked. Weathering is vertex colour from the pure `src/world/hutWeathering.ts` (`wallTint`, `roofTint`, `stoneTint`, `trimTint`, a fixed hash noise): damp and a little green at the foot, rain streaks, soot under the eaves, a stain below the sill, moss on the roof. The self-glow of the hut is multiplied by the same vertex colour in the shader, so the night glow does not wash the weathering out. Ten draw calls (six before).
+
+### Correctness properties (polish pass)
+Tagged in the tests by name; none replaces a numbered property except where noted.
+- Frame delta clamp: `clampFrameDelta` is in [0, `MAX_FRAME_DELTA`] for any input (`frameDelta.test.ts`, replaces the clamp clause of Property 121).
+- The guardian float is finite and bounded (at most 1.3 times the bob up or down, 1.35 times the sway sideways), zero at presence 0, and moves while it speaks (`intro.test.ts`).
+- Gate vines never pass through a pillar shaft and, inside the passage, are only on the ground or on the crossbar; the crossbar wrap stays at its radius (`vines.test.ts`).
+- The hut vine stays outside the walls and under the roof edge (`vines.test.ts`).
+- Hut weathering: every tint is in [0, 1] and deterministic, the foot of the walls is darker than the middle, the sag is zero below the eaves and at the gable ends and never more than `RIDGE_SAG`, and the module is pure (`hutWeathering.test.ts`).
+- Ledger keys move the focus and select a section (`gameMenu.test.tsx`).
+- The specter stays framed at its launch from the closest reading spots (fixed sweep, `resurrectionCamera.test.ts`, strengthens Property 88).
