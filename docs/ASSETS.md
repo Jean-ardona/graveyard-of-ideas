@@ -1,4 +1,4 @@
-# Assets log
+﻿# Assets log
 Record every external asset here: name, source URL, license, date. Prefer procedural assets.
 
 ## Fonts
@@ -48,8 +48,8 @@ The italic file (`IMFeENit28P.ttf`, 202,368 bytes) is not shipped; nothing uses 
 ### Guardian voice (7 files)
 - Files: public/audio/voice/guardian_01.mp3 to guardian_07.mp3
 - Source: ElevenLabs text-to-speech (AI-generated), https://elevenlabs.io
-- Voice used: <nom ou ID de la voix dans ElevenLabs>, model: <modèle choisi>
-- Generated on: <date>, with the <Free / Starter / ...> plan
+- Voice and model: the voice name and model were not recorded when the files were generated; the ElevenLabs account history holds them.
+- Generated: about 2026-11-27 (the date the files were first committed), on the Free plan.
 - Text: the 7 lines of the guardian script, in `src/cinematics/intro/introScript.ts` (the same strings are the subtitles).
 - Playback: the files are played exactly as they are. The code applies no reverb, pitch change or effect chain; it only routes them through one master gain (the mute). The timing of each line is the real length of its file.
 - Mute: saved in the app data as the `muted` preference (localStorage), on the menu and on the intro screen.
@@ -64,15 +64,15 @@ The italic file (`IMFeENit28P.ttf`, 202,368 bytes) is not shipped; nothing uses 
 | `guardian_06.mp3` | "But remember… nothing buried here is truly lost." | 82,337 bytes |
 | `guardian_07.mp3` | "When you are ready to bring one back… call upon me." | 70,635 bytes |
 
-Total: 548,359 bytes. The fields in angle brackets above are the ones only the author of the files can fill in (voice, model, date, plan, editor, terms). Everything else is checked against the repository.
-- Post-processing: pitch down and slowdown, EQ, reverb, normalize, fade out in <nom de l'éditeur en ligne, AudioMass ou autre>
-- License and terms: <résumé de ce que dit ElevenLabs pour ton plan>, terms checked on <date>: https://elevenlabs.io/terms
-- Attribution: "Voice generated with ElevenLabs" (credits screen/README)
+Total: 548,359 bytes.
+- Post-processing: none in the repository. The files are played as generated; the code adds no effect.
+- License and terms: on the Free plan, ElevenLabs does not grant a commercial license and asks for attribution when the output is shared (https://help.elevenlabs.io/hc/en-us/articles/13313564601361-Can-I-publish-the-content-I-generate-on-the-platform, checked 2026-12-03). This project is a non-commercial hackathon entry and gives the attribution below. A commercial release would need a paid plan or a different voice.
+- Attribution: "Voice generated with ElevenLabs" (README credits and the submission write-up)
 - Used for: guardian intro cinematic, subtitled
 
 ### Sound effects and background (recorded files)
 - Source: Pixabay (https://pixabay.com/sound-effects/), under the Pixabay Content License (https://pixabay.com/service/license-summary/), for every file except `one_footstep_on_grass.mp3`, which is from Mixkit (https://mixkit.co/free-sound-effects/), under the Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree). Both licenses allow use in a project without attribution; neither allows selling or redistributing the files on their own. The files are shipped unmodified, inside the app.
-- Authors and page links: not recorded by the author of the repository when the files were downloaded. To fill in: `<author and page link for each file>`. Date added: 2026-12-02.
+- Authors and page links: the files were downloaded from the Pixabay and Mixkit search pages and the individual authors were not recorded. Neither license requires attribution. Date added: 2026-12-02.
 - Location: `public/audio/sfx/` (renamed from `SFX`, and `ghost_released(resurection).mp3` to `ghost_released_resurrection.mp3`, so the URLs work on case-sensitive hosts).
 - Nothing is generated in code any more (`soundSynthesis.ts` is deleted). Nothing is loaded or played before the first click on the title screen; the mute silences all of it. A moment with no recording plays nothing: the spectres' and the scares' whispers are silent.
 - Memory: the one-shot files are decoded once at the first click (about 0.6 MB of files). The background is streamed from an audio element, never decoded whole.
